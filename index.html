@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.37 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.38 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -157,10 +157,10 @@
   .slope-filter input[type=range]:focus{box-shadow:none}
   .slope-legend{display:none;flex-direction:column;gap:4px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:6px 8px}
   .slope-legend.show{display:flex}
-  .slope-legend-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;height:7px;border-radius:4px;overflow:hidden}
+  .slope-legend-bar{display:grid;grid-template-columns:repeat(9,1fr);gap:1px;height:8px;border-radius:4px;overflow:hidden}
   .slope-legend-bar span{transition:opacity .15s}
   .slope-legend-bar span.dim{opacity:.18}
-  .slope-legend-labels{display:grid;grid-template-columns:repeat(5,1fr);font-size:9.5px;font-weight:700;color:#475569;text-align:center}
+  .slope-legend-labels{display:grid;grid-template-columns:repeat(9,1fr);font-size:8.5px;font-weight:700;color:#475569;text-align:center}
   .slope-legend-labels span.dim{opacity:.35}
   .slope-meta{font-size:10.5px;color:var(--muted);line-height:1.35}
 
@@ -612,7 +612,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.37</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.38</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -756,18 +756,22 @@
               <label for="slopeMinSlider" style="margin:0;font-size:11px;font-weight:600;color:#475569">Mostra solo pendenze</label>
               <span id="slopeMinOut" class="slope-filter-val">Tutte</span>
             </div>
-            <input id="slopeMinSlider" type="range" min="0" max="15" step="1" value="0" aria-label="Pendenza minima da mostrare (%)" />
+            <input id="slopeMinSlider" type="range" min="0" max="20" step="1" value="0" aria-label="Pendenza minima da mostrare (%)" />
           </div>
           <div id="slopeLegend" class="slope-legend">
             <div id="slopeLegendBar" class="slope-legend-bar">
-              <span data-bkt-max="4.5" style="background:#fef08a"></span>
-              <span data-bkt-max="7.5" style="background:#facc15"></span>
-              <span data-bkt-max="10.5" style="background:#f97316"></span>
-              <span data-bkt-max="14.0" style="background:#dc2626"></span>
-              <span data-bkt-max="999" style="background:#7f1d1d"></span>
+              <span data-bkt-max="2" style="background:#ffea9d"></span>
+              <span data-bkt-max="4" style="background:#ffd375"></span>
+              <span data-bkt-max="6" style="background:#ffa950"></span>
+              <span data-bkt-max="8" style="background:#ff8240"></span>
+              <span data-bkt-max="10" style="background:#ff452f"></span>
+              <span data-bkt-max="12" style="background:#e81a23"></span>
+              <span data-bkt-max="15" style="background:#bc0226"></span>
+              <span data-bkt-max="20" style="background:#7a0123"></span>
+              <span data-bkt-max="999" style="background:#470014"></span>
             </div>
             <div id="slopeLegendLabels" class="slope-legend-labels">
-              <span data-bkt-max="4.5">&lt;4.5%</span><span data-bkt-max="7.5">4.5–7.5</span><span data-bkt-max="10.5">7.5–10.5</span><span data-bkt-max="14.0">10.5–14</span><span data-bkt-max="999">14%+</span>
+              <span data-bkt-max="2">1%</span><span data-bkt-max="4">2%</span><span data-bkt-max="6">4%</span><span data-bkt-max="8">6%</span><span data-bkt-max="10">8%</span><span data-bkt-max="12">10%</span><span data-bkt-max="15">12%</span><span data-bkt-max="20">15%</span><span data-bkt-max="999">20+</span>
             </div>
             <div id="slopeMeta" class="slope-meta"></div>
           </div>
@@ -2394,8 +2398,9 @@ function transliterateToLatin(input){
 
 const __geoCache=new Map();
 function geoKey(lat,lon,mode='poi'){ return lat.toFixed(4)+','+lon.toFixed(4)+':'+mode; }
-const PASS_VALS=new Set(['mountain_pass','saddle','peak','volcano']);
+const PASS_VALS=new Set(['mountain_pass','saddle','peak','ridge','volcano']);
 const PLACE_TYPES=new Set(['city','town','village','hamlet']);
+const PLACE_TYPES_EXT=new Set(['city','town','village','hamlet','suburb','neighbourhood','quarter','locality','isolated_dwelling']);
 function normPlaceName(s){
   return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
 }
@@ -2416,8 +2421,8 @@ async function fetchPhotonFeatures(url, timeoutMs=2800){
 }
 
 async function lookupPhotonPass(lat, lon){
-  const base=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=0.8&limit=10`;
-  let feats=await fetchPhotonFeatures(base+'&osm_tag=mountain_pass&osm_tag=natural:saddle&osm_tag=natural:peak&osm_tag=natural:volcano', 2600);
+  const base=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=1.2&limit=14`;
+  let feats=await fetchPhotonFeatures(base+'&osm_tag=mountain_pass&osm_tag=natural:saddle&osm_tag=natural:peak&osm_tag=natural:ridge&osm_tag=natural:volcano', 2600);
   if(feats===null) feats=await fetchPhotonFeatures(base, 2600);
   if(!feats || !feats.length) return '';
   let best=null, bestScore=Infinity;
@@ -2433,8 +2438,9 @@ async function lookupPhotonPass(lat, lon){
     const isStrictPass = oKey==='mountain_pass' || oVal==='mountain_pass' || (oKey==='natural' && PASS_VALS.has(oVal));
     if(!isStrictPass) continue;
     const dist=haversine(lat,lon,fLat,fLon);
-    if(dist > 650) continue;
-    const mult=(oKey==='mountain_pass'||oVal==='mountain_pass'||oVal==='saddle')?0.55:1.0;
+    const maxDist=(oKey==='mountain_pass'||oVal==='mountain_pass'||oVal==='saddle') ? 950 : 1100;
+    if(dist > maxDist) continue;
+    const mult=(oKey==='mountain_pass'||oVal==='mountain_pass'||oVal==='saddle')?0.45:1.0;
     const sc=dist*mult;
     if(sc < bestScore){ bestScore=sc; best=rawName; }
   }
@@ -2444,7 +2450,10 @@ async function lookupPhotonPass(lat, lon){
 const SUPRA_MUNICIPAL_RE = /(?:^|\b)(?:comunit[aà]\b|magnifica\s+comunit[aà]\b|comun\s+general\b|unione\s+(?:(?:dei|di|tra\s+i)\s+comuni|comuni|montana|collinare|territoriale|comunale|val\w*|valli|del|della|delle|degli|pedemontana|bassa|alta|basso|alto|lombarda|appennino)\b|unit[eé]\s+des\s+communes\b|comprensorio\b|consorzio\s+(?:(?:dei|di)\s+comuni|bim|montano|intercomunale)\b|federazione\s+dei\s+comuni\b|associazione\s+(?:dei\s+comuni|intercomunale)\b|ente\s+di\s+decentramento\b|bezirksgemeinschaft\b|talgemeinschaft\b|verwaltungsgemeinschaft\b|gemeindeverband\b|samtgemeinde\b|verbandsgemeinde\b|communaut[eé]\s+(?:de\s+communes|d['’]agglom[eé]ration|urbaine)\b|mancomunidad\b|comarca\b|provincia\s+(?:di|autonoma)\b|citt[aà]\s+metropolitana\b|libero\s+consorzio\b)/i;
 
 function cleanPlaceLabel(raw){
-  return String(raw || '').trim().replace(/^(?:comune|municipio)\s+(?:di|d['’])\s*/i, '').trim();
+  return String(raw || '').trim()
+    .replace(/^(?:comune|municipio)\s+(?:di|d['’])\s*/i, '')
+    .replace(/\s+(?:Mahallesi|Mah\.|Köyü)$/i, '')
+    .trim();
 }
 function isSupraMunicipalGroup(raw){
   const s = cleanPlaceLabel(raw);
@@ -2452,9 +2461,13 @@ function isSupraMunicipalGroup(raw){
   return SUPRA_MUNICIPAL_RE.test(s);
 }
 
-async function fetchPhotonPlaces(lat, lon, radiusKm=2.5){
-  const base=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=${radiusKm}&limit=16`;
-  let feats=await fetchPhotonFeatures(base+'&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet', 2800);
+async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
+  const allowed = includeExtended ? PLACE_TYPES_EXT : PLACE_TYPES;
+  const base=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=${radiusKm}&limit=20`;
+  const tagQs = includeExtended
+    ? '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet&osm_tag=place:suburb&osm_tag=place:neighbourhood&osm_tag=place:quarter&osm_tag=place:locality&osm_tag=place:isolated_dwelling'
+    : '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet';
+  let feats=await fetchPhotonFeatures(base + tagQs, 2800);
   if(feats===null) feats=await fetchPhotonFeatures(base, 2800);
   if(!feats) return [];
   const out=[];
@@ -2467,8 +2480,8 @@ async function fetchPhotonPlaces(lat, lon, radiusKm=2.5){
     if(!Number.isFinite(fLat)||!Number.isFinite(fLon)) continue;
     const oKey=String(props.osm_key||'').toLowerCase();
     const oVal=String(props.osm_value||'').toLowerCase();
-    if(oKey!=='place' || !PLACE_TYPES.has(oVal)) continue;
-    const rawParent=[props.city, props.town, props.municipality].map(cleanPlaceLabel).find(v=>v && !isSupraMunicipalGroup(v)) || '';
+    if(oKey!=='place' || !allowed.has(oVal)) continue;
+    const rawParent=[props.city, props.town, props.municipality, props.county].map(cleanPlaceLabel).find(v=>v && !isSupraMunicipalGroup(v)) || '';
     out.push({
       name,
       norm: normPlaceName(name),
@@ -2486,8 +2499,8 @@ async function fetchNominatimAdmin(lat, lon){
   const ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(), 3500);
   try{
-    // zoom=18 checks exact OSM administrative polygon containment (admin_level=8 = Comune),
-    // while strictly rejecting supra-municipal entities (Comunità Montane, Comunità di Valle, Unioni dei Comuni, etc.)
+    // zoom=18 checks exact OSM administrative polygon containment (admin_level=8 = Comune / İlçe),
+    // while capturing rural sub-localities (mahalle / yayla / frazione / village / neighbourhood / quarter / locality)
     const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1&namedetails=1&accept-language=it,en`;
     const res=await fetch(url,{signal:ctrl.signal, headers:{'Accept':'application/json'}});
     clearTimeout(timer);
@@ -2510,20 +2523,30 @@ async function fetchNominatimAdmin(lat, lon){
       }
       return '';
     };
-    // Real municipal / settlement names only — skip Comunità Montane / Comunità di Valle / Unioni in a.municipality!
     const comune=pickValid([a.city, a.town, a.municipality, a.village, a.hamlet, a.suburb, a.locality]);
     const cNorm=normPlaceName(comune);
-    let sub='';
-    for(const candRaw of [a.village, a.hamlet, a.suburb]){
+    let sub='', subKind='';
+    const subPairs=[
+      ['village', a.village],
+      ['hamlet', a.hamlet],
+      ['isolated_dwelling', a.isolated_dwelling],
+      ['locality', a.locality],
+      ['neighbourhood', a.neighbourhood],
+      ['quarter', a.quarter],
+      ['suburb', a.suburb]
+    ];
+    for(const [k, candRaw] of subPairs){
       const val=cleanPlaceLabel(pickLatin(candRaw));
       if(val && !isSupraMunicipalGroup(val) && normPlaceName(val)!==cNorm){
-        sub=val; break;
+        sub=val; subKind=k; break;
       }
     }
+    const rawRoad=cleanPlaceLabel(pickLatin(a.road||''));
+    const road=(rawRoad && !/^(?:[A-Z]{1,3}[\s\-]?\d+|SP\s*\d+|SS\s*\d+|SR\s*\d+|D\s*\d+|E\s*\d+)$/i.test(rawRoad)) ? rawRoad : '';
     const fallbackRegion=cleanPlaceLabel(pickLatin(a.county||a.province||a.state_district||a.region||a.state||a.country||''));
     const countryCode=String(a.country_code||'').trim().toUpperCase();
     const country=cleanPlaceLabel(pickLatin(a.country||''));
-    return { comune, comuneNorm:cNorm, sub, subNorm:normPlaceName(sub), fallbackRegion, countryCode, country };
+    return { comune, comuneNorm:cNorm, sub, subNorm:normPlaceName(sub), subKind, road, fallbackRegion, countryCode, country };
   }catch(_){
     clearTimeout(timer);
     return null;
@@ -2534,7 +2557,7 @@ async function nearestComune(lat, lon, mode='poi'){
   const key=geoKey(lat,lon,mode);
   if(__geoCache.has(key)) return __geoCache.get(key);
 
-  // 1. Climb summits: strict mountain pass / saddle / peak wins within 650 m
+  // 1. Climb summits: mountain pass / saddle / peak / ridge wins within ~1 km
   if(mode==='climb'){
     const passName=await lookupPhotonPass(lat, lon);
     if(passName){
@@ -2544,63 +2567,72 @@ async function nearestComune(lat, lon, mode='poi'){
     }
   }
 
-  // 2. Run Nominatim (exact municipal border, stripped of Comunità Montane/Unioni) + Photon (real settlements)
+  // 2. Run Nominatim (exact polygon + mahalle/frazione/locality) + Photon (real settlements)
+  const useExt = (mode === 'climb' || mode === 'poi');
   let [admin, places]=await Promise.all([
     fetchNominatimAdmin(lat, lon),
-    fetchPhotonPlaces(lat, lon, 2.5)
+    fetchPhotonPlaces(lat, lon, mode==='climb' ? 3.5 : 2.5, useExt)
   ]);
 
-  // If Nominatim only had a Comunità Montana / Unione (so admin.comune is empty) and no Photon town within 2.5 km,
-  // widen Photon search to 8 km to pick the nearest real village/town instead of a valley authority!
   if((!admin || !admin.comune) && !places.length){
-    places = await fetchPhotonPlaces(lat, lon, 8);
+    places = await fetchPhotonPlaces(lat, lon, 8, useExt);
   }
 
   let name='';
   if(admin && admin.comune){
     name=admin.comune;
-    // Find distance to main Comune center node & to genuine in-Comune frazioni (villages/hamlets)
     let dComune=Infinity;
     let bestSub=null, bestSubScore=Infinity;
+    const isRuralDistrictCountry = /^(TR|ES|PT|GR|BG|RO|PL|NO|SE|CN|JP)$/i.test(admin.countryCode || '');
 
     for(const pl of places){
       if(pl.norm===admin.comuneNorm){
         if(pl.dist < dComune) dComune=pl.dist;
         continue;
       }
-      // Strictly reject any other city/town or settlement belonging to a DIFFERENT Comune (e.g. Mozzo inside Curno)
       if(pl.type==='city' || pl.type==='town') continue;
-      if(pl.cityNorm && pl.cityNorm!==admin.comuneNorm) continue;
+      if(pl.cityNorm && pl.cityNorm!==admin.comuneNorm && !isRuralDistrictCountry) continue;
 
       const confirmedInComune =
         (pl.cityNorm && pl.cityNorm===admin.comuneNorm) ||
         (admin.subNorm && pl.norm===admin.subNorm) ||
+        (mode==='climb' && (isRuralDistrictCountry || !pl.cityNorm)) ||
         (pl.type==='hamlet' && !pl.cityNorm && pl.dist<=280);
       if(!confirmedInComune) continue;
 
+      const isRuralSub = (pl.type==='village' || pl.type==='hamlet' || pl.type==='locality' || pl.type==='isolated_dwelling');
       const maxD = mode==='endpoint'
         ? (pl.type==='village' ? 420 : 220)
-        : (pl.type==='village' ? 620 : 380);
+        : (mode==='climb'
+            ? (isRuralSub ? 2200 : 1500)
+            : (pl.type==='village' ? 680 : (isRuralDistrictCountry ? 900 : 380)));
       if(pl.dist > maxD) continue;
 
-      // Require the point to be clearly closer to the frazione than to the capoluogo (e.g. Zogno vs Endenna!)
-      const ratio = mode==='endpoint' ? 0.45 : (pl.type==='village' ? 0.72 : 0.60);
+      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.85 : (pl.type==='village' ? 0.72 : 0.60));
       if(dComune < Infinity && pl.dist >= dComune * ratio) continue;
 
-      const sc=pl.dist * (pl.type==='village' ? 0.85 : 1.0);
+      const typeMult = pl.type==='village' ? 0.82 : (pl.type==='hamlet' || pl.type==='locality' ? 0.90 : 1.0);
+      const sc=pl.dist * typeMult;
       if(sc < bestSubScore){ bestSubScore=sc; bestSub=pl; }
     }
 
-    // Re-check against final dComune in case comune node appeared later in the Photon array
     if(bestSub){
-      const ratio = mode==='endpoint' ? 0.45 : (bestSub.type==='village' ? 0.72 : 0.60);
+      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.85 : (bestSub.type==='village' ? 0.72 : 0.60));
       if(dComune===Infinity || bestSub.dist < dComune * ratio){
         name=bestSub.name;
       }
+    } else if(admin.sub && mode!=='endpoint'){
+      // Fallback to Nominatim's exact containing village / mahalle / locality / suburb when away from the capoluogo center
+      // (fixes huge rural districts like Elmadağ in Turkey where 4 distinct summits all share address.town = Elmadağ!)
+      const farFromCenter = (dComune === Infinity || dComune > (mode==='climb' ? 900 : 1500));
+      if(farFromCenter && (mode==='climb' || isRuralDistrictCountry || admin.subKind==='village' || admin.subKind==='hamlet' || admin.subKind==='locality')){
+        name=admin.sub;
+      }
+    } else if(mode==='climb' && isRuralDistrictCountry && admin.road && (dComune === Infinity || dComune > 1500)){
+      name=admin.road;
     }
   } else if(places.length){
-    // Pick nearest real settlement from Photon (never a Comunità Montana!)
-    const w={ city:0.65, town:0.75, village:0.9, hamlet:1.05 };
+    const w={ city:0.65, town:0.75, village:0.88, hamlet:1.0, locality:1.05, suburb:1.1, neighbourhood:1.15 };
     places.sort((a,b)=>(a.dist*(w[a.type]||1))-(b.dist*(w[b.type]||1)));
     name=places[0].name;
   } else if(admin && admin.fallbackRegion && !isSupraMunicipalGroup(admin.fallbackRegion)){
@@ -3478,9 +3510,14 @@ function setAnnotationGuideAt(key,labelPivotX,labelY,useElbow=false){
   const sourceY=Number(guide.dataset.guideSourceY);
   const pivotX=Number(labelPivotX), topY=Number(labelY);
   if(![anchorX,baseY,pivotX,topY].every(Number.isFinite)) return;
+  const isAlpesTpl = normalizeTemplateKey(state.template) === 'alpes';
   if(useElbow && Math.abs(pivotX-anchorX)>1.5){
-    const elbowBase=Number.isFinite(sourceY)?Math.min(sourceY-8, Math.max(topY+12, sourceY-16)):topY+10;
-    if(elbowBase > topY + 6 && elbowBase < baseY - 4){
+    const minAboveTri = isAlpesTpl ? 13 : 8;
+    const prefAboveTri = isAlpesTpl ? 15 : 16;
+    const elbowBase=Number.isFinite(sourceY)
+      ? Math.min(sourceY - minAboveTri, Math.max(topY + (isAlpesTpl ? 6 : 12), sourceY - prefAboveTri))
+      : topY + 10;
+    if(elbowBase > topY + 4 && elbowBase < baseY - 4){
       guide.setAttribute('d',`M ${anchorX} ${baseY} V ${elbowBase.toFixed(1)} H ${pivotX.toFixed(1)} V ${topY.toFixed(1)}`);
     } else {
       guide.setAttribute('d',`M ${anchorX} ${baseY} V ${topY.toFixed(1)} H ${pivotX.toFixed(1)}`);
@@ -3997,7 +4034,8 @@ function resolveVerticalLabelCollisions(margin,h){
 
     if(Math.abs(dx)>0.2 || Math.abs(dy)>0.2){
       it.el.setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)}) ${it.baseTransform}`);
-      setAnnotationGuideAt(it.el.dataset.autoLabel, Number(it.el.dataset.labelPivotX)+dx, it.labelY+dy, Math.abs(dx)>1.5);
+      const nextPivotX = isAlpes ? (it.colBox.x + it.colBox.w / 2 + dx) : (Number(it.el.dataset.labelPivotX) + dx);
+      setAnnotationGuideAt(it.el.dataset.autoLabel, nextPivotX, it.labelY+dy, Math.abs(nextPivotX - it.originalX)>1.5);
     }
 
     if(isTour){
@@ -4296,9 +4334,9 @@ function draw(){
     const len=(b.d-a.d)/1000;
     const displayName=(g.name && g.name.trim())? g.name.trim() : (isVuelta?'Tramo de Tierra':'GRAVEL');
     if(isAlpes){
-      const labelX=(x-4)+(g.offsetX||0);
-      const pivotX=labelX+4;
-      const labelY=(Math.max(margin.t+10, yEndV-16) - (g.offsetY||0));
+      const labelX=(x-2.5)+(g.offsetX||0);
+      const pivotX=x+(g.offsetX||0);
+      const labelY=(Math.max(margin.t+14, yEndV-22) - (g.offsetY||0));
       addAnnotationGuide(x,yEndV,pivotX,labelY+4,`g${i}`,{stroke:'#d97706',width:1.0,dashed:true,manualOverride:!!g.manualPos && Math.abs(g.offsetX||0)>0.5});
       const text=createEl('text',{x:labelX,y:labelY,fill:'#475569','font-size':'12.5',transform:`rotate(-90 ${labelX} ${labelY})`,'data-auto-label':`g${i}`,'data-col-text':'1','data-label-anchor-x':x,'data-label-anchor-y':labelY+4,'data-label-source-y':yEndV,'data-label-pivot-x':pivotX});
       const t1=document.createElementNS(NS,'tspan'); t1.setAttribute('font-family',GIRO_ENDPOINT_FONT); t1.setAttribute('font-weight','700'); t1.setAttribute('x',labelX); t1.setAttribute('y',labelY); t1.textContent=displayName; text.appendChild(t1);
@@ -4355,9 +4393,10 @@ function draw(){
         alpesSummitFinishInfo={ lenKm:formatVueltaKm(len/1000), avgPct:avgPct.toFixed(1).replace('.',','), tier:kom?kom.tier:'', hasKom:!!kom };
         if(!hasName || sameAsFinish) return;
       }
-      const labelY=(Math.max(margin.t+16, yEnd-18) - (c.offsetY||0));
-      const labelX=(x-4)+(c.offsetX||0);
-      const pivotX=labelX+4;
+      const labelY=(Math.max(margin.t+16, yEnd-22) - (c.offsetY||0));
+      const baseOffX = hasName ? -2.5 : 4.2;
+      const labelX=(x + baseOffX)+(c.offsetX||0);
+      const pivotX=x+(c.offsetX||0);
       addAnnotationGuide(x,yEnd,pivotX,labelY+4,`c${i}`,{stroke:'#38bdf8',width:1.25,opacity:0.95,manualOverride:!!c.manualPos && Math.abs(c.offsetX||0)>0.5});
       gBadges.appendChild(createEl('polygon',{
         points:`${(x-4.2).toFixed(1)},${(yEnd-9.5).toFixed(1)} ${(x+4.2).toFixed(1)},${(yEnd-9.5).toFixed(1)} ${x.toFixed(1)},${(yEnd-2.5).toFixed(1)}`,
@@ -4375,21 +4414,31 @@ function draw(){
       }
       grp.appendChild(text);
       annotationLayer.appendChild(grp);
-      if(kom && state.showKom){
-        postMeasureCallbacks.push(()=>{
-          try{
-            let tb=svgBoxForElement(text);
+      postMeasureCallbacks.push(()=>{
+        try{
+          let tb=svgBoxForElement(text);
+          if(kom && state.showKom){
             const avail=Math.max(54, labelY - 36);
             if(tb && tb.h > avail && tb.h > 0){
               text.setAttribute('font-size', Math.max(10.8, 14 * (avail / tb.h)).toFixed(1));
               tb=svgBoxForElement(text) || tb;
             }
+          }
+          // Sub-pixel center alignment of text block directly over pivotX!
+          if(tb && tb.w > 0){
+            const centerErr = pivotX - (tb.x + tb.w / 2);
+            if(Math.abs(centerErr) > 0.3 && Math.abs(centerErr) < 16){
+              text.setAttribute('transform', `translate(${centerErr.toFixed(2)} 0) rotate(-90 ${labelX} ${labelY})`);
+              tb = svgBoxForElement(text) || tb;
+            }
+          }
+          if(kom && state.showKom){
             const cx=tb ? (tb.x + tb.w / 2) : pivotX;
             const by=tb ? Math.max(17, tb.y - 18) : Math.max(17, labelY - 90);
             grp.appendChild(drawAlpes2dPassEmblem(cx, by, kom.tier));
-          }catch(_){}
-        });
-      }
+          }
+        }catch(_){}
+      });
       bottomMarkers.push({x, d:b.d, label:formatVueltaKm(b.d/1000), bold:true, prio:3});
     } else if(isGiro){
       if(kom && state.showKom){ gBadges.appendChild(drawGiroKomBadge(x, yBase, kom.tier)); }
@@ -4565,9 +4614,9 @@ function draw(){
 
     if(isAlpes){
       const isSpecial=!!k;
-      const labelX=(x+4.5)+(p.offsetX||0);
-      const pivotX=labelX-4.5;
-      const labelY=(Math.max(margin.t+16, yEnd-18) - (p.offsetY||0));
+      const labelX=(x+4.2)+(p.offsetX||0);
+      const pivotX=x+(p.offsetX||0);
+      const labelY=(Math.max(margin.t+16, yEnd-22) - (p.offsetY||0));
       addAnnotationGuide(x,yEnd,pivotX,labelY+4,`p${i}`,{stroke:isSpecial?'#0284c7':'#38bdf8',width:isSpecial?1.15:0.95,dashed:!isSpecial,manualOverride:!!p.manualPos && Math.abs(p.offsetX||0)>0.5});
       gBadges.appendChild(createEl('polygon',{
         points:`${(x-3.3).toFixed(1)},${(yEnd-8).toFixed(1)} ${(x+3.3).toFixed(1)},${(yEnd-8).toFixed(1)} ${x.toFixed(1)},${(yEnd-2.5).toFixed(1)}`,
@@ -4580,16 +4629,23 @@ function draw(){
       const tN=document.createElementNS(NS,'tspan'); tN.setAttribute('font-family',isSpecial?GIRO_ENDPOINT_FONT:GIRO_SMALL_FONT); tN.setAttribute('font-weight',isSpecial?'700':'600'); tN.textContent=disp; text.appendChild(tN);
       grp.appendChild(text);
       annotationLayer.appendChild(grp);
-      if(state.showSprint && k){
-        postMeasureCallbacks.push(()=>{
-          try{
-            const tb=svgBoxForElement(text);
+      postMeasureCallbacks.push(()=>{
+        try{
+          let tb=svgBoxForElement(text);
+          if(tb && tb.w > 0){
+            const centerErr = pivotX - (tb.x + tb.w / 2);
+            if(Math.abs(centerErr) > 0.3 && Math.abs(centerErr) < 16){
+              text.setAttribute('transform', `translate(${centerErr.toFixed(2)} 0) rotate(-90 ${labelX} ${labelY})`);
+              tb = svgBoxForElement(text) || tb;
+            }
+          }
+          if(state.showSprint && k){
             const cx=tb ? (tb.x + tb.w / 2) : pivotX;
             const by=tb ? Math.max(16, tb.y - 14) : Math.max(16, labelY - 75);
             grp.appendChild(drawAlpes2dPoiBadge(cx, by, k.type));
-          }catch(_){}
-        });
-      }
+          }
+        }catch(_){}
+      });
       bottomMarkers.push({x, d:pt.d, label:formatVueltaKm(pt.d/1000), bold:isSpecial, prio:isSpecial?2:1});
     } else if(isGiro){
       const isSpecial=!!k;
@@ -6586,12 +6642,33 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const SLOPE_MAX_TILES = 30;
   const slopeRoadCache = []; // [{ s, w, n, e, tierRank, elements }]
 
+  const DRAW_SLOPE_STEPS = [
+    { min: 1,  max: 2,   label: '1%',   color: '#ffea9d' },
+    { min: 2,  max: 4,   label: '2%',   color: '#ffd375' },
+    { min: 4,  max: 6,   label: '4%',   color: '#ffa950' },
+    { min: 6,  max: 8,   label: '6%',   color: '#ff8240' },
+    { min: 8,  max: 10,  label: '8%',   color: '#ff452f' },
+    { min: 10, max: 12,  label: '10%',  color: '#e81a23' },
+    { min: 12, max: 15,  label: '12%',  color: '#bc0226' },
+    { min: 15, max: 20,  label: '15%',  color: '#7a0123' },
+    { min: 20, max: 999, label: '20%+', color: '#470014' }
+  ];
+  const DRAW_FLAT_FILL = '#ffeab0';
+
   function slopeColorBucketIdx(absPct){
-    if(absPct < 4.5) return 0;
-    if(absPct < 7.5) return 1;
-    if(absPct < 10.5) return 2;
-    if(absPct < 14.0) return 3;
-    return 4;
+    if(absPct < 2) return 0;
+    if(absPct < 4) return 1;
+    if(absPct < 6) return 2;
+    if(absPct < 8) return 3;
+    if(absPct < 10) return 4;
+    if(absPct < 12) return 5;
+    if(absPct < 15) return 6;
+    if(absPct < 20) return 7;
+    return 8;
+  }
+  function drawElevSlopeColor(pct){
+    if(pct < 1) return DRAW_FLAT_FILL;
+    return DRAW_SLOPE_STEPS[slopeColorBucketIdx(pct)].color;
   }
 
   function fastDistM(lat1, lon1, lat2, lon2, cosLat){
@@ -7299,7 +7376,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     const minPct = slopeMinPct;
     const casingPolys = [];
-    const bucketPolys = [[], [], [], [], []];
+    const bucketPolys = DRAW_SLOPE_STEPS.map(()=>[]);
     let visibleMeters = 0;
 
     for(const item of slopeComputed.items){
@@ -7362,7 +7439,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         interactive: false
       }).addTo(slopeLayerGroup);
 
-      const bucketColors = ['#fef08a', '#facc15', '#f97316', '#dc2626', '#7f1d1d'];
+      const bucketColors = DRAW_SLOPE_STEPS.map(s=>s.color);
       for(let b = 0; b < bucketPolys.length; b++){
         if(!bucketPolys[b].length) continue;
         L.polyline(bucketPolys[b], {
@@ -7979,6 +8056,26 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const ph = h - pad.t - pad.b;
     const dMax = Math.max(1, dState.track[dState.track.length-1].d);
 
+    // Top 9-step slope color legend bar (1% → 20%+)
+    const legX = 12, legW = Math.max(180, w - 24), legY = 4, legH = 7;
+    const segW = legW / DRAW_SLOPE_STEPS.length;
+    ctx.save();
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(legX, legY, legW, legH, 3.5);
+    else ctx.rect(legX, legY, legW, legH);
+    ctx.clip();
+    DRAW_SLOPE_STEPS.forEach((st, idx)=>{
+      ctx.fillStyle = st.color;
+      ctx.fillRect(legX + idx * segW, legY, Math.ceil(segW) + 1, legH);
+    });
+    ctx.restore();
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 10px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    DRAW_SLOPE_STEPS.forEach((st, idx)=>{
+      ctx.fillText(st.label, legX + (idx + 0.5) * segW, legY + legH + 11.5);
+    });
+
     const [rawMin, rawMax] = minMax(dState.track.map(p=>p.ele));
     const rawSpan = Math.max(15, rawMax - rawMin);
     const padE = Math.max(4, rawSpan * 0.08);
@@ -7988,8 +8085,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const xOf = d => pad.l + (d / dMax) * pw;
     const yOf = e => pad.t + ph - ((e - minE) / (maxE - minE)) * ph;
 
-    // Horizontal grid
-    ctx.strokeStyle = '#edf2f7'; ctx.lineWidth = 1;
+    // Horizontal & vertical subtle dashed grid
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
     ctx.fillStyle = '#64748b'; ctx.font = '10.5px Inter, sans-serif'; ctx.textAlign = 'right';
     const yTicks = 3;
     for(let i=0; i<=yTicks; i++){
@@ -7999,35 +8098,84 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       ctx.fillText(Math.round(e) + 'm', pad.l - 6, y + 3.5);
     }
 
-    // Distance ticks
+    // Distance ticks + vertical grid lines
     ctx.textAlign = 'center';
     const kmTotal = dMax / 1000;
     const stepKm = kmTotal <= 10 ? 2 : kmTotal <= 30 ? 5 : kmTotal <= 80 ? 10 : kmTotal <= 160 ? 20 : 25;
     for(let km=0; km<=kmTotal; km+=stepKm){
       const x = xOf(km * 1000);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
       ctx.fillText(km + ' km', x, h - 6);
     }
+    ctx.restore();
 
-    // Area fill
-    const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
-    grad.addColorStop(0, 'rgba(14,165,233,0.28)');
-    grad.addColorStop(1, 'rgba(14,165,233,0.03)');
+    // Slope-coded vertical strip fill clipped cleanly under the elevation curve
+    const tr = dState.track;
+    const trN = tr.length;
+    const trDists = new Float64Array(trN);
+    const trEles = new Float64Array(trN);
+    for(let i = 0; i < trN; i++){ trDists[i] = tr[i].d; trEles[i] = tr[i].ele; }
+    const smWin = Math.max(60, Math.min(220, dMax / Math.max(80, pw * 0.45)));
+    const smEles = fastSmoothEle(trEles, trDists, smWin);
+
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(xOf(dState.track[0].d), pad.t + ph);
-    for(const p of dState.track) ctx.lineTo(xOf(p.d), yOf(p.ele));
+    ctx.moveTo(xOf(tr[0].d), pad.t + ph);
+    for(let i = 0; i < trN; i++) ctx.lineTo(xOf(tr[i].d), yOf(tr[i].ele));
     ctx.lineTo(xOf(dMax), pad.t + ph);
     ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
+    ctx.clip();
 
-    // Profile stroke
+    // Base flat/downhill fill
+    ctx.fillStyle = DRAW_FLAT_FILL;
+    ctx.fillRect(pad.l, pad.t, pw, ph);
+
+    // Paint vertical gradient strips across the chart width
+    const pxCols = Math.max(1, Math.ceil(pw));
+    const eleAtSm = (dTarget, hintIdx)=>{
+      let j = hintIdx;
+      while(j < trN - 2 && trDists[j + 1] < dTarget) j++;
+      while(j > 0 && trDists[j] > dTarget) j--;
+      const d0 = trDists[j], d1 = trDists[j + 1];
+      const f = d1 > d0 + 1e-6 ? Math.max(0, Math.min(1, (dTarget - d0) / (d1 - d0))) : 0;
+      return { val: smEles[j] + (smEles[j + 1] - smEles[j]) * f, idx: j };
+    };
+    const halfSpanD = Math.max(45, (dMax / pxCols) * 0.85);
+    let hintA = 0, hintB = 0;
+    let runCol = null, runStartX = pad.l;
+    for(let col = 0; col < pxCols; col++){
+      const dMid = ((col + 0.5) / pxCols) * dMax;
+      const dA = Math.max(0, dMid - halfSpanD);
+      const dB = Math.min(dMax, dMid + halfSpanD);
+      const rA = eleAtSm(dA, hintA); hintA = rA.idx;
+      const rB = eleAtSm(dB, hintB); hintB = rB.idx;
+      const grade = dB > dA + 1 ? ((rB.val - rA.val) / (dB - dA)) * 100 : 0;
+      const cFill = drawElevSlopeColor(grade);
+      const curX = pad.l + col;
+      if(cFill !== runCol){
+        if(runCol && runCol !== DRAW_FLAT_FILL){
+          ctx.fillStyle = runCol;
+          ctx.fillRect(runStartX, pad.t, curX - runStartX + 0.5, ph);
+        }
+        runCol = cFill;
+        runStartX = curX;
+      }
+    }
+    if(runCol && runCol !== DRAW_FLAT_FILL){
+      ctx.fillStyle = runCol;
+      ctx.fillRect(runStartX, pad.t, (pad.l + pxCols) - runStartX + 0.5, ph);
+    }
+    ctx.restore();
+
+    // Crisp dark profile outline (matches reference look)
     ctx.beginPath();
-    dState.track.forEach((p,i)=>{
-      const x = xOf(p.d), y = yOf(p.ele);
+    for(let i = 0; i < trN; i++){
+      const x = xOf(tr[i].d), y = yOf(tr[i].ele);
       if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    });
-    ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 2;
+    }
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 1.65;
+    ctx.lineJoin = 'round';
     ctx.stroke();
 
     // Dragged range selection highlight (background + highlighted profile + vertical bounds)
@@ -10259,7 +10407,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       }
       prevLastLatLng = latlngs[latlngs.length - 1];
 
-      const baseCol = isSds ? '#a31227' : (isAlp ? alpesMapStageColor(st.resolvedType) : st.color);
+      const baseCol = isSds ? '#a31227' : st.color;
       const casing = L.polyline(latlngs, {
         color: isSds ? '#111827' : (isAlp ? '#c9e229' : '#ffffff'),
         weight: isSds ? 6.2 : (isAlp ? 7.4 : 6.5),
@@ -10293,7 +10441,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           zIndexOffset: 650,
           icon: L.divIcon({
             className:'',
-            html:`<div class="${isAlp ? 'alpes-stage-num' : 'sds-stage-num'}">${st.stageNum}</div>`,
+            html:`<div class="${isAlp ? 'alpes-stage-num' : 'sds-stage-num'}" ${isAlp ? `style="background:${st.color}"` : ''}>${st.stageNum}</div>`,
             iconSize:[20,20], iconAnchor:[10,10]
           })
         }).addTo(tourMap);
@@ -10304,13 +10452,13 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         markers.push(numMarker);
 
         const sDot = L.circleMarker(latlngs[0], {
-          radius:4.5, color: isAlp ? '#1d5e96' : '#111827', weight:2.2, fillColor:'#ffffff', fillOpacity:1
+          radius:4.5, color: isAlp ? st.color : '#111827', weight:2.2, fillColor:'#ffffff', fillOpacity:1
         }).addTo(tourMap);
         sDot.bindTooltip(`Partenza Tappa ${st.stageNum}: ${escapeHtml(st.rec.startCity || st.rec.title)}`);
         markers.push(sDot);
 
         const fDot = L.circleMarker(latlngs[latlngs.length - 1], {
-          radius:4.5, color: isAlp ? '#db2777' : '#111827', weight:2.2, fillColor:'#ffffff', fillOpacity:1
+          radius:4.5, color: isAlp ? st.color : '#111827', weight:2.2, fillColor:'#ffffff', fillOpacity:1
         }).addTo(tourMap);
         fDot.bindTooltip(`Arrivo Tappa ${st.stageNum}: ${escapeHtml(st.rec.endCity || st.rec.title)}`);
         markers.push(fDot);
@@ -11155,7 +11303,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       const { st, pts } = item;
       const projPts = pts.map(p=> project(p.lat, p.lon));
       const dStr = 'M ' + projPts.map(p=> `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ');
-      const lineCol = isSds ? '#a31227' : (isAlp ? alpesMapStageColor(st.resolvedType) : st.color);
+      const lineCol = isSds ? '#a31227' : st.color;
       const caseCol = isSds ? '#111827' : (isAlp ? '#c9e229' : '#ffffff');
       parts.push(`<path d="${dStr}" fill="none" stroke="${caseCol}" stroke-width="${isAlp ? 9.5 : 8.2}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.94"/>`);
       parts.push(`<path d="${dStr}" fill="none" stroke="${lineCol}" stroke-width="${isSds ? 4.8 : 5.2}" stroke-linecap="round" stroke-linejoin="round"/>`);
@@ -11170,13 +11318,13 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     // 3. Stage endpoint circles + midpoint numbers + START/ARRIVO + Rest Day 'R'
     stageMidBadges.forEach((b, idx)=>{
-      parts.push(`<circle cx="${b.sX.toFixed(1)}" cy="${b.sY.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${isAlp ? '#1d5e96' : '#111827'}" stroke-width="2.4"/>`);
-      parts.push(`<circle cx="${b.eX.toFixed(1)}" cy="${b.eY.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${isAlp ? '#db2777' : '#111827'}" stroke-width="2.4"/>`);
+      parts.push(`<circle cx="${b.sX.toFixed(1)}" cy="${b.sY.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${isAlp ? b.col : '#111827'}" stroke-width="2.4"/>`);
+      parts.push(`<circle cx="${b.eX.toFixed(1)}" cy="${b.eY.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${isAlp ? b.col : '#111827'}" stroke-width="2.4"/>`);
       if(isSds){
         parts.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="11.5" fill="#ffffff" stroke="#111827" stroke-width="2.1"/>`);
         parts.push(`<text x="${b.x.toFixed(1)}" y="${(b.y + 4.5).toFixed(1)}" text-anchor="middle" font-family="${GIRO_ENDPOINT_FONT}" font-weight="700" font-size="13.5" fill="#111827">${b.num}</text>`);
       } else if(isAlp){
-        parts.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="12" fill="#1d5e96" stroke="#c9e229" stroke-width="2.2"/>`);
+        parts.push(`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="12" fill="${b.col}" stroke="#c9e229" stroke-width="2.2"/>`);
         parts.push(`<text x="${b.x.toFixed(1)}" y="${(b.y + 4.5).toFixed(1)}" text-anchor="middle" font-family="${GIRO_ENDPOINT_FONT}" font-weight="700" font-size="13.5" fill="#ffffff">${b.num}</text>`);
       } else {
         parts.push(`<circle cx="${b.sX.toFixed(1)}" cy="${b.sY.toFixed(1)}" r="12" fill="${b.col}" stroke="#ffffff" stroke-width="2.2"/>`);
@@ -11247,18 +11395,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       parts.push(`<text x="${(chosen.x + chosen.w / 2).toFixed(1)}" y="${(chosen.y + chosen.h * 0.69).toFixed(1)}" text-anchor="middle" font-family="${GIRO_ENDPOINT_FONT}" font-weight="700" font-size="${fs}" fill="#0f172a">${escapeXml(txt)}</text>`);
     }
 
-    // 5. Compass rose + Alpes legend
+    // 5. Compass rose
     parts.push(`<g transform="translate(46,${H - 68})"><rect x="-18" y="-12" width="36" height="58" rx="8" fill="rgba(255,255,255,0.88)" stroke="#cbd5e1"/><text x="0" y="5" text-anchor="middle" font-family="${GIRO_ENDPOINT_FONT}" font-weight="700" font-size="15" fill="${isAlp ? '#1d5e96' : '#334155'}">N</text><line x1="0" y1="11" x2="0" y2="39" stroke="${isAlp ? '#1d5e96' : '#334155'}" stroke-width="2"/><polygon points="0,9 -6.5,27 0,23 6.5,27" fill="${isAlp ? '#1d5e96' : '#334155'}"/><line x1="-9" y1="27" x2="9" y2="27" stroke="${isAlp ? '#1d5e96' : '#334155'}" stroke-width="1.4"/></g>`);
-    if(isAlp){
-      const lx = W - 295, ly = H - 46;
-      parts.push(`<rect x="${lx}" y="${ly}" width="272" height="28" rx="8" fill="rgba(255,255,255,0.92)" stroke="#38bdf8" stroke-width="1.2"/>`);
-      const leg = [{c:'#1d5e96',l:'Pianura'},{c:'#f59e0b',l:'Mossa'},{c:'#ef4444',l:'Montagna'},{c:'#7c3aed',l:'Crono'}];
-      leg.forEach((lg, i)=>{
-        const x = lx + 12 + i * 65;
-        parts.push(`<circle cx="${x}" cy="${ly + 14}" r="4.5" fill="${lg.c}"/>`);
-        parts.push(`<text x="${x + 8}" y="${ly + 18}" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#334155">${lg.l}</text>`);
-      });
-    }
 
     parts.push('</svg>');
     return { svgStr: parts.join('\n'), width: W, height: H, proj };
