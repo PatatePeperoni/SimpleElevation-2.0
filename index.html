@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.34 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.35 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -497,14 +497,33 @@
   .tour-kpi .kpi-val{font-family:Montserrat,Inter,sans-serif;font-weight:800;font-size:15px;color:#0f172a;line-height:1.15}
   .tour-kpi .kpi-sub{font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  .tour-map-box{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:#fff;flex:0 0 auto}
+  .tour-map-box{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:#fff;flex:0 0 auto;position:relative}
   .tour-map-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#f8fafc;border-bottom:1px solid var(--border);flex-wrap:wrap}
   .tour-map-bar span{font-size:11.5px;font-weight:700;color:#0f172a}
   .tour-map-acts{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
   .tour-map-acts select{width:auto;padding:3px 7px;font-size:11px;border-radius:7px}
-  #tourMap{height:230px;width:100%;background:#e2e8f0}
+  #tourMap{height:290px;width:100%;background:#ffffff;position:relative}
+  .tour-map-box.expanded #tourMap{height:470px}
   .tour-map-box.collapsed #tourMap{display:none}
   .tour-pin-badge{width:22px;height:22px;border-radius:50%;border:2px solid #fff;color:#fff;font-family:Montserrat,Inter,sans-serif;font-weight:800;font-size:10.5px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(15,23,42,.38)}
+
+  /* Giro d'Italia SDS Official Route Map Style */
+  #tourMap.giro-sds-map{background:#ffffff}
+  #tourMap.giro-sds-map .leaflet-tile-pane{filter:contrast(1.12) saturate(0.76) brightness(1.05)}
+  .sds-stage-num{width:19px;height:19px;border-radius:50%;background:#ffffff;border:1.8px solid #111827;color:#111827;font-family:'Univers67Giro','Barlow Condensed',sans-serif;font-weight:700;font-size:11.5px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(15,23,42,.35);transition:transform .12s, background .12s, color .12s}
+  .sds-stage-num.active{background:#e6007e;color:#ffffff;border-color:#111827;transform:scale(1.22)}
+  .sds-city-lbl{display:inline-block;padding:1px 4.5px;border-radius:3px;background:rgba(255,255,255,.94);border:1px solid rgba(15,23,42,.42);color:#0f172a;font-family:'Univers67Giro','Barlow Condensed',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.35px;line-height:1.15;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,.16);pointer-events:none}
+  .sds-city-lbl.grand{font-size:14px;padding:1.5px 6px;border:1.5px solid #111827;background:#ffffff;letter-spacing:.45px;box-shadow:0 2px 6px rgba(15,23,42,.22)}
+  .sds-start-badge{width:26px;height:26px;border-radius:5px;background:linear-gradient(180deg,#d9f99d 0%,#84cc16 100%);border:1.6px solid #14532d;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(15,23,42,.3);font-family:'Univers67Giro','Barlow Condensed',sans-serif;font-weight:700;color:#14532d;line-height:1}
+  .sds-start-badge .sb-top{font-size:10px;line-height:1}
+  .sds-start-badge .sb-txt{font-size:7.5px;letter-spacing:.2px;margin-top:1px}
+  .sds-finish-badge{width:26px;height:26px;border-radius:5px;background:#ffffff;border:1.6px solid #9d174d;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(15,23,42,.3);font-family:'Univers67Giro','Barlow Condensed',sans-serif;font-weight:700;line-height:1}
+  .sds-finish-badge .fb-top{width:100%;background:#e6007e;color:#ffffff;font-size:7.2px;text-align:center;padding:1.5px 0;letter-spacing:.25px}
+  .sds-finish-badge .fb-chk{width:100%;flex:1 1 auto;background-image:repeating-conic-gradient(#111827 0% 25%,#ffffff 0% 50%);background-size:6px 6px}
+  .sds-rest-badge{width:21px;height:21px;border-radius:4px;background:#4d9e45;border:1.5px solid #ffffff;color:#ffffff;font-family:'Univers67Giro','Barlow Condensed',sans-serif;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(15,23,42,.35)}
+  .sds-plane-icon{font-size:15px;color:#64748b;text-shadow:0 0 3px #ffffff, 0 0 3px #ffffff;line-height:1;pointer-events:none}
+  .sds-compass-ctrl{position:absolute;left:10px;bottom:10px;z-index:500;pointer-events:none;background:rgba(255,255,255,.84);border-radius:8px;padding:3px 5px;box-shadow:0 1px 5px rgba(15,23,42,.12);display:none}
+  #tourMap.giro-sds-map .sds-compass-ctrl{display:block}
 
   .tour-stages-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .tour-stages-head h3{margin:0;font-size:13px;font-weight:800;color:#0f172a}
@@ -574,7 +593,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.34</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.35</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -582,6 +601,7 @@
       <button id="tabArchive" class="env-tab" role="tab" aria-selected="false">4. ARCHIVIO <span id="archiveCountBadge" class="arch-badge">0</span></button>
     </div>
     <div class="arch-hdr-btns">
+      <button id="newTrackBtn" type="button" class="arch-btn" title="Azzera DRAW, PAINT e SCULPT per iniziare una nuova traccia da zero">✨ Nuova traccia</button>
       <button id="archiveSaveOpenBtn" class="arch-btn primary" title="Salva traccia nell'archivio locale o esporta JSON (Ctrl+S)">💾 Salva</button>
     </div>
   </div>
@@ -605,7 +625,6 @@
         <input id="drawGpxImport" type="file" accept=".gpx,.GPX" style="display:none" />
       </label>
       <button id="drawExportGpx" class="ghost" disabled>Esporta GPX</button>
-      <button id="sendToPaintBtn" class="pink" disabled title="Apri la traccia in PAINT (anche cliccando direttamente su 2. PAINT si sincronizza automaticamente)">Invia a PAINT →</button>
     </div>
   </div>
 
@@ -1375,16 +1394,22 @@
           <div class="tour-map-bar">
             <span>🗺 Mappa complessiva del Giro</span>
             <div class="tour-map-acts">
+              <select id="tourMapStyleSel" aria-label="Stile mappa Giro" title="Stile grafico della mappa riassuntiva">
+                <option value="giro_sds" selected>Stile Giro (SDS)</option>
+                <option value="multicolor">Multicolore</option>
+              </select>
               <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:11px;color:#475569;cursor:pointer">
                 <input id="tourShowTransfersChk" type="checkbox" checked style="width:auto;margin:0" /> Trasferimenti
               </label>
               <select id="tourBasemapSel" aria-label="Basemap mappa Giro">
-                <option value="GoogleTerrain" selected>Google Terreno</option>
+                <option value="GiroRelief" selected>Rilievo Giro (SDS)</option>
+                <option value="GoogleTerrain">Google Terreno</option>
                 <option value="GoogleStreets">Google Strade</option>
                 <option value="OSM">OpenStreetMap</option>
                 <option value="CyclOSM">CyclOSM</option>
                 <option value="OpenTopoMap">OpenTopoMap</option>
               </select>
+              <button id="tourMapExpandBtn" type="button" class="sv-mini" title="Ingrandisci o riduci la mappa">⤢</button>
               <button id="tourMapFitBtn" type="button" class="sv-mini" title="Inquadra tutte le tappe sulla mappa">⊡ Fit</button>
               <button id="tourMapToggleBtn" type="button" class="sv-mini" title="Mostra o nascondi la mappa">▾ Mappa</button>
             </div>
@@ -1430,26 +1455,35 @@ const tabSculpt = document.getElementById('tabSculpt');
 const tabArchive = document.getElementById('tabArchive');
 
 function makeSharedBaseLayer(key){
+  if(key==='GiroRelief'){
+    const relief = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom:13, maxNativeZoom:13, updateWhenZooming:false, keepBuffer:4, attribution:'Tiles &copy; Esri'
+    });
+    const borders = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places_Alternate/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom:13, maxNativeZoom:13, opacity:0.55, updateWhenZooming:false, keepBuffer:4
+    });
+    return L.layerGroup([relief, borders]);
+  }
   if(key==='GoogleStreets') return L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=it&scale=2&x={x}&y={y}&z={z}',{
-    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, attribution:'&copy; Google'
+    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, updateWhenZooming:false, updateWhenIdle:false, keepBuffer:4, attribution:'&copy; Google'
   });
   if(key==='GoogleTerrain') return L.tileLayer('https://mt{s}.google.com/vt/lyrs=p&hl=it&scale=2&x={x}&y={y}&z={z}',{
-    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, attribution:'&copy; Google'
+    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, updateWhenZooming:false, updateWhenIdle:false, keepBuffer:4, attribution:'&copy; Google'
   });
   if(key==='GoogleHybrid') return L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=it&scale=2&x={x}&y={y}&z={z}',{
-    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, attribution:'&copy; Google'
+    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, updateWhenZooming:false, updateWhenIdle:false, keepBuffer:4, attribution:'&copy; Google'
   });
   if(key==='CyclOSM') return L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{
-    maxZoom:20, attribution:'&copy; OpenStreetMap contributors, CyclOSM'
+    maxZoom:20, updateWhenZooming:false, keepBuffer:4, attribution:'&copy; OpenStreetMap contributors, CyclOSM'
   });
   if(key==='OpenTopoMap') return L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{
-    maxZoom:17, attribution:'Map data: &copy; OpenStreetMap contributors, SRTM | Style: &copy; OpenTopoMap (CC-BY-SA)'
+    maxZoom:17, updateWhenZooming:false, keepBuffer:4, attribution:'Map data: &copy; OpenStreetMap contributors, SRTM | Style: &copy; OpenTopoMap (CC-BY-SA)'
   });
   if(key==='EsriSat') return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{x}/{y}',{
-    maxZoom:19, attribution:'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
+    maxZoom:19, updateWhenZooming:false, keepBuffer:4, attribution:'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
   });
   return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19, attribution:'&copy; OpenStreetMap contributors'
+    maxZoom:19, updateWhenZooming:false, keepBuffer:4, attribution:'&copy; OpenStreetMap contributors'
   });
 }
 
@@ -1549,7 +1583,162 @@ if(tabArchive) tabArchive.addEventListener('click', ()=> switchEnv('archive'));
 const NS='http://www.w3.org/2000/svg';
 const XLINK='http://www.w3.org/1999/xlink';
 const COLORS={ pink:'#ff2d96', fill:'#fbf6ea', grid:'#e8edf2', green:'#15a34a', axis:'#475569', text:'#0f172a', guide:'#94a3b8', gravel:'#6b7280', kom:'#2c7be5', komMid:'#3aa0ff', sprint:'#f97316', sprintMid:'#fb923c'};
-const state={ points:[], tunnels:[], profileElevations:[], hoverIndex:null, selectingTunnel:false, minEle:0, maxEle:0, climbs:[], pois:[], gravels:[], vExag:0.5, viewStart:0, viewEnd:1, yStep:100, baselinePad:100, namedWaypoints:[], selecting:null, selectingPoi:false, selectingGravel:false, climbAutofill:false, tempStart:null, autoReplicate:true, syncEdits:true, poiAutofillComune:true, summitMagnet:true, loopMode:false, focusClimbIndex:null, focusPoiIndex:null, focusGravelIndex:null, fillColor:COLORS.fill, lineColor:COLORS.pink, noProfileFill:false, noProfileLine:false, climbColor:COLORS.green, climbFillColor:COLORS.green, climbOverlayMode:'solid', startOffset:0, finishOffset:0, showKom:true, showSprint:true, template:'classic', projectName:'elevation' };
+/* ---- Shared Real Elevation Engine (100% independent of visual Smoothing slider!) ---- */
+function hampelDespikeSeries(vals, halfWin=3){
+  const n = vals.length;
+  if(n < halfWin * 2 + 3) return vals.slice();
+  const out = vals.slice();
+  const tmp = [];
+  for(let i = 0; i < n; i++){
+    const lo = Math.max(0, i - halfWin);
+    const hi = Math.min(n - 1, i + halfWin);
+    tmp.length = 0;
+    for(let k = lo; k <= hi; k++) tmp.push(vals[k]);
+    tmp.sort((a,b)=>a-b);
+    const med = tmp[tmp.length >> 1];
+    for(let k = 0; k < tmp.length; k++) tmp[k] = Math.abs(tmp[k] - med);
+    tmp.sort((a,b)=>a-b);
+    const mad = tmp[tmp.length >> 1];
+    const thresh = Math.max(3.5, 3.5 * 1.4826 * mad);
+    if(Math.abs(vals[i] - med) > thresh) out[i] = med;
+  }
+  return out;
+}
+function gaussianSmoothUniformSeries(vals, step, fwhm){
+  const n = vals.length;
+  if(fwhm <= 1 || n < 3) return vals.slice();
+  const sigma = fwhm / 2.3548;
+  const halfN = Math.max(1, Math.ceil(3.0 * sigma / step));
+  const inv2s2 = 0.5 / (sigma * sigma);
+  const out = new Array(n);
+  for(let i = 0; i < n; i++){
+    const lo = Math.max(0, i - halfN);
+    const hi = Math.min(n - 1, i + halfN);
+    let s0 = 0, sy = 0;
+    for(let k = lo; k <= hi; k++){
+      const dx = (k - i) * step;
+      const w = Math.exp(-dx * dx * inv2s2);
+      s0 += w;
+      sy += w * vals[k];
+    }
+    out[i] = sy / Math.max(1e-9, s0);
+  }
+  return out;
+}
+function extractRawDistsAndEles(pts, tunnels=[]){
+  const n = pts.length;
+  const dists = new Array(n);
+  const rawE = new Array(n);
+  let dCum = 0;
+  const hasD = Number.isFinite(pts[n - 1]?.d) && pts[n - 1].d > 0;
+  for(let i = 0; i < n; i++){
+    if(hasD){
+      dists[i] = Number.isFinite(pts[i].d) ? pts[i].d : dCum;
+      dCum = dists[i];
+    } else {
+      if(i > 0 && Number.isFinite(pts[i].lat) && Number.isFinite(pts[i-1].lat)){
+        dCum += haversine(pts[i-1].lat, pts[i-1].lon, pts[i].lat, pts[i].lon);
+      }
+      dists[i] = dCum;
+    }
+    rawE[i] = Number.isFinite(pts[i].ele) ? pts[i].ele : (Number.isFinite(pts[i].eleS) ? pts[i].eleS : 0);
+  }
+  if(Array.isArray(tunnels) && tunnels.length){
+    for(const t of tunnels){
+      if(!pts[t.startIdx] || !pts[t.endIdx] || t.endIdx <= t.startIdx) continue;
+      const dA = dists[t.startIdx], dB = dists[t.endIdx];
+      const eA = rawE[t.startIdx], eB = rawE[t.endIdx];
+      const span = Math.max(1e-6, dB - dA);
+      for(let i = t.startIdx + 1; i < t.endIdx; i++){
+        const f = Math.max(0, Math.min(1, (dists[i] - dA) / span));
+        rawE[i] = eA + (eB - eA) * f;
+      }
+    }
+  }
+  return { dists, rawE };
+}
+function buildDespikedUniformProfile(pts, tunnels=[], step=25, fwhm=60){
+  const n = pts.length;
+  if(n < 2) return null;
+  const { dists, rawE } = extractRawDistsAndEles(pts, tunnels);
+  const dMax = dists[n - 1];
+  if(dMax <= 1) return { dists, rawE, uDists: dists.slice(), uEles: rawE.slice(), step, dMax };
+  const uDists = [], uRaw = [];
+  let j = 0;
+  for(let d = 0; d <= dMax; d += step){
+    while(j < n - 2 && dists[j + 1] < d) j++;
+    const d0 = dists[j], d1 = dists[j + 1];
+    const t = d1 > d0 + 1e-6 ? Math.max(0, Math.min(1, (d - d0) / (d1 - d0))) : 0;
+    uDists.push(d);
+    uRaw.push(rawE[j] + (rawE[j + 1] - rawE[j]) * t);
+  }
+  if(uDists[uDists.length - 1] < dMax - 0.5){
+    uDists.push(dMax);
+    uRaw.push(rawE[n - 1]);
+  }
+  const despiked = hampelDespikeSeries(uRaw, 3);
+  const uEles = gaussianSmoothUniformSeries(despiked, step, fwhm);
+  return { dists, rawE, uDists, uEles, step, dMax };
+}
+// Smoothing-independent real metric elevations mapped back to every track point (used by climb base/summit magnet!)
+function buildMetricElevationArray(pts, tunnels=[]){
+  if(!Array.isArray(pts) || pts.length < 2) return (pts || []).map(p=>Number.isFinite(p?.ele)?p.ele:0);
+  const prof = buildDespikedUniformProfile(pts, tunnels, 20, 50);
+  if(!prof) return pts.map(p=>Number.isFinite(p?.ele)?p.ele:0);
+  const { dists, uDists, uEles } = prof;
+  const out = new Array(pts.length);
+  const m = uDists.length;
+  let k = 0;
+  for(let i = 0; i < pts.length; i++){
+    const d = dists[i];
+    while(k < m - 2 && uDists[k + 1] < d) k++;
+    const d0 = uDists[k], d1 = uDists[k + 1];
+    const t = d1 > d0 + 1e-6 ? Math.max(0, Math.min(1, (d - d0) / (d1 - d0))) : 0;
+    out[i] = uEles[k] + (uEles[k + 1] - uEles[k]) * t;
+  }
+  return out;
+}
+// True real D+ / D- via uniform 25m resample + Hampel despike + fixed 60m Gaussian + 3.0m peak-valley hysteresis
+function computeRealElevationStats(pts, tunnels=[]){
+  if(!Array.isArray(pts) || pts.length < 2) return { distKm:0, gain:0, loss:0, maxEle:null };
+  const prof = buildDespikedUniformProfile(pts, tunnels, 25, 60);
+  if(!prof) return { distKm:0, gain:0, loss:0, maxEle:null };
+  const { uEles, dMax } = prof;
+  const HYST = 3.0;
+  let ref = uEles[0], hi = uEles[0], lo = uEles[0], mode = 0;
+  let gain = 0, loss = 0, maxEle = uEles[0];
+  for(let i = 1; i < uEles.length; i++){
+    const e = uEles[i];
+    if(e > maxEle) maxEle = e;
+    if(mode === 0){
+      if(e > hi) hi = e;
+      if(e < lo) lo = e;
+      if(hi - ref >= HYST) mode = 1;
+      else if(ref - lo >= HYST) mode = -1;
+    } else if(mode === 1){
+      if(e > hi) hi = e;
+      else if(hi - e >= HYST){
+        gain += (hi - ref);
+        ref = hi;
+        lo = e;
+        mode = -1;
+      }
+    } else {
+      if(e < lo) lo = e;
+      else if(e - lo >= HYST){
+        loss += (ref - lo);
+        ref = lo;
+        hi = e;
+        mode = 1;
+      }
+    }
+  }
+  if(mode === 1) gain += Math.max(0, hi - ref);
+  else if(mode === -1) loss += Math.max(0, ref - lo);
+  return { distKm: dMax / 1000, gain: Math.round(gain), loss: Math.round(loss), maxEle: Math.round(maxEle) };
+}
+
+const state={ points:[], tunnels:[], profileElevations:[], metricElevations:[], hoverIndex:null, selectingTunnel:false, minEle:0, maxEle:0, climbs:[], pois:[], gravels:[], vExag:0.5, viewStart:0, viewEnd:1, yStep:100, baselinePad:100, namedWaypoints:[], selecting:null, selectingPoi:false, selectingGravel:false, climbAutofill:false, tempStart:null, autoReplicate:true, syncEdits:true, poiAutofillComune:true, summitMagnet:true, loopMode:false, focusClimbIndex:null, focusPoiIndex:null, focusGravelIndex:null, fillColor:COLORS.fill, lineColor:COLORS.pink, noProfileFill:false, noProfileLine:false, climbColor:COLORS.green, climbFillColor:COLORS.green, climbOverlayMode:'solid', startOffset:0, finishOffset:0, showKom:true, showSprint:true, template:'classic', projectName:'elevation' };
 let hitBoxEl=null; let guideGroup=null;
 const svg=document.getElementById('chart');
 const gpxInput=document.getElementById('gpx');
@@ -1678,6 +1867,12 @@ function calculateProfileElevations(){
   return heights;
 }
 function visibleElevation(i){ return state.profileElevations[i] ?? state.points[i]?.eleS ?? 0; }
+function metricElevation(i){
+  if(state.points.length && state.metricElevations.length !== state.points.length){
+    state.metricElevations = buildMetricElevationArray(state.points, state.tunnels);
+  }
+  return state.metricElevations[i] ?? realElevation(i);
+}
 function realElevation(i){
   const p=state.points[i];
   if(!p) return 0;
@@ -1939,6 +2134,7 @@ function addTunnelSel(startIdx,endIdx){
   const gid=available.length>1?newGroupId():null;
   for(const o of available){ state.tunnels.push({startIdx:o.startIdx,endIdx:o.endIdx,name:'',group:gid,geo:makeSegGeo(o.startIdx,o.endIdx)}); }
   sortSegArr(state.tunnels);
+  state.metricElevations=[];
   return true;
 }
 function addPoiSel(idx){
@@ -2807,31 +3003,31 @@ function resolveBaseMagnet(rawIdx, source='chart', bypassAlt=false){
 
   const lookAheadM=Math.max(450, Math.min(1800, R * 1.4));
   const maxAheadGain=(idx)=>{
-    const d0=pts[idx].d, e0=visibleElevation(idx);
+    const d0=pts[idx].d, e0=metricElevation(idx);
     let mx=e0;
     for(let j=idx+1; j<n && pts[j].d - d0 <= lookAheadM; j++){
-      const ej=visibleElevation(j);
+      const ej=metricElevation(j);
       if(ej > mx) mx=ej;
     }
     return mx - e0;
   };
   const gradeOver=(idx, deltaM)=>{
-    const d0=pts[idx].d, e0=visibleElevation(idx);
+    const d0=pts[idx].d, e0=metricElevation(idx);
     let j=idx;
     if(deltaM > 0){
       while(j < n - 1 && pts[j].d - d0 < deltaM) j++;
       const dd=pts[j].d - d0;
-      return dd > 20 ? ((visibleElevation(j) - e0) / dd) * 100 : 0;
+      return dd > 20 ? ((metricElevation(j) - e0) / dd) * 100 : 0;
     } else {
       while(j > 0 && d0 - pts[j].d < -deltaM) j--;
       const dd=d0 - pts[j].d;
-      return dd > 20 ? ((e0 - visibleElevation(j)) / dd) * 100 : 0;
+      return dd > 20 ? ((e0 - metricElevation(j)) / dd) * 100 : 0;
     }
   };
 
   let minWin=Infinity, maxWin=-Infinity, minWinIdx=iLo;
   for(let i=iLo; i<=iHi; i++){
-    const ev=visibleElevation(i);
+    const ev=metricElevation(i);
     if(ev < minWin){ minWin=ev; minWinIdx=i; }
     if(ev > maxWin) maxWin=ev;
   }
@@ -2840,22 +3036,22 @@ function resolveBaseMagnet(rawIdx, source='chart', bypassAlt=false){
 
   // 1) Valley-floor local minima followed by a genuine climb
   const valleys=[];
-  if(dRaw <= R && maxAheadGain(0) >= 8 && visibleElevation(0) <= minWin + 1.5){
+  if(dRaw <= R && maxAheadGain(0) >= 8 && metricElevation(0) <= minWin + 1.5){
     valleys.push(0);
   }
   for(let i=iLo; i<=iHi; i++){
-    const ev=visibleElevation(i);
+    const ev=metricElevation(i);
     if(maxAheadGain(i) < 6) continue;
     const di=pts[i].d;
     let isMin=true, maxL=ev, maxR=ev;
     for(let j=i-1; j>=0 && di - pts[j].d <= nb; j--){
-      const ej=visibleElevation(j);
+      const ej=metricElevation(j);
       if(ej < ev - 1e-4){ isMin=false; break; }
       if(ej > maxL) maxL=ej;
     }
     if(!isMin) continue;
     for(let j=i+1; j<n && pts[j].d - di <= nb; j++){
-      const ej=visibleElevation(j);
+      const ej=metricElevation(j);
       if(ej < ev - 1e-4){ isMin=false; break; }
       if(ej > maxR) maxR=ej;
     }
@@ -2870,7 +3066,7 @@ function resolveBaseMagnet(rawIdx, source='chart', bypassAlt=false){
   if(valleys.length){
     let bestScore=-Infinity;
     for(const vi of valleys){
-      const ev=visibleElevation(vi);
+      const ev=metricElevation(vi);
       const distFrac=Math.abs(pts[vi].d - dRaw) / Math.max(1, R);
       const scVal=(maxWin - ev) - distFrac * eleSpan * 0.30;
       if(scVal > bestScore){ bestScore=scVal; bestIdx=vi; }
@@ -2902,12 +3098,12 @@ function resolveBaseMagnet(rawIdx, source='chart', bypassAlt=false){
   if(bestIdx < 0) return { idx:rawIdx, snapped:false, rawIdx };
 
   // Fine-tune within ±45 m to lock onto the exact lowest real elevation at the base trough
-  const baseVis=visibleElevation(bestIdx);
+  const baseVis=metricElevation(bestIdx);
   const baseD=pts[bestIdx].d;
   let refinedIdx=bestIdx, refinedReal=realElevation(bestIdx);
   for(let j=Math.max(0, bestIdx-12); j<=Math.min(n-2, bestIdx+12); j++){
     if(Math.abs(pts[j].d - baseD) > 45) continue;
-    if(visibleElevation(j) <= baseVis + 0.35){
+    if(metricElevation(j) <= baseVis + 0.35){
       const rj=realElevation(j);
       if(rj < refinedReal){ refinedReal=rj; refinedIdx=j; }
     }
@@ -2944,10 +3140,10 @@ function resolveSummitMagnet(rawIdx, source='chart', bypassAlt=false){
   while(iHi < n - 1 && pts[iHi].d < dHi) iHi++;
   if(iHi <= iLo) return { idx:rawIdx, snapped:false, rawIdx };
 
-  const eleStartVis=visibleElevation(startIdx);
+  const eleStartVis=metricElevation(startIdx);
   let minWin=Infinity, maxWin=-Infinity, maxWinIdx=iLo;
   for(let i=iLo; i<=iHi; i++){
-    const ev=visibleElevation(i);
+    const ev=metricElevation(i);
     if(ev < minWin) minWin=ev;
     if(ev > maxWin){ maxWin=ev; maxWinIdx=i; }
   }
@@ -2955,22 +3151,22 @@ function resolveSummitMagnet(rawIdx, source='chart', bypassAlt=false){
   const nb=Math.max(70, Math.min(320, R * 0.32));
 
   const peaks=[];
-  if(dMax - dRaw <= R && visibleElevation(n-1) >= eleStartVis + 8 && visibleElevation(n-1) >= maxWin - 1.5){
+  if(dMax - dRaw <= R && metricElevation(n-1) >= eleStartVis + 8 && metricElevation(n-1) >= maxWin - 1.5){
     peaks.push(n - 1);
   }
   for(let i=iLo; i<=iHi; i++){
-    const ev=visibleElevation(i);
+    const ev=metricElevation(i);
     if(ev < eleStartVis + 5) continue;
     const di=pts[i].d;
     let isMax=true, minL=ev, minR=ev;
     for(let j=i-1; j>=startIdx && di - pts[j].d <= nb; j--){
-      const ej=visibleElevation(j);
+      const ej=metricElevation(j);
       if(ej > ev + 1e-4){ isMax=false; break; }
       if(ej < minL) minL=ej;
     }
     if(!isMax) continue;
     for(let j=i+1; j<n && pts[j].d - di <= nb; j++){
-      const ej=visibleElevation(j);
+      const ej=metricElevation(j);
       if(ej > ev + 1e-4){ isMax=false; break; }
       if(ej < minR) minR=ej;
     }
@@ -2988,18 +3184,18 @@ function resolveSummitMagnet(rawIdx, source='chart', bypassAlt=false){
 
   let bestIdx=peaks[0], bestScore=-Infinity;
   for(const pi of peaks){
-    const ev=visibleElevation(pi);
+    const ev=metricElevation(pi);
     const distFrac=Math.abs(pts[pi].d - dRaw) / Math.max(1, R);
     const scVal=(ev - minWin) - distFrac * eleSpan * 0.28;
     if(scVal > bestScore){ bestScore=scVal; bestIdx=pi; }
   }
 
-  const peakVis=visibleElevation(bestIdx);
+  const peakVis=metricElevation(bestIdx);
   const peakD=pts[bestIdx].d;
   let refinedIdx=bestIdx, refinedReal=realElevation(bestIdx);
   for(let j=Math.max(startIdx+1, bestIdx-12); j<=Math.min(n-1, bestIdx+12); j++){
     if(Math.abs(pts[j].d - peakD) > 45) continue;
-    if(visibleElevation(j) >= peakVis - 0.35){
+    if(metricElevation(j) >= peakVis - 0.35){
       const rj=realElevation(j);
       if(rj > refinedReal){ refinedReal=rj; refinedIdx=j; }
     }
@@ -3055,7 +3251,7 @@ function sameTrackPoints(a, b){
 }
 function restoreSnapshot(s){
   const trackUnchanged = sameTrackPoints(state.points, s.points);
-  state.points=s.points; state.namedWaypoints=s.namedWaypoints||[]; state.climbs=s.climbs; state.pois=s.pois; state.gravels=s.gravels; state.tunnels=s.tunnels||[]; state.hoverIndex=s.hoverIndex??null; state.profileElevations=[]; state.viewStart=s.viewStart; state.viewEnd=s.viewEnd; state.minEle=s.minEle; state.maxEle=s.maxEle; state.projectName=s.projectName; state.startOffset=s.startOffset??state.startOffset; state.finishOffset=s.finishOffset??state.finishOffset; state.template=s.template||state.template||'classic'; syncTemplateButtons(); state.noProfileFill=s.noProfileFill??state.noProfileFill; state.noProfileLine=s.noProfileLine??state.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; startOffInput.value=state.startOffset; finishOffInput.value=state.finishOffset; startLabel.value=s.start; finishLabel.value=s.finish; state.selecting=null; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=false; state.tempStart=null; setHint(''); setButtonsEnabled(state.points.length>0);
+  state.points=s.points; state.namedWaypoints=s.namedWaypoints||[]; state.climbs=s.climbs; state.pois=s.pois; state.gravels=s.gravels; state.tunnels=s.tunnels||[]; state.hoverIndex=s.hoverIndex??null; state.profileElevations=[]; state.metricElevations=[]; state.viewStart=s.viewStart; state.viewEnd=s.viewEnd; state.minEle=s.minEle; state.maxEle=s.maxEle; state.projectName=s.projectName; state.startOffset=s.startOffset??state.startOffset; state.finishOffset=s.finishOffset??state.finishOffset; state.template=s.template||state.template||'classic'; syncTemplateButtons(); state.noProfileFill=s.noProfileFill??state.noProfileFill; state.noProfileLine=s.noProfileLine??state.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; startOffInput.value=state.startOffset; finishOffInput.value=state.finishOffset; startLabel.value=s.start; finishLabel.value=s.finish; state.selecting=null; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=false; state.tempStart=null; setHint(''); setButtonsEnabled(state.points.length>0);
   if(trackUnchanged && map && routeLayer){
     refreshMapOverlays();
     updateMapCursorAtIndex(state.hoverIndex??0, false);
@@ -3070,11 +3266,11 @@ function doRedo(){ if(!redoStack.length) return; undoStack.push(snapshotState())
 function resetUndo(){ undoStack.length=0; redoStack.length=0; updateUndoButtons(); }
 function updateUndoButtons(){ if(undoBtn) undoBtn.disabled=!undoStack.length; if(redoBtn) redoBtn.disabled=!redoStack.length; }
 
-function clearAll(){
-  if(state.points.length || state.climbs.length || state.pois.length || state.gravels.length || state.tunnels.length){
+function clearAll(silent=false){
+  if(!silent && (state.points.length || state.climbs.length || state.pois.length || state.gravels.length || state.tunnels.length)){
     if(!confirm('Rimuovere il GPX e tutte le marcature per ricominciare con una nuova traccia?')) return;
   }
-  state.points=[]; state.climbs=[]; state.pois=[]; state.gravels=[]; state.tunnels=[]; state.profileElevations=[]; state.hoverIndex=null; state.namedWaypoints=[];
+  state.points=[]; state.climbs=[]; state.pois=[]; state.gravels=[]; state.tunnels=[]; state.profileElevations=[]; state.metricElevations=[]; state.hoverIndex=null; state.namedWaypoints=[];
   state.minEle=0; state.maxEle=0; state.viewStart=0; state.viewEnd=1;
   state.selecting=null; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=false; state.tempStart=null; setHint('');
   state.projectName='elevation';
@@ -3085,6 +3281,21 @@ function clearAll(){
   renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList();
   if(svg) svg.innerHTML='';
 }
+function startNewTrackFromScratch(){
+  const drawHas = !!(window.DrawEnv?.getRawTrackData?.());
+  const paintHas = !!(state.points.length || state.climbs.length || state.pois.length || state.gravels.length || state.tunnels.length);
+  if(drawHas || paintHas){
+    if(!confirm('Iniziare una nuova traccia completamente da zero?\nLa traccia attuale e le marcature non salvate verranno rimosse.')) return;
+  }
+  __lastSyncedDrawSig = '';
+  clearAll(true);
+  window.DrawEnv?.resetAll?.();
+  window.SculptEnv?.resetAll?.();
+  window.TrackArchive?.clearActiveTrack?.();
+  switchEnv('draw', { skipAutoSync: true });
+  window.showAppToast?.('✨ Nuova traccia pronta');
+}
+document.getElementById('newTrackBtn')?.addEventListener('click', startNewTrackFromScratch);
 function buildLoops(aIdx, bIdx){
   if(!state.points.length || bIdx<=aIdx) return;
   const laps=Math.max(1, parseInt(loopCountInput && loopCountInput.value,10)||1);
@@ -3702,6 +3913,7 @@ function resolveVerticalLabelCollisions(margin,h){
 
 function draw(){
   state.profileElevations=calculateProfileElevations();
+  if(state.metricElevations.length !== state.points.length) state.metricElevations=buildMetricElevationArray(state.points, state.tunnels);
   if(state.profileElevations.length){ const mm=minMax(state.profileElevations); state.minEle=mm[0]; state.maxEle=mm[1]; }
   svg.innerHTML='';
   if(!state.points.length){ const t=createEl('text',{x:640,y:260,'text-anchor':'middle',fill:'#94a3b8','font-size':'18'}); t.textContent='Traccia un percorso in DRAW oppure carica un GPX'; svg.appendChild(t); return; }
@@ -4048,14 +4260,15 @@ function draw(){
       if(kom && state.showKom){
         postMeasureCallbacks.push(()=>{
           try{
-            const tl=text.getComputedTextLength ? text.getComputedTextLength() : 92;
+            let tb=svgBoxForElement(text);
             const avail=Math.max(54, labelY - 36);
-            if(tl > avail && tl > 0){
-              text.setAttribute('font-size', Math.max(10.8, 14 * (avail / tl)).toFixed(1));
+            if(tb && tb.h > avail && tb.h > 0){
+              text.setAttribute('font-size', Math.max(10.8, 14 * (avail / tb.h)).toFixed(1));
+              tb=svgBoxForElement(text) || tb;
             }
-            const tl2=text.getComputedTextLength ? text.getComputedTextLength() : tl;
-            const by=Math.max(18, labelY - tl2 - 17);
-            grp.appendChild(drawAlpes2dPassEmblem(pivotX, by, kom.tier));
+            const cx=tb ? (tb.x + tb.w / 2) : pivotX;
+            const by=tb ? Math.max(17, tb.y - 18) : Math.max(17, labelY - 90);
+            grp.appendChild(drawAlpes2dPassEmblem(cx, by, kom.tier));
           }catch(_){}
         });
       }
@@ -4252,9 +4465,10 @@ function draw(){
       if(state.showSprint && k){
         postMeasureCallbacks.push(()=>{
           try{
-            const tl=text.getComputedTextLength ? text.getComputedTextLength() : 75;
-            const by=Math.max(16, labelY - tl - 15);
-            grp.appendChild(drawAlpes2dPoiBadge(pivotX, by, k.type));
+            const tb=svgBoxForElement(text);
+            const cx=tb ? (tb.x + tb.w / 2) : pivotX;
+            const by=tb ? Math.max(16, tb.y - 14) : Math.max(16, labelY - 75);
+            grp.appendChild(drawAlpes2dPoiBadge(cx, by, k.type));
           }catch(_){}
         });
       }
@@ -4515,11 +4729,7 @@ function draw(){
     gF.appendChild(gFHead);
     gTop.appendChild(gF);
 
-    let stageGain=0;
-    for(let gi=1; gi<state.points.length; gi++){
-      const de=state.points[gi].eleS - state.points[gi-1].eleS;
-      if(de > 0) stageGain += de;
-    }
+    const stageGain = computeRealElevationStats(state.points, state.tunnels).gain;
     const rx=xFin + 16;
     const ayTop=Math.max(margin.t + 16, yPeak);
     const ayBot=Math.max(ayTop + 60, yBase - 14);
@@ -4751,7 +4961,7 @@ function loadPointsIntoPaint(rawPts, namedWaypoints=[], projectName='elevation',
     state.tunnels=[]; state.climbs=[]; state.pois=[]; state.gravels=[];
   }
 
-  state.hoverIndex=null; state.profileElevations=[];
+  state.hoverIndex=null; state.profileElevations=[]; state.metricElevations=[];
   state.viewStart=0; state.viewEnd=pts[pts.length-1].d;
   state.namedWaypoints=namedWaypoints||[];
   state.projectName=(projectName||'elevation').trim()||'elevation';
@@ -5789,7 +5999,7 @@ function setBasemap(key){
 }
 function buildMap(fitView=true){
   if(!map){
-    map=L.map('map',{zoomControl:true,attributionControl:true,wheelDebounceTime:25,wheelPxPerZoomLevel:90,zoomSnap:0.25});
+    map=L.map('map',{zoomControl:true,attributionControl:true,wheelDebounceTime:10,wheelPxPerZoomLevel:34,zoomSnap:1,zoomDelta:1});
     setBasemap(document.getElementById('basemap-select')?.value||'GoogleTerrain');
     map.on('mousemove',onMapMove);map.on('click',onMapClick);
     const mapEl=document.getElementById('map');
@@ -5950,7 +6160,6 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const elRouteName = document.getElementById('drawRouteName');
   const elImportGpx = document.getElementById('drawGpxImport');
   const elExportGpx = document.getElementById('drawExportGpx');
-  const elSendPaint = document.getElementById('sendToPaintBtn');
   const elUndo = document.getElementById('drawUndoBtn');
   const elRedo = document.getElementById('drawRedoBtn');
   const elPop = document.getElementById('drawPopBtn');
@@ -7234,7 +7443,6 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     elRev.disabled = dState.waypoints.length < 2;
     elLoop.disabled = dState.waypoints.length < 2;
     elExportGpx.disabled = !hasPts;
-    elSendPaint.disabled = !hasPts;
   }
 
   function updateSelectionMapOverlay(){
@@ -7530,18 +7738,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   /* ---- Elevation Stats, Selection Measurement & Live Canvas ---- */
   function computeStats(track){
-    if(track.length < 2) return { distKm:0, gain:0, loss:0, maxEle:null };
-    const distKm = track[track.length-1].d / 1000;
-    const sm = movingAverage(track.map(p=>p.ele), 25, track.map(p=>p.d));
-    let gain = 0, loss = 0, ref = sm[0], maxEle = -Infinity;
-    for(let i=0; i<sm.length; i++){
-      const e = sm[i];
-      if(e > maxEle) maxEle = e;
-      const diff = e - ref;
-      if(diff >= 1.5){ gain += diff; ref = e; }
-      else if(diff <= -1.5){ loss += -diff; ref = e; }
-    }
-    return { distKm, gain:Math.round(gain), loss:Math.round(loss), maxEle:Math.round(maxEle) };
+    return computeRealElevationStats(track, []);
   }
 
   function computeSelectionMetrics(){
@@ -8271,10 +8468,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   });
 
   /* ---- Bridge: Send DRAW route directly to PAINT (preserving geo-anchored markers) ---- */
-  elSendPaint.addEventListener('click', ()=>{
-    if(dState.track.length < 2) return;
-    switchEnv('paint', { forceSync: true });
-  });
+
 
   new ResizeObserver(()=> drawElevCanvas()).observe(elCanvas.parentElement);
 
@@ -8349,6 +8543,21 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     },
     setRouteName(name){
       elRouteName.value = name || '';
+    },
+    resetAll(){
+      dState.waypoints = [];
+      dState.segments = [];
+      dState.track = [];
+      dState.selection = null;
+      dState.undo.length = 0;
+      dState.redo.length = 0;
+      elRouteName.value = '';
+      if(dState.prependMode) setPrependMode(false);
+      if(dState.pegmanPickMode) setPegmanPickMode(false);
+      if(dState.pegman.active) clearPegman();
+      if(typeof clearSlopeOverlay === 'function') clearSlopeOverlay();
+      updateSelectionMapOverlay();
+      rebuildDrawTrack();
     }
   };
 
@@ -8447,8 +8656,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const elTourKpiGrid = document.getElementById('tourKpiGrid');
   const elTourMapBox = document.getElementById('tourMapBox');
   const elTourMapEl = document.getElementById('tourMap');
+  const elTourMapStyleSel = document.getElementById('tourMapStyleSel');
   const elTourShowTransfers = document.getElementById('tourShowTransfersChk');
   const elTourBasemapSel = document.getElementById('tourBasemapSel');
+  const elTourMapExpandBtn = document.getElementById('tourMapExpandBtn');
   const elTourMapFitBtn = document.getElementById('tourMapFitBtn');
   const elTourMapToggleBtn = document.getElementById('tourMapToggleBtn');
   const elTourAddRestBtn = document.getElementById('tourAddRestBtn');
@@ -8493,18 +8704,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     setTimeout(()=> URL.revokeObjectURL(url), 1000);
   }
 
-  function computeElevationGainFromPts(pts){
-    if(!Array.isArray(pts) || pts.length < 2) return 0;
-    const dists = pts.map(p=>p.d || 0);
-    const eles = pts.map(p=>Number.isFinite(p.ele) ? p.ele : (p.eleS || 0));
-    const sm = movingAverage(eles, 25, dists);
-    let gain = 0, ref = sm[0];
-    for(let i=1; i<sm.length; i++){
-      const diff = sm[i] - ref;
-      if(diff >= 1.5){ gain += diff; ref = sm[i]; }
-      else if(diff <= -1.5){ ref = sm[i]; }
-    }
-    return Math.round(gain);
+  function computeElevationGainFromPts(pts, tunnels=[]){
+    return computeRealElevationStats(pts, tunnels).gain;
   }
 
   /* ---- Dual-Mirror Persistent Storage (IndexedDB v3 + localStorage merge + optional linked JSON file on disk) ---- */
@@ -8971,7 +9172,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         firstPt: { lat: first.lat, lon: first.lon },
         lastPt: { lat: last.lat, lon: last.lon },
         distanceKm: Number((last.d / 1000).toFixed(1)),
-        elevationGain: computeElevationGainFromPts(state.points),
+        elevationGain: computeElevationGainFromPts(state.points, state.tunnels),
         drawData: null,
         paintData
       };
@@ -9424,10 +9625,14 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     let stageCount = 0, restCount = 0, totalKm = 0, totalGain = 0, totalGpm = 0, totalTransferKm = 0;
     const byTier = { HC:0, '1':0, '2':0, '3':0, '4':0 };
     const resolvedStages = [];
+    const restAnchors = [];
     let prevEnd = null;
+    let pendingRest = null;
     for(const it of items){
       if(it.kind === 'rest'){
         restCount++;
+        pendingRest = { uid: it.uid, label: it.label || 'Giorno di riposo', prevEnd: prevEnd ? { ...prevEnd } : null, nextStart: null };
+        restAnchors.push(pendingRest);
         continue;
       }
       stageCount++;
@@ -9446,6 +9651,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         transferKm = haversine(prevEnd.lat, prevEnd.lon, ep.first.lat, ep.first.lon) / 1000;
         totalTransferKm += transferKm;
       }
+      if(pendingRest && ep){ pendingRest.nextStart = { ...ep.first }; pendingRest = null; }
       if(ep) prevEnd = ep.last;
 
       const resolvedType = (it.stageType && it.stageType !== 'auto' && STAGE_TYPES[it.stageType])
@@ -9465,24 +9671,46 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         endpoints: ep
       });
     }
-    return { stageCount, restCount, totalKm, totalGain, totalGpm, byTier, totalTransferKm, resolvedStages };
+    return { stageCount, restCount, totalKm, totalGain, totalGpm, byTier, totalTransferKm, resolvedStages, restAnchors };
   }
 
-  /* ---- Interactive Tour Overview Map (Leaflet) ---- */
+  /* ---- Interactive Tour Overview Map (Leaflet — Official Giro SDS & Multicolore Styles) ---- */
+  let tourExtraLayers = [];
+  let tourLabelSpecs = [];
+  let tourLabelLayerGroup = null;
+  let tourCompassEl = null;
+
+  function isGiroSdsMapStyle(){
+    return !elTourMapStyleSel || elTourMapStyleSel.value !== 'multicolor';
+  }
+
   function setTourBasemap(key){
     if(!tourMap) return;
     const layer = makeSharedBaseLayer(key);
     if(tourBaseLayer) tourMap.removeLayer(tourBaseLayer);
     tourBaseLayer = layer;
     layer.addTo(tourMap);
-    layer.bringToBack();
+    if(typeof layer.bringToBack === 'function') layer.bringToBack();
+    else if(typeof layer.eachLayer === 'function'){
+      layer.eachLayer(sub=>{ if(typeof sub.bringToBack === 'function') sub.bringToBack(); });
+    }
   }
 
   function ensureTourMap(){
     if(tourMap || !elTourMapEl) return;
-    tourMap = L.map(elTourMapEl, { zoomControl:true, attributionControl:false, wheelPxPerZoomLevel:90, zoomSnap:0.25 });
-    setTourBasemap(elTourBasemapSel?.value || 'GoogleTerrain');
+    tourMap = L.map(elTourMapEl, { zoomControl:true, attributionControl:false, wheelDebounceTime:10, wheelPxPerZoomLevel:38, zoomSnap:0.5, zoomDelta:1 });
+    setTourBasemap(elTourBasemapSel?.value || 'GiroRelief');
     tourMap.setView([43.5, 11.5], 6);
+    tourLabelLayerGroup = L.layerGroup().addTo(tourMap);
+    if(!tourCompassEl){
+      tourCompassEl = document.createElement('div');
+      tourCompassEl.className = 'sds-compass-ctrl';
+      tourCompassEl.innerHTML = `<svg width="26" height="44" viewBox="0 0 26 44" aria-hidden="true"><text x="13" y="12" text-anchor="middle" font-family="'Univers67Giro','Barlow Condensed',sans-serif" font-weight="700" font-size="13" fill="#334155">N</text><line x1="13" y1="17" x2="13" y2="41" stroke="#334155" stroke-width="1.8"/><polygon points="13,15 7.5,31 13,27 18.5,31" fill="#334155"/><line x1="5" y1="31" x2="21" y2="31" stroke="#334155" stroke-width="1.3"/></svg>`;
+      elTourMapEl.appendChild(tourCompassEl);
+    }
+    tourMap.on('zoomend moveend', ()=>{
+      if(isGiroSdsMapStyle() && tourLabelSpecs.length) layoutSdsCityLabels();
+    });
   }
 
   function clearTourMapLayers(){
@@ -9494,18 +9722,38 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     tourStageLayers.clear();
     tourTransferLayers.forEach(l=>l.remove());
     tourTransferLayers = [];
+    tourExtraLayers.forEach(l=>l.remove());
+    tourExtraLayers = [];
+    tourLabelSpecs = [];
+    if(tourLabelLayerGroup) tourLabelLayerGroup.clearLayers();
   }
 
   function highlightStageOnMap(uid){
     highlightedStageUid = uid;
+    const isSds = isGiroSdsMapStyle();
     for(const [k, obj] of tourStageLayers.entries()){
       const isHi = (uid && k === uid);
       if(obj.line){
-        obj.line.setStyle({ weight: isHi ? 6.5 : (uid ? 3 : 4), opacity: isHi ? 1 : (uid ? 0.55 : 0.94) });
+        if(isSds){
+          obj.line.setStyle({
+            color: isHi ? '#e6007e' : '#a31227',
+            weight: isHi ? 5.6 : (uid ? 2.8 : 3.6),
+            opacity: isHi ? 1 : (uid ? 0.48 : 1)
+          });
+        } else {
+          obj.line.setStyle({ weight: isHi ? 6.5 : (uid ? 3 : 4), opacity: isHi ? 1 : (uid ? 0.55 : 0.94) });
+        }
         if(isHi) obj.line.bringToFront();
       }
       if(obj.casing){
-        obj.casing.setStyle({ weight: isHi ? 10 : 6.5, opacity: isHi ? 0.95 : 0.85 });
+        obj.casing.setStyle({
+          weight: isHi ? (isSds ? 8.6 : 10) : (isSds ? 6.2 : 6.5),
+          opacity: isHi ? 0.98 : (isSds ? (uid ? 0.55 : 0.92) : 0.85)
+        });
+      }
+      if(obj.numMarker){
+        const el = obj.numMarker.getElement?.()?.querySelector?.('.sds-stage-num');
+        if(el) el.classList.toggle('active', !!isHi);
       }
     }
     elTourStagesList?.querySelectorAll('.tour-stage-row').forEach(row=>{
@@ -9513,10 +9761,108 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     });
   }
 
+  // Build curved dashed flight arc + rotated airplane icon for long Giro transfers (> 160 km)
+  function buildCurvedTransferArc(llA, llB){
+    const lat1 = llA[0], lon1 = llA[1], lat2 = llB[0], lon2 = llB[1];
+    const midLat = (lat1 + lat2) / 2, midLon = (lon1 + lon2) / 2;
+    const dLat = lat2 - lat1, dLon = lon2 - lon1;
+    // Curve gently outward to the right of travel direction (like Adriatic arc in Giro SDS maps)
+    const bow = 0.22;
+    const ctrlLat = midLat - dLon * bow;
+    const ctrlLon = midLon + dLat * bow;
+    const pts = [];
+    const steps = 28;
+    for(let i = 0; i <= steps; i++){
+      const t = i / steps;
+      const omt = 1 - t;
+      pts.push([
+        omt * omt * lat1 + 2 * omt * t * ctrlLat + t * t * lat2,
+        omt * omt * lon1 + 2 * omt * t * ctrlLon + t * t * lon2
+      ]);
+    }
+    const midIdx = steps >> 1;
+    const pPrev = pts[midIdx - 1], pNext = pts[midIdx + 1];
+    const angDeg = Math.atan2(-(pNext[0] - pPrev[0]), (pNext[1] - pPrev[1]) * Math.cos(pts[midIdx][0] * Math.PI / 180)) * 180 / Math.PI;
+    return { pts, midPt: pts[midIdx], angDeg };
+  }
+
+  // Screen-space collision-free editorial city label placement (with short leader stems when offset)
+  function layoutSdsCityLabels(){
+    if(!tourMap || !tourLabelLayerGroup) return;
+    tourLabelLayerGroup.clearLayers();
+    if(!tourLabelSpecs.length) return;
+
+    const mapSz = tourMap.getSize();
+    if(!mapSz || mapSz.x < 40 || mapSz.y < 40) return;
+
+    const placedBoxes = [];
+    const overlaps = (a, b, pad=3)=> a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+    const sorted = tourLabelSpecs.slice().sort((a,b)=> b.prio - a.prio);
+
+    for(const sp of sorted){
+      const pt = tourMap.latLngToContainerPoint([sp.lat, sp.lon]);
+      if(pt.x < -30 || pt.x > mapSz.x + 30 || pt.y < -20 || pt.y > mapSz.y + 20) continue;
+
+      const txt = sp.label.toUpperCase();
+      const charW = sp.isGrand ? 8.2 : 6.5;
+      const lw = Math.max(36, Math.round(txt.length * charW + (sp.isGrand ? 14 : 10)));
+      const lh = sp.isGrand ? 22 : 17;
+
+      const candOffsets = [
+        [ 12, -16], [ 12,  14], [-lw - 12, -16], [-lw - 12,  14],
+        [-lw / 2, -24], [-lw / 2,  16], [ 16, -30], [-lw - 16, -30],
+        [ 16,  26], [-lw - 16,  26], [-lw / 2, -40], [-lw / 2,  32]
+      ];
+      let chosen = null;
+      for(const [ox, oy] of candOffsets){
+        const bx = pt.x + ox;
+        const by = pt.y + oy - lh / 2;
+        if(bx < 4 || bx + lw > mapSz.x - 4 || by < 4 || by + lh > mapSz.y - 4) continue;
+        const rect = { x: bx, y: by, w: lw, h: lh };
+        if(!placedBoxes.some(pb=>overlaps(rect, pb, 3))){
+          chosen = { rect, cx: bx + lw / 2, cy: by + lh / 2 };
+          break;
+        }
+      }
+      if(!chosen && sp.isGrand){
+        const bx = Math.max(6, Math.min(mapSz.x - lw - 6, pt.x + 12));
+        const by = Math.max(6, Math.min(mapSz.y - lh - 6, pt.y - 18));
+        chosen = { rect: { x: bx, y: by, w: lw, h: lh }, cx: bx + lw / 2, cy: by + lh / 2 };
+      }
+      if(!chosen) continue;
+      placedBoxes.push(chosen.rect);
+
+      // Draw crisp thin leader line if label center is offset far from the city dot
+      const distPx = Math.hypot(chosen.cx - pt.x, chosen.cy - pt.y);
+      const lblLatLng = tourMap.containerPointToLatLng([chosen.cx, chosen.cy]);
+      if(distPx > 22){
+        const edgeX = Math.max(chosen.rect.x, Math.min(chosen.rect.x + chosen.rect.w, pt.x));
+        const edgeY = Math.max(chosen.rect.y, Math.min(chosen.rect.y + chosen.rect.h, pt.y));
+        const edgeLL = tourMap.containerPointToLatLng([edgeX, edgeY]);
+        L.polyline([[sp.lat, sp.lon], edgeLL], {
+          color:'#111827', weight:1, opacity:0.75, interactive:false
+        }).addTo(tourLabelLayerGroup);
+      }
+
+      L.marker(lblLatLng, {
+        interactive:false,
+        zIndexOffset: sp.isGrand ? 900 : 400,
+        icon: L.divIcon({
+          className:'',
+          html:`<span class="sds-city-lbl${sp.isGrand ? ' grand' : ''}">${escapeHtml(txt)}</span>`,
+          iconSize:[lw, lh],
+          iconAnchor:[lw / 2, lh / 2]
+        })
+      }).addTo(tourLabelLayerGroup);
+    }
+  }
+
   function renderTourMap(tour, summary, fit=true){
     if(activeEnv !== 'archive' || !elTourMapEl || elTourMapBox?.classList.contains('collapsed')) return;
     ensureTourMap();
     if(!tourMap) return;
+    const isSds = isGiroSdsMapStyle();
+    elTourMapEl.classList.toggle('giro-sds-map', isSds);
     tourMap.invalidateSize();
     clearTourMapLayers();
 
@@ -9528,11 +9874,23 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const showTransfers = !elTourShowTransfers || elTourShowTransfers.checked;
     let prevLastLatLng = null;
 
-    for(const st of summary.resolvedStages){
-      if(!st.rec) continue;
+    const cityNodes = [];
+    const registerCityNode = (lat, lon, rawName, prio, isGrand=false)=>{
+      const nm = String(rawName || '').trim();
+      if(!nm) return;
+      const existing = cityNodes.find(cn=> haversine(cn.lat, cn.lon, lat, lon) < 4500);
+      if(existing){
+        if(prio > existing.prio){ existing.label = nm; existing.prio = prio; }
+        if(isGrand) existing.isGrand = true;
+      } else {
+        cityNodes.push({ lat, lon, label: nm, prio, isGrand });
+      }
+    };
+
+    const validStages = summary.resolvedStages.filter(st=> st.rec && extractRawPointsFromRecord(st.rec).length >= 2);
+
+    validStages.forEach((st, sIdx)=>{
       const pts = extractRawPointsFromRecord(st.rec);
-      if(pts.length < 2) continue;
-      // Thin polyline smoothly for fast multi-stage rendering (~280 pts/stage max)
       const stride = Math.max(1, Math.floor(pts.length / 280));
       const latlngs = [];
       for(let i=0; i<pts.length; i+=stride) latlngs.push([pts[i].lat, pts[i].lon]);
@@ -9541,21 +9899,48 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         latlngs.push([lastP.lat, lastP.lon]);
       }
 
-      // Dashed transfer line from previous stage finish to current stage start
+      // Dashed transfer line (or curved flight arc with plane icon for long Giro transfers!)
       if(showTransfers && prevLastLatLng && st.transferFromPrevKm != null && st.transferFromPrevKm > 1.5){
-        const trLine = L.polyline([prevLastLatLng, latlngs[0]], {
-          color:'#475569', weight:2, opacity:0.65, dashArray:'6 6', interactive:false
-        }).addTo(tourMap);
-        tourTransferLayers.push(trLine);
+        if(isSds && st.transferFromPrevKm > 160){
+          const arc = buildCurvedTransferArc(prevLastLatLng, latlngs[0]);
+          const trLine = L.polyline(arc.pts, {
+            color:'#64748b', weight:1.7, opacity:0.85, dashArray:'5 5', interactive:false
+          }).addTo(tourMap);
+          tourTransferLayers.push(trLine);
+          const planeM = L.marker(arc.midPt, {
+            interactive:false,
+            icon: L.divIcon({
+              className:'',
+              html:`<div class="sds-plane-icon" style="transform:rotate(${arc.angDeg.toFixed(0)}deg)">✈</div>`,
+              iconSize:[18,18], iconAnchor:[9,9]
+            })
+          }).addTo(tourMap);
+          tourTransferLayers.push(planeM);
+        } else {
+          const trLine = L.polyline([prevLastLatLng, latlngs[0]], {
+            color: isSds ? '#1e293b' : '#475569',
+            weight: isSds ? 1.8 : 2,
+            opacity: isSds ? 0.82 : 0.65,
+            dashArray: isSds ? '4 4' : '6 6',
+            interactive:false
+          }).addTo(tourMap);
+          tourTransferLayers.push(trLine);
+        }
       }
       prevLastLatLng = latlngs[latlngs.length - 1];
 
       const casing = L.polyline(latlngs, {
-        color:'#ffffff', weight:6.5, opacity:0.88, lineCap:'round', lineJoin:'round', interactive:false
+        color: isSds ? '#111827' : '#ffffff',
+        weight: isSds ? 6.2 : 6.5,
+        opacity: isSds ? 0.92 : 0.88,
+        lineCap:'round', lineJoin:'round', interactive:false
       }).addTo(tourMap);
 
       const line = L.polyline(latlngs, {
-        color: st.color, weight:4, opacity:0.94, lineCap:'round', lineJoin:'round'
+        color: isSds ? '#a31227' : st.color,
+        weight: isSds ? 3.6 : 4,
+        opacity: isSds ? 1 : 0.94,
+        lineCap:'round', lineJoin:'round'
       }).addTo(tourMap);
 
       const tipHtml = `<strong>Tappa ${st.stageNum}</strong>: ${escapeHtml(st.rec.title)}<br>${escapeHtml(st.rec.startCity)} → ${escapeHtml(st.rec.endCity)}<br><strong>${st.km.toFixed(1)} km</strong> · +${st.gain} m D+`;
@@ -9568,31 +9953,118 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         row?.scrollIntoView({ behavior:'smooth', block:'nearest' });
       });
 
-      const startPin = L.marker(latlngs[0], {
-        icon: L.divIcon({
-          className:'',
-          html:`<div class="tour-pin-badge" style="background:${st.color}">${st.stageNum}</div>`,
-          iconSize:[22,22],
-          iconAnchor:[11,11]
-        })
-      }).addTo(tourMap);
-      startPin.bindTooltip(`Partenza Tappa ${st.stageNum}: ${escapeHtml(st.rec.startCity || st.rec.title)}`);
-      startPin.on('click', ()=> highlightStageOnMap(st.uid));
+      const markers = [];
+      let numMarker = null;
 
-      const finishPin = L.circleMarker(latlngs[latlngs.length - 1], {
-        radius:5, color:'#ffffff', weight:2, fillColor:st.color, fillOpacity:1
-      }).addTo(tourMap);
-      finishPin.bindTooltip(`Arrivo Tappa ${st.stageNum}: ${escapeHtml(st.rec.endCity || st.rec.title)}`);
+      if(isSds){
+        // Midpoint stage number pill (authentic Giro SDS white circle with dark border & bold number!)
+        const midPt = latlngs[Math.floor(latlngs.length / 2)];
+        numMarker = L.marker(midPt, {
+          zIndexOffset: 650,
+          icon: L.divIcon({
+            className:'',
+            html:`<div class="sds-stage-num">${st.stageNum}</div>`,
+            iconSize:[19,19], iconAnchor:[9.5,9.5]
+          })
+        }).addTo(tourMap);
+        numMarker.bindTooltip(tipHtml);
+        numMarker.on('mouseover', ()=> highlightStageOnMap(st.uid));
+        numMarker.on('mouseout', ()=> highlightStageOnMap(null));
+        numMarker.on('click', ()=> highlightStageOnMap(st.uid));
+        markers.push(numMarker);
 
-      tourStageLayers.set(st.uid, { casing, line, markers:[startPin, finishPin] });
+        // Crisp white circles with thick black stroke at stage start & finish
+        const sDot = L.circleMarker(latlngs[0], {
+          radius:4.5, color:'#111827', weight:2.2, fillColor:'#ffffff', fillOpacity:1
+        }).addTo(tourMap);
+        sDot.bindTooltip(`Partenza Tappa ${st.stageNum}: ${escapeHtml(st.rec.startCity || st.rec.title)}`);
+        markers.push(sDot);
+
+        const fDot = L.circleMarker(latlngs[latlngs.length - 1], {
+          radius:4.5, color:'#111827', weight:2.2, fillColor:'#ffffff', fillOpacity:1
+        }).addTo(tourMap);
+        fDot.bindTooltip(`Arrivo Tappa ${st.stageNum}: ${escapeHtml(st.rec.endCity || st.rec.title)}`);
+        markers.push(fDot);
+
+        const isFirstStage = (sIdx === 0);
+        const isLastStage = (sIdx === validStages.length - 1);
+        registerCityNode(latlngs[0][0], latlngs[0][1], st.rec.startCity || st.rec.title, isFirstStage ? 10 : 5, isFirstStage);
+        registerCityNode(latlngs[latlngs.length - 1][0], latlngs[latlngs.length - 1][1], st.rec.endCity || st.rec.title, isLastStage ? 10 : 6, isLastStage);
+
+        // Grande Partenza green START crest + Grande Arrivo checkered badge
+        if(isFirstStage){
+          const startBadge = L.marker(latlngs[0], {
+            zIndexOffset: 800,
+            icon: L.divIcon({
+              className:'',
+              html:`<div class="sds-start-badge" title="Grande Partenza"><span class="sb-top">⚑</span><span class="sb-txt">START</span></div>`,
+              iconSize:[26,26], iconAnchor:[13, -8]
+            })
+          }).addTo(tourMap);
+          markers.push(startBadge);
+        }
+        if(isLastStage){
+          const finBadge = L.marker(latlngs[latlngs.length - 1], {
+            zIndexOffset: 800,
+            icon: L.divIcon({
+              className:'',
+              html:`<div class="sds-finish-badge" title="Grande Arrivo"><span class="fb-top">ARRIVO</span><span class="fb-chk"></span></div>`,
+              iconSize:[26,26], iconAnchor:[13, -8]
+            })
+          }).addTo(tourMap);
+          markers.push(finBadge);
+        }
+      } else {
+        const startPin = L.marker(latlngs[0], {
+          icon: L.divIcon({
+            className:'',
+            html:`<div class="tour-pin-badge" style="background:${st.color}">${st.stageNum}</div>`,
+            iconSize:[22,22], iconAnchor:[11,11]
+          })
+        }).addTo(tourMap);
+        startPin.bindTooltip(`Partenza Tappa ${st.stageNum}: ${escapeHtml(st.rec.startCity || st.rec.title)}`);
+        startPin.on('click', ()=> highlightStageOnMap(st.uid));
+        markers.push(startPin);
+
+        const finishPin = L.circleMarker(latlngs[latlngs.length - 1], {
+          radius:5, color:'#ffffff', weight:2, fillColor:st.color, fillOpacity:1
+        }).addTo(tourMap);
+        finishPin.bindTooltip(`Arrivo Tappa ${st.stageNum}: ${escapeHtml(st.rec.endCity || st.rec.title)}`);
+        markers.push(finishPin);
+      }
+
+      tourStageLayers.set(st.uid, { casing, line, markers, numMarker });
       allBounds.push(line.getBounds());
+    });
+
+    // Rest Day green square 'R' badges in Giro SDS style!
+    if(isSds && Array.isArray(summary.restAnchors)){
+      for(const ra of summary.restAnchors){
+        const anchor = ra.prevEnd || ra.nextStart;
+        if(!anchor) continue;
+        const rMarker = L.marker([anchor.lat, anchor.lon], {
+          zIndexOffset: 750,
+          icon: L.divIcon({
+            className:'',
+            html:`<div class="sds-rest-badge">R</div>`,
+            iconSize:[21,21], iconAnchor:[-10, 10]
+          })
+        }).addTo(tourMap);
+        rMarker.bindTooltip(`🛌 ${escapeHtml(ra.label || 'Giorno di riposo')}`);
+        tourExtraLayers.push(rMarker);
+      }
     }
+
+    tourLabelSpecs = isSds ? cityNodes : [];
 
     if(fit && allBounds.length){
       const combined = allBounds.reduce((acc, b)=> acc.extend(b), L.latLngBounds(allBounds[0]));
       if(combined.isValid()){
-        tourMap.fitBounds(combined.pad(0.08), { animate:false });
+        tourMap.fitBounds(combined.pad(isSds ? 0.14 : 0.08), { animate:false });
       }
+    }
+    if(isSds){
+      requestAnimationFrame(()=> layoutSdsCityLabels());
     }
   }
 
@@ -10320,8 +10792,36 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   if(elTourNameInput) elTourNameInput.addEventListener('input', scheduleTourMetaSave);
   if(elTourSubInput) elTourSubInput.addEventListener('input', scheduleTourMetaSave);
 
+  if(elTourMapStyleSel){
+    elTourMapStyleSel.addEventListener('change', ()=>{
+      const isSds = isGiroSdsMapStyle();
+      if(elTourBasemapSel){
+        if(isSds && elTourBasemapSel.value === 'GoogleTerrain'){
+          elTourBasemapSel.value = 'GiroRelief';
+          setTourBasemap('GiroRelief');
+        } else if(!isSds && elTourBasemapSel.value === 'GiroRelief'){
+          elTourBasemapSel.value = 'GoogleTerrain';
+          setTourBasemap('GoogleTerrain');
+        }
+      }
+      const tour = getActiveTour();
+      if(tour) renderTourMap(tour, computeTourSummary(tour), false);
+    });
+  }
   if(elTourBasemapSel){
     elTourBasemapSel.addEventListener('change', ()=> setTourBasemap(elTourBasemapSel.value));
+  }
+  if(elTourMapExpandBtn && elTourMapBox){
+    elTourMapExpandBtn.addEventListener('click', ()=>{
+      elTourMapBox.classList.remove('collapsed');
+      if(elTourMapToggleBtn) elTourMapToggleBtn.textContent = '▾ Mappa';
+      const exp = elTourMapBox.classList.toggle('expanded');
+      elTourMapExpandBtn.textContent = exp ? '⤡' : '⤢';
+      const tour = getActiveTour();
+      setTimeout(()=>{
+        if(tour) renderTourMap(tour, computeTourSummary(tour), true);
+      }, 40);
+    });
   }
   if(elTourShowTransfers){
     elTourShowTransfers.addEventListener('change', ()=>{
@@ -10457,6 +10957,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     loadRecordInDraw,
     loadRecordInPaint,
     importJsonObject,
+    clearActiveTrack(){
+      activeTrackId = null;
+      renderArchiveList();
+    },
     refreshCache,
     showToast
   };
@@ -13321,6 +13825,15 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     },
     onEscape(){
       if(mode !== 'split') setMode('split');
+    },
+    resetAll(){
+      selectedIdx = 0;
+      hoverRelD = null;
+      sUndoStack.length = 0;
+      sRedoStack.length = 0;
+      updateSculptUndoBtns();
+      setMode('split');
+      renderAll();
     },
     undo,
     redo
