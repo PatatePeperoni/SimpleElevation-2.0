@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.36 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.37 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -437,7 +437,7 @@
 
   .arch-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
   .arch-toolbar input[type="search"]{flex:1 1 180px;padding:7px 11px;font-size:12.5px;border-radius:10px}
-  .arch-toolbar select{flex:0 0 155px;padding:7px 9px;font-size:12px;border-radius:10px}
+  .arch-toolbar select{flex:0 0 142px;padding:7px 9px;font-size:12px;border-radius:10px}
   .arch-disk-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:11.5px}
   .arch-disk-bar.linked{border-color:#86efac;background:#f0fdf4}
   .arch-disk-bar.needs-perm{border-color:#fde68a;background:#fffbeb}
@@ -463,6 +463,7 @@
   .arch-env-pill.paint{background:#fce7f3;color:#be185d}
   .arch-env-pill.both{background:#dcfce7;color:#15803d}
   .arch-intour-pill{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8}
+  .arch-nat-pill{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1;white-space:nowrap}
   .arch-cities{min-width:0;font-size:11.5px;color:#334155;font-weight:600;display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px}
   .arch-cities .city-arrow{color:#94a3b8;font-weight:800}
   .arch-spark{width:84px;height:28px;flex:0 0 auto;border-radius:6px;background:#f8fafc;border:1px solid #eef2f7;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -481,7 +482,7 @@
   .arch-actions .sv-mini.danger{border-color:#fecaca;color:#b91c1c}
   .arch-actions .sv-mini.danger:hover{background:#fff5f5}
 
-  .arch-edit-inline{border-top:1px dashed var(--border);padding-top:8px;margin-top:2px;display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:7px;align-items:end}
+  .arch-edit-inline{border-top:1px dashed var(--border);padding-top:8px;margin-top:2px;display:grid;grid-template-columns:1.2fr 1fr 1fr 0.85fr auto;gap:7px;align-items:end}
   .arch-edit-inline label{margin-bottom:3px;font-size:10.5px;font-weight:600}
   .arch-edit-inline input{padding:5px 8px;font-size:12px;border-radius:8px}
 
@@ -611,7 +612,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.36</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.37</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -1308,6 +1309,32 @@
           <input id="saveEndCity" type="text" placeholder="Es. Ascoli Piceno" />
         </div>
       </div>
+      <div>
+        <label for="saveTrackCountry">Nazionalità / Paese (auto o codice ISO es. IT, FR, ES)</label>
+        <input id="saveTrackCountry" type="text" list="countryDatalist" placeholder="Es. Italia, Francia, IT/SI…" />
+        <datalist id="countryDatalist">
+          <option value="Italia"></option>
+          <option value="Francia"></option>
+          <option value="Spagna"></option>
+          <option value="Svizzera"></option>
+          <option value="Austria"></option>
+          <option value="Slovenia"></option>
+          <option value="Belgio"></option>
+          <option value="Paesi Bassi"></option>
+          <option value="Germania"></option>
+          <option value="Regno Unito"></option>
+          <option value="Portogallo"></option>
+          <option value="Norvegia"></option>
+          <option value="Danimarca"></option>
+          <option value="Croazia"></option>
+          <option value="Polonia"></option>
+          <option value="Grecia"></option>
+          <option value="Colombia"></option>
+          <option value="Stati Uniti"></option>
+          <option value="Australia"></option>
+          <option value="Giappone"></option>
+        </datalist>
+      </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <span id="saveGeoHint" class="muted">Le città vengono rilevate automaticamente dai punti di partenza e arrivo.</span>
         <button id="saveDetectCitiesBtn" type="button" class="sv-mini" title="Rileva automaticamente comune di partenza e arrivo">↻ Rileva città</button>
@@ -1339,7 +1366,10 @@
       </header>
       <div class="content" style="display:flex;flex-direction:column;gap:9px;min-height:0;overflow-y:auto;flex:1 1 auto;padding:10px 12px">
         <div class="arch-toolbar">
-          <input id="archiveSearchInput" type="search" placeholder="Cerca per titolo, città di partenza o arrivo…" />
+          <input id="archiveSearchInput" type="search" placeholder="Cerca per titolo, città o paese…" />
+          <select id="archiveCountryFilter" aria-label="Filtra per paese" title="Filtra per nazionalità">
+            <option value="">🌍 Tutti i paesi</option>
+          </select>
           <select id="archiveSortSelect" aria-label="Ordina tracce">
             <option value="recent" selected>Più recenti</option>
             <option value="title">Titolo (A → Z)</option>
@@ -1363,6 +1393,7 @@
 
         <div class="arch-summary">
           <span id="archiveSummaryText">Salvataggio locale persistente (IndexedDB + localStorage) + file su disco opzionale.</span>
+          <button id="archiveDetectCountriesBtn" type="button" class="sv-mini" style="display:none;padding:2px 8px;font-size:10.5px" title="Rileva automaticamente la nazionalità per le tracce salvate che ne sono prive">🌍 Rileva paesi</button>
         </div>
 
         <div id="archiveList" class="arch-list"></div>
@@ -2490,7 +2521,9 @@ async function fetchNominatimAdmin(lat, lon){
       }
     }
     const fallbackRegion=cleanPlaceLabel(pickLatin(a.county||a.province||a.state_district||a.region||a.state||a.country||''));
-    return { comune, comuneNorm:cNorm, sub, subNorm:normPlaceName(sub), fallbackRegion };
+    const countryCode=String(a.country_code||'').trim().toUpperCase();
+    const country=cleanPlaceLabel(pickLatin(a.country||''));
+    return { comune, comuneNorm:cNorm, sub, subNorm:normPlaceName(sub), fallbackRegion, countryCode, country };
   }catch(_){
     clearTimeout(timer);
     return null;
@@ -5061,9 +5094,11 @@ function loadPointsIntoPaint(rawPts, namedWaypoints=[], projectName='elevation',
 
   setButtonsEnabled(true);
   if(!preserve) resetUndo();
-  buildMap(); renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList();
-  draw(); autofillEndpointLabels();
-  window.SculptEnv?.onClimbsChanged?.();
+  if(!opts.skipMap) buildMap();
+  if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); }
+  draw();
+  if(!opts.skipAutoLabel) autofillEndpointLabels();
+  if(!opts.skipUi) window.SculptEnv?.onClimbsChanged?.();
   return { totalOld, kept };
 }
 
@@ -5955,7 +5990,13 @@ document.addEventListener('keydown', (e)=>{
   if(e.key==='f'||e.key==='F'){ centerMapOnCrosshair(); e.preventDefault(); }
 });
 
-async function fetchAsDataUrl(url){ const res=await fetch(url,{mode:'cors'}); const blob=await res.blob(); return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob); }); }
+async function fetchWithTimeout(url, opts={}, ms=3500){
+  const ctrl=new AbortController();
+  const t=setTimeout(()=>ctrl.abort(), ms);
+  try{ return await fetch(url, { ...opts, signal:ctrl.signal }); }
+  finally{ clearTimeout(t); }
+}
+async function fetchAsDataUrl(url){ const res=await fetchWithTimeout(url,{mode:'cors'},3500); const blob=await res.blob(); return new Promise((r,rej)=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.onerror=rej; fr.readAsDataURL(blob); }); }
 let __embeddedFontCssCache=null;
 async function buildEmbeddedFontCSS(){
   if(__embeddedFontCssCache) return __embeddedFontCssCache;
@@ -5971,7 +6012,7 @@ async function buildEmbeddedFontCSS(){
   let allOnlineOk=true;
   for(const cssUrl of cssUrls){
     try{
-      const res=await fetch(cssUrl);
+      const res=await fetchWithTimeout(cssUrl, {}, 3500);
       if(!res.ok){ allOnlineOk=false; continue; }
       const cssText=await res.text();
       const urlRegex=/url\(([^)]+)\)/g;
@@ -6042,11 +6083,13 @@ async function renderCurrentPaintToSvgStr(css){
   await inlineKomImages(node);
   return serializeSvg(node);
 }
-function loadSvgImage(srcUrl){
+function loadSvgImage(srcUrl, timeoutMs=8000){
   return new Promise((res,rej)=>{
+    let done=false;
     const img=new Image();
-    img.onload=async ()=>{ try{ if(img.decode) await img.decode(); }catch(_){} res(img); };
-    img.onerror=rej;
+    const t=setTimeout(()=>{ if(!done){ done=true; rej(new Error('SVG image timeout')); } }, timeoutMs);
+    img.onload=async ()=>{ if(done) return; done=true; clearTimeout(t); try{ if(img.decode) await img.decode(); }catch(_){} res(img); };
+    img.onerror=(e)=>{ if(done) return; done=true; clearTimeout(t); rej(e||new Error('SVG load error')); };
     img.src=srcUrl;
   });
 }
@@ -6215,7 +6258,7 @@ refreshPresetList();
 
 /* JSON I/O */
 function projectState(){ return { meta:{version:'2.3.0', name: state.projectName}, points:state.points, climbs:state.climbs, pois:state.pois, gravels:state.gravels, tunnels:state.tunnels, labels:{start:startLabel.value, finish:finishLabel.value}, settings:{ template:state.template||'classic', vExag:state.vExag, yStep:parseInt(yStepSel.value,10), baselinePad:Math.max(0, Number.isFinite(state.baselinePad)?state.baselinePad:100), smooth:parseFloat(smoothInput.value)||0, tick:parseInt(tickInput.value,10)||10, fill:fillColorInput.value, line:lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbLine:climbColorInput.value, climbFill:climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOff:parseFloat(startOffInput.value)||0, finishOff:parseFloat(finishOffInput.value)||0, showKom:true, showSprint:true } }; }
-function applyProject(p){ if(!p||!p.points) return; state.points=p.points; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=p.settings?.smooth||500; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; { const [mn,mx]=minMax(state.points.map(p=>p.eleS)); state.minEle=mn; state.maxEle=mx; } state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); setButtonsEnabled(true); resetUndo(); buildMap(); renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); draw(); }
+function applyProject(p, opts={}){ if(!p||!p.points) return; state.points=p.points; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=p.settings?.smooth||500; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; { const [mn,mx]=minMax(state.points.map(p=>p.eleS)); state.minEle=mn; state.maxEle=mx; } state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); state.metricElevations=[]; setButtonsEnabled(true); if(!opts.skipUndo) resetUndo(); if(!opts.skipMap) buildMap(); if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); } draw(); }
 exportJsonBtn.addEventListener('click',()=>{ if(!state.points.length) return; const blob=new Blob([JSON.stringify(projectState())],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=exportName('json'); document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
 importJsonInput.addEventListener('change', async e=>{
   try{
@@ -8739,6 +8782,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const elSaveTitle = document.getElementById('saveTrackTitle');
   const elSaveStart = document.getElementById('saveStartCity');
   const elSaveEnd = document.getElementById('saveEndCity');
+  const elSaveCountry = document.getElementById('saveTrackCountry');
   const elSaveGeoHint = document.getElementById('saveGeoHint');
   const elSaveDetectBtn = document.getElementById('saveDetectCitiesBtn');
   const elSaveOnlyJson = document.getElementById('saveOnlyJsonBtn');
@@ -8748,11 +8792,13 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   // Archive Page elements (Left column + Header)
   const elArchSearch = document.getElementById('archiveSearchInput');
+  const elArchCountryFilter = document.getElementById('archiveCountryFilter');
   const elArchSort = document.getElementById('archiveSortSelect');
   const elArchExportAll = document.getElementById('archiveExportAllBtn');
   const elArchImportJson = document.getElementById('archiveImportJsonInput');
   const elArchList = document.getElementById('archiveList');
   const elArchSummary = document.getElementById('archiveSummaryText');
+  const elArchDetectCountriesBtn = document.getElementById('archiveDetectCountriesBtn');
   const elArchSaveFromModal = document.getElementById('archiveSaveFromModalBtn');
   const elDiskBar = document.getElementById('archiveDiskBar');
   const elDiskStatus = document.getElementById('archiveDiskStatus');
@@ -8813,6 +8859,105 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
   function escapeXml(s){
     return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+  }
+
+  /* ---- Track Nationality / Country Helpers ---- */
+  const COUNTRY_ISO_TO_IT = {
+    IT:'Italia', FR:'Francia', ES:'Spagna', CH:'Svizzera', AT:'Austria', SI:'Slovenia',
+    BE:'Belgio', NL:'Paesi Bassi', DE:'Germania', GB:'Regno Unito', UK:'Regno Unito',
+    PT:'Portogallo', NO:'Norvegia', DK:'Danimarca', SE:'Svezia', FI:'Finlandia',
+    PL:'Polonia', CZ:'Rep. Ceca', SK:'Slovacchia', HU:'Ungheria', HR:'Croazia',
+    GR:'Grecia', IE:'Irlanda', LU:'Lussemburgo', AD:'Andorra', MC:'Monaco', SM:'San Marino',
+    VA:'Vaticano', AL:'Albania', ME:'Montenegro', RS:'Serbia', BA:'Bosnia', BG:'Bulgaria',
+    RO:'Romania', TR:'Turchia', US:'Stati Uniti', CA:'Canada', CO:'Colombia', EC:'Ecuador',
+    AR:'Argentina', CL:'Cile', AU:'Australia', NZ:'Nuova Zelanda', JP:'Giappone',
+    AE:'Emirati Arabi', OM:'Oman', SA:'Arabia Saudita', ZA:'Sudafrica', RW:'Ruanda'
+  };
+  const COUNTRY_NAME_TO_ISO = (()=>{
+    const m = {};
+    for(const [k, v] of Object.entries(COUNTRY_ISO_TO_IT)){
+      m[v.toLowerCase()] = k === 'UK' ? 'GB' : k;
+    }
+    Object.assign(m, {
+      italy:'IT', france:'FR', spain:'ES', switzerland:'CH', austria:'AT', slovenia:'SI',
+      belgium:'BE', netherlands:'NL', holland:'NL', olanda:'NL', germany:'DE',
+      'united kingdom':'GB', uk:'GB', england:'GB', scotland:'GB', wales:'GB',
+      portugal:'PT', norway:'NO', denmark:'DK', sweden:'SE', poland:'PL',
+      croatia:'HR', greece:'GR', ireland:'IE', luxembourg:'LU', 'san marino':'SM',
+      'united states':'US', usa:'US', japan:'JP', 'new zealand':'NZ', 'south africa':'ZA',
+      'czech republic':'CZ', czechia:'CZ', slovakia:'SK', hungary:'HU', albania:'AL'
+    });
+    return m;
+  })();
+  const __countryCoordCache = new Map();
+
+  function isoToFlagEmoji(cc){
+    const code = String(cc || '').trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(code)) return '🌍';
+    return String.fromCodePoint(127397 + code.charCodeAt(0), 127397 + code.charCodeAt(1));
+  }
+  function normalizeCountryMeta(rawCode, rawName){
+    const raw = String(rawName || rawCode || '').trim();
+    if(!raw && !rawCode) return { countryCode:'', country:'' };
+    const parts = raw.split(/[\/|,]+/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length > 1){
+      const codes = [], names = [];
+      for(const p of parts){
+        const one = normalizeCountryMeta('', p);
+        if(one.countryCode && !codes.includes(one.countryCode)) codes.push(one.countryCode);
+        if(one.country && !names.includes(one.country)) names.push(one.country);
+      }
+      return { countryCode: codes.join('/'), country: names.join(' / ') };
+    }
+    const cCode = String(rawCode || '').trim().toUpperCase();
+    if(/^[A-Z]{2}$/.test(cCode)){
+      const normC = cCode === 'UK' ? 'GB' : cCode;
+      return { countryCode: normC, country: COUNTRY_ISO_TO_IT[normC] || raw || normC };
+    }
+    if(/^[A-Z]{2}$/i.test(raw)){
+      const normC = raw.toUpperCase() === 'UK' ? 'GB' : raw.toUpperCase();
+      return { countryCode: normC, country: COUNTRY_ISO_TO_IT[normC] || normC };
+    }
+    const low = raw.toLowerCase();
+    const mappedIso = COUNTRY_NAME_TO_ISO[low] || '';
+    if(mappedIso){
+      return { countryCode: mappedIso, country: COUNTRY_ISO_TO_IT[mappedIso] || raw };
+    }
+    return { countryCode:'', country: raw };
+  }
+  function formatCountryTagHtml(rec){
+    const cc = String(rec?.countryCode || '').trim();
+    const cn = String(rec?.country || '').trim();
+    if(!cc && !cn) return '';
+    const codes = cc ? cc.split('/').filter(Boolean) : [];
+    const flagTxt = codes.length ? codes.map(isoToFlagEmoji).join('/') : '🌍';
+    const labelTxt = cn || cc;
+    return `<span class="arch-nat-pill" title="Nazionalità: ${escapeHtml(labelTxt)}">${flagTxt} ${escapeHtml(labelTxt)}</span>`;
+  }
+  async function detectCountryAtPoint(pt){
+    if(!pt || !Number.isFinite(pt.lat) || !Number.isFinite(pt.lon)) return null;
+    const key = `${pt.lat.toFixed(2)},${pt.lon.toFixed(2)}`;
+    if(__countryCoordCache.has(key)) return __countryCoordCache.get(key);
+    try{
+      const adm = await fetchNominatimAdmin(pt.lat, pt.lon);
+      if(adm && (adm.countryCode || adm.country)){
+        const meta = normalizeCountryMeta(adm.countryCode, adm.country);
+        __countryCoordCache.set(key, meta);
+        return meta;
+      }
+    }catch(_){}
+    return null;
+  }
+  async function detectTrackCountry(firstPt, lastPt){
+    const c1 = await detectCountryAtPoint(firstPt);
+    let c2 = null;
+    if(lastPt && firstPt && haversine(firstPt.lat, firstPt.lon, lastPt.lat, lastPt.lon) > 8000){
+      c2 = await detectCountryAtPoint(lastPt);
+    }
+    if(c1 && c2 && c1.countryCode && c2.countryCode && c1.countryCode !== c2.countryCode){
+      return { countryCode: `${c1.countryCode}/${c2.countryCode}`, country: `${c1.country} / ${c2.country}` };
+    }
+    return c1 || c2 || { countryCode:'', country:'' };
   }
 
   function formatDateIt(iso){
@@ -9312,8 +9457,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     if(!firstPt || !lastPt) return;
     const needStart = force || !elSaveStart.value.trim();
     const needEnd = force || !elSaveEnd.value.trim();
-    if(!needStart && !needEnd) return;
-    elSaveGeoHint.textContent = "Rilevamento comuni di partenza e arrivo in corso…";
+    const needCountry = elSaveCountry && (force || !elSaveCountry.value.trim());
+    if(!needStart && !needEnd && !needCountry) return;
+    elSaveGeoHint.textContent = "Rilevamento comuni e nazionalità in corso…";
     try{
       if(needStart){
         const sCity = await nearestComune(firstPt.lat, firstPt.lon, 'endpoint');
@@ -9328,13 +9474,19 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           if(eCity && (force || !elSaveEnd.value.trim())) elSaveEnd.value = eCity;
         }
       }
+      if(needCountry){
+        const cMeta = await detectTrackCountry(firstPt, lastPt);
+        if(cMeta && (cMeta.country || cMeta.countryCode) && (force || !elSaveCountry.value.trim())){
+          elSaveCountry.value = cMeta.country || cMeta.countryCode;
+        }
+      }
       if(!elSaveTitle.value.trim() && (elSaveStart.value.trim() || elSaveEnd.value.trim())){
         const s = elSaveStart.value.trim(), e = elSaveEnd.value.trim();
         elSaveTitle.value = (s && e && s !== e) ? `${s} – ${e}` : (s || e);
       }
-      elSaveGeoHint.textContent = "Città rilevate automaticamente (puoi modificarle liberamente).";
+      elSaveGeoHint.textContent = "Città e paese rilevati automaticamente (puoi modificarli liberamente).";
     }catch(_){
-      elSaveGeoHint.textContent = "Inserisci manualmente città di partenza e arrivo se necessario.";
+      elSaveGeoHint.textContent = "Inserisci manualmente città e paese se necessario.";
     }
   }
 
@@ -9364,6 +9516,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     elSaveTitle.value = ctx.title || existing?.title || '';
     elSaveStart.value = ctx.startCity || existing?.startCity || '';
     elSaveEnd.value = ctx.endCity || existing?.endCity || '';
+    if(elSaveCountry) elSaveCountry.value = existing?.country || existing?.countryCode || '';
 
     const envBadge = ctx.primary === 'draw' ? 'DRAW' : 'PAINT';
     elSaveStats.innerHTML = `
@@ -9379,7 +9532,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     elSaveModal.classList.add('open');
     setTimeout(()=> elSaveTitle.focus(), 30);
 
-    if(!elSaveStart.value.trim() || !elSaveEnd.value.trim()){
+    if(!elSaveStart.value.trim() || !elSaveEnd.value.trim() || (elSaveCountry && !elSaveCountry.value.trim())){
       detectCitiesIntoInputs(ctx.firstPt, ctx.lastPt, false);
     }
   }
@@ -9409,12 +9562,15 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       if((!paintData.labels.finish || paintData.labels.finish.toUpperCase()==='FINISH') && endCity !== '—') paintData.labels.finish = endCity;
     }
 
+    const cMeta = normalizeCountryMeta('', elSaveCountry?.value || existing?.country || existing?.countryCode || '');
     const sourceEnv = (drawData && paintData) ? 'both' : (paintData ? 'paint' : 'draw');
     return {
       id: existing ? existing.id : ('trk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7)),
       title,
       startCity,
       endCity,
+      countryCode: cMeta.countryCode,
+      country: cMeta.country,
       distanceKm: ctx.distanceKm,
       elevationGain: ctx.elevationGain,
       updatedAt: new Date().toISOString(),
@@ -9513,11 +9669,14 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           km = d / 1000;
         } else km = 0;
       }
+      const cMeta = normalizeCountryMeta(raw.countryCode || '', raw.country || '');
       return {
         id: raw.id || ('trk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7)),
         title: String(raw.title || raw.drawData?.name || raw.paintData?.meta?.name || 'Traccia importata').trim(),
         startCity: String(raw.startCity || raw.paintData?.labels?.start || '—').trim() || '—',
         endCity: String(raw.endCity || raw.paintData?.labels?.finish || '—').trim() || '—',
+        countryCode: cMeta.countryCode,
+        country: cMeta.country,
         distanceKm: Number(km.toFixed(1)),
         elevationGain: Number.isFinite(Number(raw.elevationGain)) ? Math.round(Number(raw.elevationGain)) : computeElevationGainFromPts(raw.paintData?.points || []),
         updatedAt: raw.updatedAt || new Date().toISOString(),
@@ -9564,6 +9723,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       id: raw.id || ('tour_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7)),
       name: String(raw.name || 'Giro importato').trim() || 'Giro importato',
       subtitle: String(raw.subtitle || '').trim(),
+      paintStyle: raw.paintStyle || 'auto',
+      sculptStyle: raw.sculptStyle || 'auto',
+      mapStyle: raw.mapStyle || 'giro_sds',
       updatedAt: raw.updatedAt || new Date().toISOString(),
       items
     };
@@ -10238,8 +10400,47 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
 
   /* ---- Render Archive Tracks List (Left Column) ---- */
+  function syncCountryFilterOptions(){
+    if(!elArchCountryFilter) return;
+    const prev = elArchCountryFilter.value || '';
+    const counts = new Map();
+    for(const t of cachedTracks){
+      const cc = String(t.countryCode || '').trim();
+      const cn = String(t.country || '').trim();
+      if(!cc && !cn) continue;
+      const codes = cc ? cc.split('/').filter(Boolean) : [''];
+      const names = cn ? cn.split('/').map(s=>s.trim()).filter(Boolean) : [cc];
+      codes.forEach((code, idx)=>{
+        const key = code || names[idx] || cn;
+        const lbl = names[idx] || COUNTRY_ISO_TO_IT[code] || key;
+        const cur = counts.get(key) || { code, lbl, n:0 };
+        cur.n++;
+        counts.set(key, cur);
+      });
+    }
+    elArchCountryFilter.innerHTML = '<option value="">🌍 Tutti i paesi</option>';
+    [...counts.entries()].sort((a,b)=> b[1].n - a[1].n || a[1].lbl.localeCompare(b[1].lbl, 'it')).forEach(([k, info])=>{
+      const o = document.createElement('option');
+      o.value = k;
+      o.textContent = `${info.code ? isoToFlagEmoji(info.code) + ' ' : ''}${info.lbl} (${info.n})`;
+      elArchCountryFilter.appendChild(o);
+    });
+    if(prev && [...elArchCountryFilter.options].some(o=>o.value === prev)){
+      elArchCountryFilter.value = prev;
+    }
+  }
+
   function renderArchiveList(){
+    syncCountryFilterOptions();
+    const missingCountries = cachedTracks.filter(t=> !t.country && !t.countryCode && extractRawPointsFromRecord(t).length >= 2).length;
+    if(elArchDetectCountriesBtn){
+      elArchDetectCountriesBtn.style.display = missingCountries > 0 ? 'inline-flex' : 'none';
+      if(!elArchDetectCountriesBtn.disabled){
+        elArchDetectCountriesBtn.textContent = `🌍 Rileva paesi (${missingCountries})`;
+      }
+    }
     const q = (elArchSearch.value || '').trim().toLowerCase();
+    const cFilter = (elArchCountryFilter?.value || '').trim();
     const sort = elArchSort.value || 'recent';
     let list = cachedTracks.slice();
     if(activeFilter === 'draw'){
@@ -10247,11 +10448,20 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     } else if(activeFilter === 'paint'){
       list = list.filter(t=> t.sourceEnv === 'paint' || t.sourceEnv === 'both');
     }
+    if(cFilter){
+      list = list.filter(t=>{
+        const codes = String(t.countryCode || '').split('/').filter(Boolean);
+        const names = String(t.country || '').split('/').map(s=>s.trim()).filter(Boolean);
+        return codes.includes(cFilter) || names.includes(cFilter);
+      });
+    }
     if(q){
       list = list.filter(t=>
         (t.title||'').toLowerCase().includes(q) ||
         (t.startCity||'').toLowerCase().includes(q) ||
-        (t.endCity||'').toLowerCase().includes(q)
+        (t.endCity||'').toLowerCase().includes(q) ||
+        (t.country||'').toLowerCase().includes(q) ||
+        (t.countryCode||'').toLowerCase().includes(q)
       );
     }
     if(sort === 'title') list.sort((a,b)=> (a.title||'').localeCompare(b.title||'', 'it'));
@@ -10312,6 +10522,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
             </div>
             <div class="arch-sub">
               <span class="arch-env-pill ${envCls}">${envLbl}</span>
+              ${formatCountryTagHtml(rec)}
               ${inTourPill}
               <span>${formatDateIt(rec.updatedAt)}</span>
             </div>
@@ -10363,6 +10574,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           <div><label>Titolo</label><input type="text" data-ef="title" value="${escapeHtml(rec.title)}" /></div>
           <div><label>Città partenza</label><input type="text" data-ef="start" value="${escapeHtml(rec.startCity === '—' ? '' : rec.startCity)}" /></div>
           <div><label>Città arrivo</label><input type="text" data-ef="end" value="${escapeHtml(rec.endCity === '—' ? '' : rec.endCity)}" /></div>
+          <div><label>Paese</label><input type="text" list="countryDatalist" data-ef="country" placeholder="Es. Italia" value="${escapeHtml(rec.country || rec.countryCode || '')}" /></div>
           <div style="display:flex;gap:5px">
             <button type="button" class="pink" style="padding:5px 10px;font-size:11.5px" data-ef="save">Salva</button>
             <button type="button" class="sv-mini" data-ef="cancel">Annulla</button>
@@ -10373,7 +10585,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           const nt = editBox.querySelector('[data-ef="title"]').value.trim() || rec.title;
           const ns = editBox.querySelector('[data-ef="start"]').value.trim() || '—';
           const ne = editBox.querySelector('[data-ef="end"]').value.trim() || '—';
+          const ncRaw = editBox.querySelector('[data-ef="country"]').value.trim();
+          const cMeta = normalizeCountryMeta('', ncRaw);
           rec.title = nt; rec.startCity = ns; rec.endCity = ne;
+          rec.countryCode = cMeta.countryCode; rec.country = cMeta.country;
           rec.updatedAt = new Date().toISOString();
           if(rec.drawData) rec.drawData.name = nt;
           if(rec.paintData){
@@ -10524,13 +10739,13 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
       // Transfer connector pill from previous stage
       if(st.transferFromPrevKm != null){
-        const isCont = st.transferFromPrevKm <= 8;
         const isLong = st.transferFromPrevKm > 140;
+        const kmTxt = st.transferFromPrevKm < 10
+          ? st.transferFromPrevKm.toFixed(1).replace('.', ',')
+          : String(Math.round(st.transferFromPrevKm));
         const trDiv = document.createElement('div');
-        trDiv.className = 'tour-transfer-pill' + (isCont ? ' cont' : (isLong ? ' long' : ''));
-        trDiv.innerHTML = isCont
-          ? `<span>✓ Continuità partenza (${st.transferFromPrevKm.toFixed(1)} km)</span>`
-          : `<span>⇄ Trasferimento stimato ~${Math.round(st.transferFromPrevKm)} km</span>`;
+        trDiv.className = 'tour-transfer-pill' + (isLong ? ' long' : '');
+        trDiv.innerHTML = `<span>⇄ Trasferimento (${kmTxt} km)</span>`;
         elTourStagesList.appendChild(trDiv);
       }
 
@@ -10878,7 +11093,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     const parts = [];
     parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`);
-    if(fontCss) parts.push(`<style>${fontCss}</style>`);
+    if(fontCss) parts.push(`<style><![CDATA[${fontCss}]]></style>`);
     if(!transparentBg){
       parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${isAlp ? '#f4f8fc' : '#ffffff'}"/>`);
     }
@@ -11117,12 +11332,23 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     const svgImg = await loadSvgImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr));
     ctx.drawImage(svgImg, 0, 0, canvas.width, canvas.height);
-    return await new Promise(res=> canvas.toBlob(res, 'image/png'));
+    try{
+      const blob = await new Promise(res=> canvas.toBlob(res, 'image/png'));
+      if(blob) return blob;
+    }catch(_){}
+    const clean = document.createElement('canvas');
+    clean.width = width * scale;
+    clean.height = height * scale;
+    const cctx = clean.getContext('2d');
+    cctx.fillStyle = style === 'alpes' ? '#f4f8fc' : '#ffffff';
+    cctx.fillRect(0, 0, clean.width, clean.height);
+    cctx.drawImage(svgImg, 0, 0, clean.width, clean.height);
+    return await new Promise(res=> clean.toBlob(res, 'image/png'));
   }
 
   async function renderTourCardPngBlob(tour, fontCss=''){
     const { svgStr, width, height } = buildTourSummarySvgString(tour);
-    const fullSvg = fontCss ? svgStr.replace('>', `><style>${fontCss}</style>`) : svgStr;
+    const fullSvg = fontCss ? svgStr.replace('>', `><style><![CDATA[${fontCss}]]></style>`) : svgStr;
     const img = await loadSvgImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fullSvg));
     const scale = 2;
     const canvas = document.createElement('canvas');
@@ -11208,13 +11434,17 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     const hadPaint = state.points && state.points.length >= 2;
     const paintBackup = hadPaint ? JSON.parse(JSON.stringify(projectState())) : null;
-    const prevActiveTrack = activeTrackId;
+    const prevActiveId = activeArchiveId;
     const paintLayoutEl = document.getElementById('layout');
     const paintWasHidden = paintLayoutEl && getComputedStyle(paintLayoutEl).display === 'none';
     const prevPaintCss = paintLayoutEl ? paintLayoutEl.style.cssText : '';
+    const tickUi = ()=> new Promise(r=> setTimeout(r, 16));
 
     try{
-      if(document.fonts?.ready) await document.fonts.ready;
+      if(btnPng && format === 'png') btnPng.textContent = '⏳ Font…';
+      if(btnSvg && format === 'svg') btnSvg.textContent = '⏳ Font…';
+      await tickUi();
+      if(document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r, 1500))]);
       const css = await buildEmbeddedFontCSS();
       const enc = new TextEncoder();
       const files = [];
@@ -11236,6 +11466,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       // 1. Scheda del Giro
       if(btnPng && format === 'png') btnPng.textContent = '⏳ Scheda…';
       if(btnSvg && format === 'svg') btnSvg.textContent = '⏳ Scheda…';
+      await tickUi();
       if(format === 'svg'){
         const { svgStr } = buildTourSummarySvgString(tour);
         addFile(`00-scheda-giro.svg`, enc.encode(svgStr));
@@ -11247,6 +11478,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       // 2. Planimetria generale
       if(btnPng && format === 'png') btnPng.textContent = '⏳ Planimetria…';
       if(btnSvg && format === 'svg') btnSvg.textContent = '⏳ Planimetria…';
+      await tickUi();
       if(format === 'svg'){
         const mRes = buildTourOverviewMapSvgString(tour, mapStyle, false, css);
         if(mRes) addFile(`00-planimetria-generale.svg`, enc.encode(mRes.svgStr));
@@ -11255,7 +11487,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         if(mapBlob) addFile(`00-planimetria-generale.png`, new Uint8Array(await mapBlob.arrayBuffer()));
       }
 
-      // 3. Temporarily reveal #layout offscreen so SVG text metrics are 100% exact
+      // 3. Temporarily reveal #layout offscreen so SVG text metrics are 100% exact (without touching Leaflet!)
       if(paintWasHidden && paintLayoutEl){
         paintLayoutEl.style.cssText = 'display:flex !important;position:fixed;left:-99999px;top:0;width:1440px;height:900px;visibility:hidden;pointer-events:none;';
       }
@@ -11267,12 +11499,13 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         const label = `⏳ Tappa ${k + 1}/${validStages.length}…`;
         if(btnPng && format === 'png') btnPng.textContent = label;
         if(btnSvg && format === 'svg') btnSvg.textContent = label;
+        await tickUi();
 
         if(st.rec.paintData && Array.isArray(st.rec.paintData.points) && st.rec.paintData.points.length >= 2){
-          applyProject(JSON.parse(JSON.stringify(st.rec.paintData)));
+          applyProject(JSON.parse(JSON.stringify(st.rec.paintData)), { skipMap:true, skipUi:true, skipUndo:true });
         } else {
           const pts = extractRawPointsFromRecord(st.rec);
-          loadPointsIntoPaint(pts, [], st.rec.title || `tappa-${st.stageNum}`);
+          loadPointsIntoPaint(pts, [], st.rec.title || `tappa-${st.stageNum}`, { skipMap:true, skipUi:true, skipAutoLabel:true });
           if(st.rec.startCity) startLabel.value = st.rec.startCity;
           if(st.rec.endCity) finishLabel.value = st.rec.endCity;
         }
@@ -11302,6 +11535,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         }
       }
 
+      if(btnPng && format === 'png') btnPng.textContent = '⏳ ZIP…';
+      if(btnSvg && format === 'svg') btnSvg.textContent = '⏳ ZIP…';
+      await tickUi();
       const zipBlob = window.createZipBlob(files);
       const url = URL.createObjectURL(zipBlob);
       download(`${slugifyFile(tour.name)}-pacchetto-${format}.zip`, url);
@@ -11309,15 +11545,15 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       showToast(`📦 ZIP Giro pronto: scheda + planimetria + ${validStages.length} altimetrie + ${totalSculpts} SCULPT`, 4200);
     }catch(err){
       console.error(err);
-      alert(`Esportazione ZIP Giro (${format.toUpperCase()}) fallita.`);
+      alert(`Esportazione ZIP Giro (${format.toUpperCase()}) fallita: ${err?.message || err}`);
     }finally{
       if(paintWasHidden && paintLayoutEl) paintLayoutEl.style.cssText = prevPaintCss;
       if(paintBackup){
-        applyProject(paintBackup);
+        applyProject(paintBackup, { skipMap: activeEnv !== 'paint' });
       } else {
         clearAll(true);
       }
-      activeTrackId = prevActiveTrack;
+      activeArchiveId = prevActiveId;
       __tourZipBusy = false;
       if(btnPng){ btnPng.textContent = prevPngTxt; btnPng.disabled = false; }
       if(btnSvg){ btnSvg.textContent = prevSvgTxt; btnSvg.disabled = false; }
@@ -11385,7 +11621,38 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   elSaveOnlyJson.addEventListener('click', ()=> commitSave({ onlyJson:true }));
 
   elArchSearch.addEventListener('input', renderArchiveList);
+  if(elArchCountryFilter) elArchCountryFilter.addEventListener('change', renderArchiveList);
   elArchSort.addEventListener('change', renderArchiveList);
+  if(elArchDetectCountriesBtn){
+    elArchDetectCountriesBtn.addEventListener('click', async ()=>{
+      const targets = cachedTracks.filter(t=> !t.country && !t.countryCode && extractRawPointsFromRecord(t).length >= 2);
+      if(!targets.length) return;
+      elArchDetectCountriesBtn.disabled = true;
+      let updated = 0;
+      try{
+        for(let i = 0; i < targets.length; i++){
+          elArchDetectCountriesBtn.textContent = `⏳ ${i + 1}/${targets.length}…`;
+          const rec = targets[i];
+          const ep = getTrackEndpoints(rec);
+          if(ep){
+            const cMeta = await detectTrackCountry(ep.first, ep.last);
+            if(cMeta && (cMeta.country || cMeta.countryCode)){
+              rec.countryCode = cMeta.countryCode;
+              rec.country = cMeta.country;
+              await dbPutTrack(rec);
+              updated++;
+            }
+          }
+          if(i + 1 < targets.length) await new Promise(r=>setTimeout(r, 950));
+        }
+        await refreshCache();
+        showToast(updated ? `🌍 Nazionalità rilevata per ${updated} ${updated === 1 ? 'traccia' : 'tracce'}` : 'Nessun paese rilevato');
+      }finally{
+        elArchDetectCountriesBtn.disabled = false;
+        renderArchiveList();
+      }
+    });
+  }
   if(elArchSaveFromModal) elArchSaveFromModal.addEventListener('click', openSaveModal);
 
   if(elFilterBar){
@@ -11618,7 +11885,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     loadRecordInPaint,
     importJsonObject,
     clearActiveTrack(){
-      activeTrackId = null;
+      activeArchiveId = null;
       renderArchiveList();
     },
     refreshCache,
@@ -13165,23 +13432,22 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     sSvg.appendChild(gGrid);
     sSvg.appendChild(gAltRight);
 
-    // 5. Gradient Numbers Inside Yellow Wall (above black ribbon, tilted along tiltDeg)
+    // 5. Exact Gradient Numbers Inside Yellow Wall (upright, centered in each vertical column)
     const gSegPct = createEl('g', { 'pointer-events':'none' });
-    const avgColW = effW / Math.max(1, segs.length);
-    const pctFontSz = Math.max(10.5, Math.min(18.5, avgColW * 0.50));
     segs.forEach(seg=>{
       const xA = xOf(seg.dA), xB = xOf(seg.dB);
       const colW = xB - xA;
-      if(colW < 14) return;
+      if(colW < 15) return;
+      const pctTxt = seg.pct.toFixed(1).replace('.', ',');
+      const fs = Math.max(9.5, Math.min(17.5, colW * (pctTxt.length > 3 ? 0.36 : 0.46)));
       const cx = (xA + xB) / 2;
-      const cy = yBaseAtX(cx) - 11;
+      const cy = yBaseAtX(cx) - 9;
       const tP = createEl('text', {
         x:cx.toFixed(1), y:cy.toFixed(1), 'text-anchor':'middle',
-        'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':pctFontSz.toFixed(1),
-        transform:`rotate(${tiltDeg.toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)})`,
+        'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':fs.toFixed(1),
         style:'fill:#111827 !important'
       });
-      tP.textContent = fmtCommaHalf(seg.pct);
+      tP.textContent = pctTxt;
       gSegPct.appendChild(tP);
     });
     // Italic explanatory caption near right side of yellow wall ("Pendenza media per km")
@@ -13199,7 +13465,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
     sSvg.appendChild(gSegPct);
 
-    // 6. Black Oblique Bottom Ribbon with km numbers & clickable split dividers
+    // 6. Black Oblique Bottom Ribbon with upright km numbers & clickable split dividers
     const gRib = createEl('g');
     gRib.appendChild(createEl('polygon', {
       points:`${x0.toFixed(1)},${yBaseL.toFixed(1)} ${xEnd.toFixed(1)},${yBaseR.toFixed(1)} ${xEnd.toFixed(1)},${(yBaseR+ribbonH).toFixed(1)} ${x0.toFixed(1)},${(yBaseL+ribbonH).toFixed(1)}`,
@@ -13213,11 +13479,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         const dA = (k - 1) * 1000;
         const dB = Math.min(model.L, k * 1000);
         const cx = (xOf(dA) + xOf(dB)) / 2;
-        const cy = yBaseAtX(cx) + ribbonH * 0.72;
+        const fs = Math.max(10.5, Math.min(14.0, (xOf(dB) - xOf(dA)) * 0.45));
+        const cy = yBaseAtX(cx) + ribbonH * 0.5 + fs * 0.35;
         const tK = createEl('text', {
           x:cx.toFixed(1), y:cy.toFixed(1), 'text-anchor':'middle',
-          'font-family':TOUR_BOLD_FONT, 'font-weight':'700', 'font-size':Math.max(10.5, Math.min(14.5, (xOf(dB)-xOf(dA))*0.48)).toFixed(1),
-          transform:`rotate(${tiltDeg.toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)})`,
+          'font-family':TOUR_BOLD_FONT, 'font-weight':'700', 'font-size':fs.toFixed(1),
           style:'fill:#fde047 !important'
         });
         tK.textContent = String(k);
@@ -13228,11 +13494,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         const cx = (xOf(seg.dA) + xOf(seg.dB)) / 2;
         const colW = xOf(seg.dB) - xOf(seg.dA);
         if(colW < 22) return;
-        const cy = yBaseAtX(cx) + ribbonH * 0.72;
+        const fs = Math.max(9.5, Math.min(12.0, colW * 0.36));
+        const cy = yBaseAtX(cx) + ribbonH * 0.5 + fs * 0.35;
         const tK = createEl('text', {
           x:cx.toFixed(1), y:cy.toFixed(1), 'text-anchor':'middle',
-          'font-family':TOUR_BOLD_FONT, 'font-weight':'700', 'font-size':'11.5',
-          transform:`rotate(${tiltDeg.toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)})`,
+          'font-family':TOUR_BOLD_FONT, 'font-weight':'700', 'font-size':fs.toFixed(1),
           style:'fill:#fde047 !important'
         });
         tK.textContent = sortedSplits.length ? `${fmtCommaOne(seg.dB / 1000)}` : String(si + 1);
@@ -13615,8 +13881,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       if(segPxLen >= 13){
         const dMid = (seg.dA + seg.dB) * 0.5;
         const pM = ptOff(dMid, tMidFascia);
-        const label = fmtCommaHalf(seg.pct);
-        const fs = Math.max(11, Math.min(label.length > 2 ? 22 : 26, segPxLen * 0.55));
+        const label = seg.pct.toFixed(1).replace('.', ',');
+        const fs = Math.max(10.5, Math.min(label.length > 3 ? 18.5 : 21.5, segPxLen * 0.46));
         const tG = createEl('text', {
           x:pM.x.toFixed(1), y:(pM.y + fs * 0.34).toFixed(1), 'text-anchor':'middle',
           'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':fs.toFixed(1),
