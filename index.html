@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.38 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.39 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -184,18 +184,21 @@
   #pegmanGhost{position:fixed;z-index:9999;pointer-events:none;display:none;transform:translate(-50%,-85%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
   #pegmanGhost.visible{display:block}
 
-  /* Inline Google Embed Street View Card (when Google Embed API Key is configured) */
-  .sv-card{position:absolute;top:12px;right:12px;z-index:1050;width:410px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 16px 40px rgba(15,23,42,.26);overflow:hidden;display:none;flex-direction:column}
+  /* VeloUp-style Right Side Panel for Inline Google Street View (when free Google Embed API Key is configured) */
+  .draw-map-wrap.sv-docked #drawMap{right:430px}
+  .draw-map-wrap.sv-docked.sv-large #drawMap{right:580px}
+  .draw-map-wrap.sv-docked .pegman-wrap{right:444px}
+  .draw-map-wrap.sv-docked.sv-large .pegman-wrap{right:594px}
+  .sv-card{position:absolute;top:0;right:0;bottom:0;z-index:1050;width:430px;max-width:52vw;background:#fff;border-left:1px solid var(--border);box-shadow:-8px 0 28px rgba(15,23,42,.18);overflow:hidden;display:none;flex-direction:column}
   .sv-card.open{display:flex}
-  .sv-card.large{width:560px}
-  .sv-head{background:#0f172a;color:#fff;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:move;user-select:none}
+  .sv-card.large{width:580px;max-width:62vw}
+  .sv-head{background:#0f172a;color:#fff;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
   .sv-title{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sv-badge{font-size:10px;font-weight:800;text-transform:uppercase;background:#f59e0b;color:#0f172a;padding:2px 6px;border-radius:999px;flex:0 0 auto}
   .sv-head-btns{display:flex;align-items:center;gap:4px;flex:0 0 auto}
   .sv-icon-btn{border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11.5px;font-weight:700}
   .sv-icon-btn:hover{background:rgba(255,255,255,.26)}
-  .sv-body{position:relative;width:100%;height:270px;background:#0b1220;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .sv-card.large .sv-body{height:370px}
+  .sv-body{position:relative;width:100%;flex:1 1 auto;min-height:220px;background:#0b1220;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .sv-body iframe{width:100%;height:100%;border:0;display:block}
   .sv-foot{padding:8px 10px;background:#f8fafc;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
   .sv-foot-group{display:flex;align-items:center;gap:5px}
@@ -612,7 +615,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.38</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.39</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -702,11 +705,11 @@
     <div id="drawMap"></div>
     <div id="drawStatus" class="draw-status">Calcolo percorso…</div>
 
-    <!-- Floating left DRAW panel -->
-    <aside id="drawPanel" class="draw-panel">
+    <!-- Floating left DRAW panel (collapsed by default) -->
+    <aside id="drawPanel" class="draw-panel collapsed">
       <div class="draw-panel-head">
         <h2>Mappa &amp; Profilo</h2>
-        <button id="drawPanelToggle" class="sv-mini" title="Comprimi/espandi pannello">−</button>
+        <button id="drawPanelToggle" class="sv-mini" title="Comprimi/espandi pannello">+</button>
       </div>
       <div class="draw-panel-body">
         <div class="search-wrap">
@@ -802,7 +805,7 @@
         <div style="font-size:12.5px;font-weight:700;color:#0f172a">Modalità Street View</div>
         <div class="muted" style="font-size:11.5px;line-height:1.45">
           <strong>Senza chiave (default):</strong> si apre subito Google Street View nella finestra popup dedicata.<br>
-          <strong>Con Google Maps Embed API Key (gratis):</strong> si apre nella card flottante sulla mappa.
+          <strong>Con Google Maps Embed API Key (gratis):</strong> si apre nel pannello laterale destro in stile VeloUp (clic dx = richiudi).
         </div>
         <div>
           <label for="svGmapsKey" style="margin-bottom:3px;font-size:11px;font-weight:600">Google Maps Embed API Key (opzionale)</label>
@@ -2583,7 +2586,6 @@ async function nearestComune(lat, lon, mode='poi'){
     name=admin.comune;
     let dComune=Infinity;
     let bestSub=null, bestSubScore=Infinity;
-    const isRuralDistrictCountry = /^(TR|ES|PT|GR|BG|RO|PL|NO|SE|CN|JP)$/i.test(admin.countryCode || '');
 
     for(const pl of places){
       if(pl.norm===admin.comuneNorm){
@@ -2591,21 +2593,22 @@ async function nearestComune(lat, lon, mode='poi'){
         continue;
       }
       if(pl.type==='city' || pl.type==='town') continue;
-      if(pl.cityNorm && pl.cityNorm!==admin.comuneNorm && !isRuralDistrictCountry) continue;
+      // For climbs, allow any genuinely close rural village/hamlet/locality/sub-place even in large metropolitan districts worldwide
+      if(mode!=='climb' && pl.cityNorm && pl.cityNorm!==admin.comuneNorm) continue;
 
+      const isRuralSub = (pl.type==='village' || pl.type==='hamlet' || pl.type==='locality' || pl.type==='isolated_dwelling');
       const confirmedInComune =
+        (mode==='climb') ||
         (pl.cityNorm && pl.cityNorm===admin.comuneNorm) ||
         (admin.subNorm && pl.norm===admin.subNorm) ||
-        (mode==='climb' && (isRuralDistrictCountry || !pl.cityNorm)) ||
         (pl.type==='hamlet' && !pl.cityNorm && pl.dist<=280);
       if(!confirmedInComune) continue;
 
-      const isRuralSub = (pl.type==='village' || pl.type==='hamlet' || pl.type==='locality' || pl.type==='isolated_dwelling');
       const maxD = mode==='endpoint'
         ? (pl.type==='village' ? 420 : 220)
         : (mode==='climb'
-            ? (isRuralSub ? 2200 : 1500)
-            : (pl.type==='village' ? 680 : (isRuralDistrictCountry ? 900 : 380)));
+            ? (isRuralSub ? 2200 : 1400)
+            : (pl.type==='village' ? 680 : 420));
       if(pl.dist > maxD) continue;
 
       const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.85 : (pl.type==='village' ? 0.72 : 0.60));
@@ -2622,13 +2625,12 @@ async function nearestComune(lat, lon, mode='poi'){
         name=bestSub.name;
       }
     } else if(admin.sub && mode!=='endpoint'){
-      // Fallback to Nominatim's exact containing village / mahalle / locality / suburb when away from the capoluogo center
-      // (fixes huge rural districts like Elmadağ in Turkey where 4 distinct summits all share address.town = Elmadağ!)
+      // Universal fallback: when away from the main municipality center, prefer the containing village/hamlet/locality/mahalle/suburb
       const farFromCenter = (dComune === Infinity || dComune > (mode==='climb' ? 900 : 1500));
-      if(farFromCenter && (mode==='climb' || isRuralDistrictCountry || admin.subKind==='village' || admin.subKind==='hamlet' || admin.subKind==='locality')){
+      if(farFromCenter && (mode==='climb' || admin.subKind==='village' || admin.subKind==='hamlet' || admin.subKind==='locality' || admin.subKind==='isolated_dwelling')){
         name=admin.sub;
       }
-    } else if(mode==='climb' && isRuralDistrictCountry && admin.road && (dComune === Infinity || dComune > 1500)){
+    } else if(mode==='climb' && admin.road && (dComune === Infinity || dComune > 1500)){
       name=admin.road;
     }
   } else if(places.length){
@@ -2670,16 +2672,16 @@ function currentTrackAutofillKey(){
   return `${pts.length}:${Math.round(b.d)}:${a.lat.toFixed(4)},${a.lon.toFixed(4)}:${m.lat.toFixed(4)},${m.lon.toFixed(4)}:${b.lat.toFixed(4)},${b.lon.toFixed(4)}`;
 }
 
-// Build 1–8 tight corridor bounding boxes along the route so Overpass uses its fast spatial index (0.4–1.5s) instead of slow O(N*M) around:
+// Build 1–12 tight corridor bounding boxes along the route so Overpass uses its fast spatial index
 function buildRouteCorridorBboxes(){
   const pts=state.points;
   if(pts.length < 2) return [];
   const dMax=pts[pts.length-1].d;
-  const numChunks=Math.max(1, Math.min(8, Math.ceil(dMax / 32000)));
+  const numChunks=Math.max(1, Math.min(12, Math.ceil(dMax / 22000)));
   const chunkLen=dMax / numChunks;
-  const padLat=0.032; // ~3.5 km
+  const padLat=0.036; // ~4 km
   const midLat=pts[pts.length>>1].lat;
-  const padLon=0.032 / Math.max(0.25, Math.cos(midLat * Math.PI / 180));
+  const padLon=0.036 / Math.max(0.25, Math.cos(midLat * Math.PI / 180));
   const rawBoxes=[];
   let ci=0;
   for(let k=0; k<numChunks; k++){
@@ -2695,7 +2697,6 @@ function buildRouteCorridorBboxes(){
       rawBoxes.push({ s:s-padLat, w:w-padLon, n:n+padLat, e:e+padLon });
     }
   }
-  // Drop boxes completely contained inside another box (e.g. circuit routes)
   const kept=[];
   for(const b of rawBoxes){
     const dup=kept.some(o=>b.s>=o.s-0.005 && b.n<=o.n+0.005 && b.w>=o.w-0.005 && b.e<=o.e+0.005);
@@ -2704,12 +2705,12 @@ function buildRouteCorridorBboxes(){
   return kept;
 }
 
-// Race Overpass mirrors concurrently with staggered starts (first valid JSON wins, aborts the rest, hard cap ~7.5s)
+// Race Overpass mirrors concurrently with staggered starts (first valid JSON wins, aborts the rest, hard cap ~8.5s)
 function fetchOverpassRoutePlacesFast(){
   const boxes=buildRouteCorridorBboxes();
   if(!boxes.length) return Promise.resolve(null);
-  const lines=boxes.map(b=>`node["place"~"^(city|town|village|hamlet)$"](${b.s.toFixed(4)},${b.w.toFixed(4)},${b.n.toFixed(4)},${b.e.toFixed(4)});`).join('');
-  const q=`[out:json][timeout:10];(${lines});out body;`;
+  const lines=boxes.map(b=>`node["place"~"^(city|town|village|hamlet|suburb|locality)$"](${b.s.toFixed(4)},${b.w.toFixed(4)},${b.n.toFixed(4)},${b.e.toFixed(4)});`).join('');
+  const q=`[out:json][timeout:12];(${lines});out body;`;
   const bodyStr='data='+encodeURIComponent(q);
 
   return new Promise(resolve=>{
@@ -2726,14 +2727,13 @@ function fetchOverpassRoutePlacesFast(){
       resolve(result);
     };
 
-    // Hard global timeout: never stall more than 7.5s waiting for Overpass
-    timers.push(setTimeout(()=>finish(null), 7500));
+    timers.push(setTimeout(()=>finish(null), 8500));
 
     const launchMirror=(ep)=>{
       if(settled) return;
       const ctrl=new AbortController();
       ctrls.push(ctrl);
-      const tReq=setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 6500);
+      const tReq=setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 7200);
       timers.push(tReq);
       fetch(ep,{
         method:'POST',
@@ -2752,7 +2752,6 @@ function fetchOverpassRoutePlacesFast(){
       });
     };
 
-    // Start top 2 mirrors immediately; stagger mirrors 3 & 4 at 1.0s and 2.0s
     const delays=[0, 0, 1000, 2000];
     PAINT_OVERPASS_MIRRORS.forEach((ep, idx)=>{
       if(delays[idx]===0) launchMirror(ep);
@@ -2762,7 +2761,7 @@ function fetchOverpassRoutePlacesFast(){
 }
 
 async function fetchPhotonSamplePlaces(lat, lon){
-  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=4&limit=18&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet`;
+  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=4.5&limit=18&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet&osm_tag=place:suburb&osm_tag=place:locality`;
   let feats=await fetchPhotonFeatures(url, 3200);
   const out=[];
   if(feats && feats.length){
@@ -2775,11 +2774,10 @@ async function fetchPhotonSamplePlaces(lat, lon){
       if(!Number.isFinite(fLat)||!Number.isFinite(fLon)) continue;
       const oKey=String(props.osm_key||'').toLowerCase();
       const oVal=String(props.osm_value||'').toLowerCase();
-      if(oKey!=='place' || !PLACE_TYPES.has(oVal)) continue;
+      if(oKey!=='place' || !PLACE_TYPES_EXT.has(oVal)) continue;
       out.push({ name, type:oVal, lat:fLat, lon:fLon, pop:0, notable:0 });
     }
   }
-  // If osm_tag filtered query returned empty, do a plain reverse lookup to at least recover the municipality at this road point
   if(!out.length){
     const plain=await fetchPhotonFeatures(`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=6`, 2600);
     if(plain && plain.length){
@@ -2790,7 +2788,7 @@ async function fetchPhotonSamplePlaces(lat, lon){
         const fLat=Array.isArray(coords)?Number(coords[1]):lat;
         const oKey=String(props.osm_key||'').toLowerCase();
         const oVal=String(props.osm_value||'').toLowerCase();
-        if(oKey==='place' && PLACE_TYPES.has(oVal)){
+        if(oKey==='place' && PLACE_TYPES_EXT.has(oVal)){
           const nm=cleanPlaceLabel(props.name||'');
           if(nm && !isSupraMunicipalGroup(nm)) out.push({ name:nm, type:oVal, lat:fLat, lon:fLon, pop:0, notable:0 });
         } else {
@@ -2798,7 +2796,8 @@ async function fetchPhotonSamplePlaces(lat, lon){
             { v:props.city, t:'town' },
             { v:props.town, t:'town' },
             { v:props.village, t:'village' },
-            { v:props.locality, t:'village' }
+            { v:props.locality, t:'locality' },
+            { v:props.district, t:'suburb' }
           ].find(x=>x.v && !isSupraMunicipalGroup(x.v));
           if(cand){
             out.push({ name:cleanPlaceLabel(cand.v), type:cand.t, lat, lon, pop:0, notable:0 });
@@ -2811,13 +2810,10 @@ async function fetchPhotonSamplePlaces(lat, lon){
   return out;
 }
 
-async function fetchPhotonRouteFallback(targetN){
+async function fetchPhotonAtDistances(distList, statusPrefix='Ricerca località'){
   const pts=state.points;
-  const dMax=pts[pts.length-1].d;
-  const samples=Math.min(24, Math.max(14, Math.round(targetN * 1.45)));
   const queries=[];
-  for(let k=1; k<=samples; k++){
-    const d=(dMax * k) / (samples + 1);
+  for(const d of distList){
     const idx=nearestIndexByD(d);
     if(state.climbs.some(c=>idx>=c.startIdx && idx<=c.endIdx)) continue;
     queries.push(pts[idx]);
@@ -2827,14 +2823,14 @@ async function fetchPhotonRouteFallback(targetN){
   let done=0;
   for(let i=0; i<queries.length; i+=BATCH){
     const chunk=queries.slice(i, i+BATCH);
-    setPoiAutofillStatus(`Ricerca località (Photon ${Math.min(queries.length, done+chunk.length)}/${queries.length})…`);
+    setPoiAutofillStatus(`${statusPrefix} (${Math.min(queries.length, done+chunk.length)}/${queries.length})…`);
     const resArr=await Promise.all(chunk.map(p=>fetchPhotonSamplePlaces(p.lat, p.lon).catch(()=>[])));
     done += chunk.length;
     for(const arr of resArr){
       for(const pl of arr) gathered.push(pl);
     }
     if(i + BATCH < queries.length){
-      await new Promise(r=>setTimeout(r, 90));
+      await new Promise(r=>setTimeout(r, 95));
     }
   }
   return gathered;
@@ -2877,14 +2873,13 @@ async function fetchTrackRawPlacePool(targetN){
   }
 
   const pool=[];
-  // 1. Primary: blazing-fast chunked-bbox Overpass mirror race
   setPoiAutofillStatus('Ricerca località importanti lungo la traccia…');
   const rawEls=await fetchOverpassRoutePlacesFast();
   if(rawEls && rawEls.length){
     for(const el of rawEls){
       const tags=el.tags||{};
       const type=String(tags.place||'').toLowerCase();
-      if(!PLACE_TYPES.has(type)) continue;
+      if(!PLACE_TYPES_EXT.has(type)) continue;
       const nm=pickOsmLatinName(tags);
       if(!nm) continue;
       const lat=Number(el.lat), lon=Number(el.lon);
@@ -2895,30 +2890,6 @@ async function fetchTrackRawPlacePool(targetN){
       if(tags.capital || tags.admin_level==='2' || tags.admin_level==='4' || tags.admin_level==='6') notable += 160;
       if(tags.wikipedia || tags.wikidata) notable += 110;
       pool.push({ name:nm, type, lat, lon, pop:Number.isFinite(pop)?pop:0, notable });
-    }
-  }
-
-  // 2. Fallback: Photon reverse with real (lat, lon) projection onto the route
-  if(pool.length < 15){
-    setPoiAutofillStatus('Overpass occupato, uso fallback Photon…');
-    const fb=await fetchPhotonRouteFallback(targetN);
-    for(const item of fb) pool.push(item);
-  }
-
-  // 3. Last-resort safety net: sparse Nominatim reverse if both Overpass & Photon returned almost nothing
-  if(pool.length < 5){
-    setPoiAutofillStatus('Recupero comuni principali (Nominatim)…');
-    const pts=state.points, dMax=pts[pts.length-1].d;
-    const nSamp=Math.min(10, Math.max(6, targetN));
-    for(let k=1; k<=nSamp; k++){
-      const idx=nearestIndexByD((dMax * k) / (nSamp + 1));
-      if(state.climbs.some(c=>idx>=c.startIdx && idx<=c.endIdx)) continue;
-      const p=pts[idx];
-      const adm=await fetchNominatimAdmin(p.lat, p.lon);
-      if(adm && adm.comune){
-        pool.push({ name:adm.comune, type:'town', lat:p.lat, lon:p.lon, pop:0, notable:0 });
-      }
-      if(k < nSamp) await new Promise(r=>setTimeout(r, 320));
     }
   }
 
@@ -2938,11 +2909,11 @@ async function autofillImportantPois(){
   try{
     const pts=state.points;
     const dMax=pts[pts.length-1].d;
-    const startExcl=Math.min(2000, Math.max(400, dMax * 0.02));
-    const endExcl=Math.min(2000, Math.max(400, dMax * 0.02));
-    const existingPoiGap=Math.max(600, Math.min(1800, (dMax / (targetN + 3)) * 0.30));
+    const startExcl=Math.min(2000, Math.max(350, dMax * 0.02));
+    const endExcl=Math.min(2000, Math.max(350, dMax * 0.02));
+    const usableSpan=Math.max(100, dMax - startExcl - endExcl);
+    const existingPoiGap=Math.max(450, Math.min(1600, (usableSpan / (targetN + 2)) * 0.28));
 
-    // Excluded names: Start, Finish, existing POIs, and Climbs
     const excludedNames=new Set();
     const addExcl=(raw)=>{
       const n=normPlaceName(cleanPlaceLabel(raw));
@@ -2965,7 +2936,7 @@ async function autofillImportantPois(){
       for(const c of state.climbs){
         if(!pts[c.startIdx] || !pts[c.endIdx]) continue;
         if(idx >= c.startIdx && idx <= c.endIdx) return true;
-        if(Math.abs(d - pts[c.endIdx].d) <= 250) return true;
+        if(Math.abs(d - pts[c.endIdx].d) <= 220) return true;
       }
       return false;
     };
@@ -2976,16 +2947,17 @@ async function autofillImportantPois(){
       return false;
     };
 
-    const rawPool=await fetchTrackRawPlacePool(targetN);
-    const CORR_STRICT ={ city:2600, town:1800, village:1150, hamlet:550 };
-    const CORR_RELAXED={ city:4500, town:3000, village:1850, hamlet:950 };
-    const PLACE_BASE  ={ city:1150, town:720,  village:340,  hamlet:110 };
+    const rawPool=(await fetchTrackRawPlacePool(targetN)).slice();
+    const CORR_STRICT ={ city:2800, town:2000, village:1300, hamlet:700, suburb:850, quarter:650, neighbourhood:550, locality:700, isolated_dwelling:450 };
+    const CORR_RELAXED={ city:5000, town:3500, village:2200, hamlet:1200, suburb:1400, quarter:1000, neighbourhood:850, locality:1200, isolated_dwelling:800 };
+    const PLACE_BASE  ={ city:1180, town:760,  village:390,  hamlet:160, suburb:125, quarter:95, neighbourhood:85, locality:105, isolated_dwelling:70 };
 
-    const buildFiltered=(corridorMap)=>{
+    const buildFiltered=(poolArr, corridorMap, includeExtTypes=false)=>{
       const byNorm=new Map();
-      for(const item of rawPool){
+      for(const item of poolArr){
         const type=item.type;
-        if(!PLACE_BASE[type]) continue;
+        if(!(type in PLACE_BASE)) continue;
+        if(!includeExtTypes && !PLACE_TYPES.has(type)) continue;
         const name=transliterateToLatin(cleanPlaceLabel(item.name));
         if(!name || isSupraMunicipalGroup(name)) continue;
         const norm=normPlaceName(name);
@@ -3001,8 +2973,8 @@ async function autofillImportantPois(){
         if(isInsideClimb(idx)) continue;
         if(isNearExistingPoi(d)) continue;
 
-        const popBoost=item.pop > 0 ? Math.min(820, Math.log10(item.pop + 1) * 155) : 0;
-        const proxBonus=Math.max(0, 1 - proj.dist / maxCorr) * 200;
+        const popBoost=item.pop > 0 ? Math.min(800, Math.log10(item.pop + 1) * 150) : 0;
+        const proxBonus=Math.max(0, 1 - proj.dist / maxCorr) * 240;
         const score=PLACE_BASE[type] + popBoost + (item.notable || 0) + proxBonus;
 
         const prev=byNorm.get(norm);
@@ -3010,20 +2982,80 @@ async function autofillImportantPois(){
           byNorm.set(norm, { name, norm, type, idx, d, dist:proj.dist, pop:item.pop||0, score });
         }
       }
-      return [...byNorm.values()].sort((a,b)=>b.score - a.score);
+      return [...byNorm.values()];
     };
 
-    let candidates=buildFiltered(CORR_STRICT);
-    if(candidates.length < targetN){
-      const relaxed=buildFiltered(CORR_RELAXED);
-      const seen=new Set(candidates.map(c=>c.norm));
-      for(const r of relaxed){
-        if(!seen.has(r.norm)){
-          candidates.push({ ...r, score:r.score - 220 });
-          seen.add(r.norm);
+    const mergeCandidates=()=>{
+      const strict=buildFiltered(rawPool, CORR_STRICT, false);
+      const map=new Map(strict.map(c=>[c.norm, c]));
+      if(map.size < targetN * 2){
+        for(const c of buildFiltered(rawPool, CORR_RELAXED, false)){
+          if(!map.has(c.norm)) map.set(c.norm, { ...c, score: c.score - 210 });
         }
       }
-      candidates.sort((a,b)=>b.score - a.score);
+      if(map.size < targetN * 1.5){
+        for(const c of buildFiltered(rawPool, CORR_RELAXED, true)){
+          if(!map.has(c.norm)) map.set(c.norm, { ...c, score: c.score - 260 });
+        }
+      }
+      return [...map.values()];
+    };
+
+    let candidates=mergeCandidates();
+
+    // Check which equal-distance slots along the route have NO candidates at all!
+    const slotW=usableSpan / targetN;
+    const findEmptySlotMidpoints=(candList)=>{
+      const mids=[];
+      for(let s=0; s<targetN; s++){
+        const lo=startExcl + s * slotW;
+        const hi=lo + slotW;
+        const hasAny=candList.some(c=> c.d >= lo && c.d < hi);
+        if(!hasAny){
+          const mid=lo + slotW * 0.5;
+          const midIdx=nearestIndexByD(mid);
+          if(!isInsideClimb(midIdx)) mids.push(mid);
+        }
+      }
+      return mids;
+    };
+
+    // Targeted Photon fallback on empty slots (fixes both Overpass failures AND sparse middle/end sections!)
+    let emptyMids=findEmptySlotMidpoints(candidates);
+    if(candidates.length < targetN || emptyMids.length >= Math.max(2, Math.ceil(targetN * 0.30))){
+      const probeDists = candidates.length < Math.ceil(targetN * 0.5)
+        ? Array.from({length: Math.min(20, Math.max(targetN + 2, 12))}, (_, k)=> startExcl + usableSpan * (k + 0.5) / Math.min(20, Math.max(targetN + 2, 12)))
+        : emptyMids.slice(0, 14);
+      if(probeDists.length){
+        const fb=await fetchPhotonAtDistances(probeDists, 'Completamento località mancanti');
+        if(fb.length){
+          for(const item of fb) rawPool.push(item);
+          const key=currentTrackAutofillKey();
+          if(key) __autofillTrackCache={ key, places:rawPool };
+          candidates=mergeCandidates();
+        }
+      }
+    }
+
+    // Last-resort Nominatim safety net on still-empty slots when we have fewer than targetN candidates
+    emptyMids=findEmptySlotMidpoints(candidates);
+    if(candidates.length < targetN && emptyMids.length){
+      const nomProbes=emptyMids.slice(0, Math.min(8, targetN - candidates.length + 2));
+      setPoiAutofillStatus(`Recupero località residue (Nominatim ${nomProbes.length})…`);
+      for(let k=0; k<nomProbes.length; k++){
+        const idx=nearestIndexByD(nomProbes[k]);
+        if(isInsideClimb(idx)) continue;
+        const p=pts[idx];
+        const adm=await fetchNominatimAdmin(p.lat, p.lon);
+        const pickNm=adm ? (adm.sub || adm.comune) : '';
+        if(pickNm){
+          rawPool.push({ name:pickNm, type: adm.sub ? 'village' : 'town', lat:p.lat, lon:p.lon, pop:0, notable:0 });
+        }
+        if(k + 1 < nomProbes.length) await new Promise(r=>setTimeout(r, 340));
+      }
+      const key=currentTrackAutofillKey();
+      if(key && rawPool.length) __autofillTrackCache={ key, places:rawPool };
+      candidates=mergeCandidates();
     }
 
     if(!candidates.length){
@@ -3032,20 +3064,59 @@ async function autofillImportantPois(){
       return;
     }
 
-    // Adaptive greedy spacing: prioritize most important places while spreading them evenly across the stage
-    const baseGap=Math.max(1000, (dMax / (targetN + 2)) * 0.48);
-    const passes=[baseGap, baseGap * 0.65, baseGap * 0.38, Math.max(350, baseGap * 0.20)];
+    // ---- STRATIFIED BALANCED SELECTION (guarantees even spread from start to finish!) ----
+    const minSlotGap=Math.max(450, slotW * 0.48);
     const selected=[];
     const selectedNorms=new Set();
 
-    for(const gap of passes){
+    // Pass 1: One best candidate per equal-distance slot along the route (prevents start-clustering!)
+    const slots=Array.from({length: targetN}, (_, s)=>{
+      const lo=startExcl + s * slotW;
+      const hi=(s === targetN - 1) ? (dMax - endExcl + 1) : (lo + slotW);
+      const mid=lo + slotW * 0.5;
+      const list=candidates
+        .filter(c=> c.d >= lo && c.d < hi)
+        .sort((a,b)=>{
+          // Prefer high-importance places while gently favoring proximity to slot center
+          const sa=a.score - (Math.abs(a.d - mid) / Math.max(1, slotW)) * 90;
+          const sb=b.score - (Math.abs(b.d - mid) / Math.max(1, slotW)) * 90;
+          return sb - sa;
+        });
+      return { s, list };
+    });
+    // Process slots with strongest top candidate first so major cities claim their slot cleanly without pushing neighbors out
+    slots.sort((a,b)=> (b.list[0]?.score || -1) - (a.list[0]?.score || -1));
+    for(const sl of slots){
       if(selected.length >= targetN) break;
-      for(const c of candidates){
-        if(selected.length >= targetN) break;
+      for(const c of sl.list){
         if(selectedNorms.has(c.norm)) continue;
-        if(selected.some(s=>Math.abs(s.d - c.d) < gap)) continue;
+        if(selected.some(p=> Math.abs(p.d - c.d) < minSlotGap)) continue;
         selected.push(c);
         selectedNorms.add(c.norm);
+        break;
+      }
+    }
+
+    // Pass 2: If some slots were empty (e.g. long climbs), fill remaining budget into the largest uncovered gaps
+    const gapRelax=[minSlotGap * 0.85, minSlotGap * 0.55, Math.max(300, minSlotGap * 0.30)];
+    for(const reqGap of gapRelax){
+      while(selected.length < targetN){
+        let bestCand=null, bestVal=-Infinity;
+        for(const c of candidates){
+          if(selectedNorms.has(c.norm)) continue;
+          let nearestD=Math.min(c.d - startExcl, (dMax - endExcl) - c.d);
+          for(const s of selected){
+            const dd=Math.abs(c.d - s.d);
+            if(dd < nearestD) nearestD=dd;
+          }
+          if(nearestD < reqGap) continue;
+          const spreadFactor=Math.min(2.2, nearestD / Math.max(1, slotW));
+          const val=c.score + spreadFactor * 380;
+          if(val > bestVal){ bestVal=val; bestCand=c; }
+        }
+        if(!bestCand) break;
+        selected.push(bestCand);
+        selectedNorms.add(bestCand.norm);
       }
     }
 
@@ -3063,9 +3134,9 @@ async function autofillImportantPois(){
     renderPoiList();
     refreshMapOverlays();
     draw();
-    const msg=`Inseriti ${selected.length} POI importanti su ${candidates.length} trovati (Ctrl+Z per annullare)`;
+    const msg=`Inseriti ${selected.length} POI distribuiti lungo la tappa (su ${candidates.length} trovati · Ctrl+Z annulla)`;
     setPoiAutofillStatus(msg);
-    window.TrackArchive?.showToast?.(`✨ Inseriti ${selected.length} POI importanti`);
+    window.TrackArchive?.showToast?.(`✨ Inseriti ${selected.length} POI distribuiti`);
     setTimeout(()=> setPoiAutofillStatus(''), 4500);
   }catch(_){
     setPoiAutofillStatus('Errore durante la ricerca dei POI. Riprova tra poco.');
@@ -6667,8 +6738,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     return 8;
   }
   function drawElevSlopeColor(pct){
-    if(pct < 1) return DRAW_FLAT_FILL;
-    return DRAW_SLOPE_STEPS[slopeColorBucketIdx(pct)].color;
+    const absPct = Math.abs(pct);
+    if(absPct < 1) return DRAW_FLAT_FILL;
+    return DRAW_SLOPE_STEPS[slopeColorBucketIdx(absPct)].color;
   }
 
   function fastDistM(lat1, lon1, lat2, lon2, cosLat){
@@ -8434,8 +8506,16 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
   }
 
+  const elDrawMapWrap = elMap.parentElement;
+  function setSvSidePanelOpen(isOpen){
+    elSvCard.classList.toggle('open', !!isOpen);
+    elDrawMapWrap?.classList.toggle('sv-docked', !!isOpen);
+    elDrawMapWrap?.classList.toggle('sv-large', !!isOpen && elSvCard.classList.contains('large'));
+    setTimeout(()=> dMap?.invalidateSize({ animate:false }), 30);
+  }
+
   function clearPegman(){
-    elSvCard.classList.remove('open');
+    setSvSidePanelOpen(false);
     elSvBody.innerHTML = '';
     dState.pegman.active = false;
     if(dPegmanMarker){ dPegmanMarker.remove(); dPegmanMarker = null; }
@@ -8455,9 +8535,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     if(dState.pegman.lat == null) return;
     const { lat, lon, heading } = dState.pegman;
     const url = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lon.toFixed(6)}&heading=${Math.round(heading)}&pitch=0`;
-    const w = 680, h = 520;
-    const left = Math.max(0, window.screenX + window.outerWidth - w - 24);
-    const top = Math.max(0, window.screenY + 80);
+    // Right-docked tall side window (VeloUp-like layout without API key); closes on right-click in DRAW
+    const w = Math.max(440, Math.min(560, Math.round(window.outerWidth * 0.34)));
+    const h = Math.max(520, Math.round(window.outerHeight - 96));
+    const left = Math.max(0, window.screenX + window.outerWidth - w - 8);
+    const top = Math.max(0, window.screenY + 64);
     if(svPopupWin && !svPopupWin.closed){
       try{
         svPopupWin.location.href = url;
@@ -8469,7 +8551,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
     svPopupWin = window.open(url, 'se_gsv_popup', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
     if(!svPopupWin){
-      flashStatus('Popup bloccato dal browser: consenti i popup per localhost e riprova', 4500);
+      flashStatus('Popup bloccato dal browser: consenti i popup e riprova', 4500);
     } else {
       try{ svPopupWin.focus(); }catch(_){}
     }
@@ -8480,7 +8562,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     elSvCoords.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)} · ${Math.round(heading)}°`;
     const src = `https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(gKey)}&location=${lat.toFixed(6)},${lon.toFixed(6)}&heading=${Math.round(heading)}&pitch=0&fov=90`;
     elSvBody.innerHTML = `<iframe src="${src}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
-    elSvCard.classList.add('open');
+    setSvSidePanelOpen(true);
   }
 
   function dropPegmanAt(latlng, keepHeading=false){
@@ -8494,7 +8576,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     if(gKey){
       renderInlineGoogleStreetView(gKey);
     } else {
-      elSvCard.classList.remove('open');
+      setSvSidePanelOpen(false);
       openGoogleStreetViewPopup();
     }
   }
@@ -8544,27 +8626,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
   });
 
-  // Draggable inline card header + right-click to close
+  // Right-click on side panel closes/minimizes Street View cleanly
   elSvCard.addEventListener('contextmenu', (e)=>{ e.preventDefault(); clearPegman(); });
-  let cardDrag = null;
-  elSvHead.addEventListener('pointerdown', (e)=>{
-    if(e.target.closest('button')) return;
-    const rect = elSvCard.getBoundingClientRect();
-    const wrap = elMap.getBoundingClientRect();
-    cardDrag = { id:e.pointerId, offX:e.clientX - rect.left, offY:e.clientY - rect.top, wrap };
-    elSvCard.style.right = 'auto';
-    elSvCard.style.left = (rect.left - wrap.left) + 'px';
-    elSvCard.style.top = (rect.top - wrap.top) + 'px';
-    elSvHead.setPointerCapture?.(e.pointerId);
-  });
-  window.addEventListener('pointermove', (e)=>{
-    if(!cardDrag || e.pointerId !== cardDrag.id) return;
-    const x = Math.max(8, Math.min(cardDrag.wrap.width - 120, e.clientX - cardDrag.wrap.left - cardDrag.offX));
-    const y = Math.max(8, Math.min(cardDrag.wrap.height - 60, e.clientY - cardDrag.wrap.top - cardDrag.offY));
-    elSvCard.style.left = x + 'px';
-    elSvCard.style.top = y + 'px';
-  });
-  window.addEventListener('pointerup', (e)=>{ if(cardDrag && e.pointerId === cardDrag.id) cardDrag = null; });
 
   elPegmanCfgBtn.addEventListener('click', (e)=>{
     e.stopPropagation();
@@ -8577,7 +8640,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     if(dState.pegman.active && dState.pegman.lat != null){
       const k = getGmapsKey();
       if(k) renderInlineGoogleStreetView(k);
-      else elSvCard.classList.remove('open');
+      else setSvSidePanelOpen(false);
     }
     flashStatus(getGmapsKey() ? 'Chiave salvata: Street View si aprirà nella card' : 'Street View impostato su popup diretto');
   });
@@ -8589,7 +8652,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   document.getElementById('svRotRight').addEventListener('click', ()=> rotatePegman(45));
   document.getElementById('svFlip').addEventListener('click', ()=> rotatePegman(180));
   document.getElementById('svGooglePopupBtn').addEventListener('click', openGoogleStreetViewPopup);
-  document.getElementById('svResizeBtn').addEventListener('click', ()=> elSvCard.classList.toggle('large'));
+  document.getElementById('svResizeBtn').addEventListener('click', ()=>{ elSvCard.classList.toggle('large'); elDrawMapWrap?.classList.toggle('sv-large', elSvCard.classList.contains('large')); setTimeout(()=> dMap?.invalidateSize({ animate:false }), 30); });
   document.getElementById('svCloseBtn').addEventListener('click', clearPegman);
 
   /* ---- Google Street View Coverage Overlay ("Reticolo SV", zero API key) ---- */
