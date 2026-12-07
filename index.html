@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.49 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.50 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -165,19 +165,30 @@
   .slope-meta{font-size:10.5px;color:var(--muted);line-height:1.35}
 
 
-  /* Pegman Dock, Config Popover & Floating Ghost */
-  .pegman-wrap{position:absolute;right:14px;bottom:26px;z-index:1000;display:flex;align-items:center;gap:6px}
-  .pegman-dock{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #f59e0b;border-radius:999px;padding:7px 13px 7px 9px;box-shadow:0 8px 24px rgba(15,23,42,.22);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .12s, box-shadow .12s, background .15s}
-  .pegman-dock:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(245,158,11,.32)}
-  .pegman-dock.active-pick{background:#fef3c7;box-shadow:0 0 0 4px rgba(245,158,11,.35)}
-  .pegman-dock span{font-size:12px;font-weight:700;color:#92400e}
-  .sv-cov-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,.18);cursor:pointer;user-select:none;transition:all .15s;white-space:nowrap}
-  .sv-cov-btn:hover{background:#f0f9ff;border-color:#38bdf8;color:#0369a1;transform:translateY(-1px)}
-  .sv-cov-btn.active{background:#0284c7;border-color:#0369a1;color:#fff;box-shadow:0 8px 22px rgba(2,132,199,.36)}
-  .sv-cov-dot{width:9px;height:9px;border-radius:50%;background:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.28);flex:0 0 auto;transition:all .15s}
-  .sv-cov-btn.active .sv-cov-dot{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.32)}
-  .pegman-cfg-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#fff;color:#475569;box-shadow:0 6px 18px rgba(15,23,42,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px}
-  .pegman-cfg-btn:hover{background:#f8fafc;color:#0f172a}
+  /* Pegman Dock, Config Popover & Floating Ghost (Compact Vuelta-style circular icon buttons) */
+  .pegman-wrap{position:absolute;right:14px;bottom:24px;z-index:1000;display:flex;align-items:center;gap:7px}
+  .map-orb-btn{width:38px;height:38px;padding:0;border-radius:50%;border:2px solid rgba(148,163,184,.45);background:var(--surface);color:var(--text);box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:pointer;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s, box-shadow .15s, background .15s, border-color .15s, color .15s;position:relative;flex:0 0 auto}
+  body.theme-light .map-orb-btn{background:#ffffff;box-shadow:0 6px 16px rgba(15,23,42,.20)}
+  .map-orb-btn:hover{transform:translateY(-1.5px) scale(1.04)}
+  .map-orb-btn svg{display:block;pointer-events:none}
+  .map-orb-btn.gravel-orb{border-color:#f59e0b;color:#f59e0b}
+  .map-orb-btn.gravel-orb:hover{box-shadow:0 8px 22px rgba(245,158,11,.38)}
+  .map-orb-btn.gravel-orb.active{background:#f59e0b;border-color:#fde68a;color:#1f2937;box-shadow:0 0 0 3px rgba(245,158,11,.32), 0 8px 22px rgba(245,158,11,.42)}
+  .map-orb-btn.cobble-orb{border-color:#a855f7;color:#c084fc}
+  body.theme-light .map-orb-btn.cobble-orb{color:#7e22ce}
+  .map-orb-btn.cobble-orb:hover{box-shadow:0 8px 22px rgba(168,85,247,.38)}
+  .map-orb-btn.cobble-orb.active{background:#9333ea;border-color:#e9d5ff;color:#ffffff;box-shadow:0 0 0 3px rgba(168,85,247,.34), 0 8px 22px rgba(147,51,234,.45)}
+  .map-orb-btn.sv-orb{border-color:#0ea5e9;color:#38bdf8}
+  body.theme-light .map-orb-btn.sv-orb{color:#0284c7}
+  .map-orb-btn.sv-orb:hover{box-shadow:0 8px 22px rgba(14,165,233,.38)}
+  .map-orb-btn.sv-orb.active{background:#0284c7;border-color:#bae6fd;color:#ffffff;box-shadow:0 0 0 3px rgba(14,165,233,.34), 0 8px 22px rgba(2,132,199,.45)}
+  .pegman-dock{width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface);border:2px solid #f59e0b;box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .12s, box-shadow .15s, background .15s;flex:0 0 auto}
+  body.theme-light .pegman-dock{background:#ffffff;box-shadow:0 6px 16px rgba(15,23,42,.20)}
+  .pegman-dock:hover{transform:translateY(-1.5px) scale(1.04);box-shadow:0 8px 22px rgba(245,158,11,.42)}
+  .pegman-dock.active-pick{background:#f59e0b;border-color:#fef3c7;box-shadow:0 0 0 4px rgba(245,158,11,.38)}
+  .pegman-dock.active-pick svg circle,.pegman-dock.active-pick svg path{fill:#0f172a;stroke:#0f172a}
+  .pegman-cfg-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--text-2);box-shadow:0 5px 14px rgba(0,0,0,.28);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .12s, background .15s, color .15s}
+  .pegman-cfg-btn:hover{background:var(--surface-2);color:var(--text);transform:translateY(-1px)}
   .pegman-cfg-pop{position:absolute;right:0;bottom:48px;width:300px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.24);padding:12px;display:none;flex-direction:column;gap:8px;z-index:1060}
   .pegman-cfg-pop.open{display:flex}
   .pegman-cfg-pop input{padding:7px 9px;font-size:12px;border-radius:8px}
@@ -799,15 +810,7 @@
   .search-item{border-bottom-color:var(--border);color:var(--text)}
   .search-item:hover{background:var(--surface-2)}
   .draw-status{background:#0f172a;border:1px solid var(--border-strong);color:#f8fafc}
-  .pegman-dock{background:var(--surface);border-color:#f59e0b;box-shadow:var(--shadow-md)}
-  .pegman-dock span{color:#fbbf24}
-  body.theme-light .pegman-dock span{color:#92400e}
-  .pegman-dock.active-pick{background:rgba(245,158,11,.22)}
-  .sv-cov-btn{background:var(--surface);border-color:var(--border-strong);color:var(--text);box-shadow:var(--shadow-md)}
-  .sv-cov-btn:hover{background:var(--surface-2);border-color:#38bdf8;color:#7dd3fc}
-  body.theme-light .sv-cov-btn:hover{background:#f0f9ff;color:#0369a1}
-  .pegman-cfg-btn{background:var(--surface);border-color:var(--border-strong);color:var(--text-2);box-shadow:var(--shadow-md)}
-  .pegman-cfg-btn:hover{background:var(--surface-2);color:var(--text)}
+  /* Circular Vuelta-style dock buttons inherit theme tokens above */
   .pegman-cfg-pop{background:var(--surface);border-color:var(--border-strong);box-shadow:var(--shadow-lg)}
   .sv-card{background:var(--surface);border-left-color:var(--border-strong);box-shadow:var(--shadow-lg)}
   .sv-foot{background:var(--surface-2);border-top-color:var(--border)}
@@ -911,11 +914,7 @@
   body:not(.theme-light) .leaflet-control-attribution{background:rgba(15,22,36,.78) !important;color:#94a3b8 !important}
   body:not(.theme-light) .leaflet-control-attribution a{color:#7dd3fc !important}
 
-  /* ---- Gravel Grid, SV ∩ Sterrati Intersection & DRAW Surface Controls ---- */
-  .sv-cov-btn.gravel-btn .sv-cov-dot{background:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.28)}
-  .sv-cov-btn.gravel-btn:hover{border-color:#f59e0b;color:#fbbf24}
-  body.theme-light .sv-cov-btn.gravel-btn:hover{background:#fffbeb;color:#b45309}
-  .sv-cov-btn.gravel-btn.active{background:#d97706;border-color:#b45309;color:#fff;box-shadow:0 8px 22px rgba(217,119,6,.36)}
+  /* ---- DRAW Surface Controls ---- */
 
   /* DRAW Elevation Header Surface Pill & Transfer Button */
   .draw-elev-right{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -937,7 +936,6 @@
   .pave-pill.is-gravel{background:rgba(245,158,11,.16);color:#fbbf24;border-color:rgba(245,158,11,.42)}
   body.theme-light .pave-pill.is-gravel{background:#fffbeb;color:#b45309;border-color:#fcd34d}
   .sculpt-cat-pill.cat-pave{background:#475569;color:#fff}
-  .sv-cov-btn.gravel-btn .sv-cov-dot{background:linear-gradient(135deg,#f59e0b 50%,#a855f7 50%);box-shadow:0 0 0 2px rgba(245,158,11,.24)}
   .draw-elev-canvas-wrap{height:178px}
 </style>
 </head>
@@ -945,7 +943,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.49</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.50</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -1116,28 +1114,50 @@
           </div>
         </div>
         <div class="draw-tip">
-          <strong>Clic mappa / linea blu:</strong> aggiungi punto (o ripassa) · <strong>Trascina linea:</strong> devia · <strong>Clic dx linea / pallino:</strong> metti / leva punto.<br>
+          <strong>Clic mappa:</strong> profilo scelto · <strong>⌘+Clic:</strong> tratto Gravel/Trekking · <strong>Trascina linea:</strong> devia · <strong>Clic dx:</strong> metti / leva punto.<br>
           <strong>Altimetria:</strong> clic = Street View · trascina = misura · <strong>clic dx</strong> = chiudi selezione / SV.
         </div>
       </div>
     </aside>
 
-    <!-- Draggable Pegman ("Omino") Dock + Street View Coverage Toggle + optional Embed Key settings -->
+    <!-- Compact Vuelta-style Circular Dock: Sterrati, Pavé, Reticolo SV, Street View Pegman + Settings -->
     <div class="pegman-wrap">
-      <button id="gravelGridBtn" type="button" class="sv-cov-btn gravel-btn" aria-pressed="false" title="Mostra/nascondi il reticolo ambra degli sterrati (zoom ≥ 11) e violetto del pavé (zoom ≥ 12)">
-        <span class="sv-cov-dot" aria-hidden="true"></span>
-        <span>Sterrati / Pavé</span>
-      </button>
-      <button id="svCoverageBtn" type="button" class="sv-cov-btn" aria-pressed="false" title="Mostra/nascondi il reticolo blu delle strade coperte da Google Street View">
-        <span class="sv-cov-dot" aria-hidden="true"></span>
-        <span>Reticolo SV</span>
-      </button>
-      <div id="pegmanDock" class="pegman-dock" title="Trascina sulla mappa o clicca per aprire Google Street View">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="5.5" r="3.2" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
-          <path d="M7.5 11.2c0-1.6 1.5-2.7 4.5-2.7s4.5 1.1 4.5 2.7v3.6c0 .7-.5 1.2-1.2 1.2h-.6v5a1.2 1.2 0 0 1-2.4 0v-3.5h-.6V21a1.2 1.2 0 0 1-2.4 0v-5h-.6c-.7 0-1.2-.5-1.2-1.2v-3.6z" fill="#f59e0b" stroke="#92400e" stroke-width="1.3"/>
+      <button id="gravelGridBtn" type="button" class="map-orb-btn gravel-orb" aria-pressed="false" aria-label="Mappa Sterrati" title="Mostra/nascondi reticolo Sterrati (ambra, zoom ≥ 11)">
+        <svg width="20" height="20" viewBox="-11 -11 22 22" aria-hidden="true">
+          <path d="M -8 -6 L -1.5 -7 L -0.5 -1.5 L -7 -0.5 Z" fill="currentColor"/>
+          <path d="M 1.5 -6 L 8.5 -5 L 7.5 0.5 L 1.2 -0.5 Z" fill="currentColor"/>
+          <path d="M -9 1.5 L -2.5 1 L -1.5 6.8 L -8 6.2 Z" fill="currentColor"/>
+          <path d="M -0.5 2 L 5.5 1.5 L 6.5 7.2 L 0.2 7.5 Z" fill="currentColor"/>
+          <path d="M -5 8.2 L 2.2 8.6 L 1.2 10.6 L -4 10.3 Z" fill="currentColor" opacity="0.88"/>
         </svg>
-        <span>Street View</span>
+      </button>
+      <button id="cobbleGridBtn" type="button" class="map-orb-btn cobble-orb" aria-pressed="false" aria-label="Mappa Pavé" title="Mostra/nascondi reticolo Pavé (violetto, zoom ≥ 12)">
+        <svg width="20" height="20" viewBox="-11 -11 22 22" aria-hidden="true">
+          <rect x="-9" y="-7.5" width="5.2" height="3.8" rx="0.9" fill="currentColor"/>
+          <rect x="-2.6" y="-7.5" width="5.2" height="3.8" rx="0.9" fill="currentColor"/>
+          <rect x="3.8" y="-7.5" width="5.2" height="3.8" rx="0.9" fill="currentColor"/>
+          <rect x="-6.4" y="-2.2" width="5.8" height="3.8" rx="0.9" fill="currentColor"/>
+          <rect x="0.6" y="-2.2" width="5.8" height="3.8" rx="0.9" fill="currentColor"/>
+          <rect x="-9" y="3.1" width="5.2" height="3.8" rx="0.9" fill="currentColor"/>
+          <rect x="-2.6" y="3.1" width="5.2" height="3.8" rx="0.9" fill="currentColor"/>
+          <rect x="3.8" y="3.1" width="5.2" height="3.8" rx="0.9" fill="currentColor"/>
+        </svg>
+      </button>
+      <button id="svCoverageBtn" type="button" class="map-orb-btn sv-orb" aria-pressed="false" aria-label="Reticolo Street View" title="Mostra/nascondi reticolo Google Street View (blu)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 19 L9.5 5"/>
+          <path d="M19 19 L14.5 5"/>
+          <path d="M12 6.5 V9.5"/>
+          <path d="M12 12.5 V15.5"/>
+          <path d="M12 18.2 V19.5"/>
+          <circle cx="12" cy="12" r="9.2" stroke-width="1.5" stroke-dasharray="3 2.5" opacity="0.65"/>
+        </svg>
+      </button>
+      <div id="pegmanDock" class="pegman-dock" role="button" tabindex="0" aria-label="Street View" title="Trascina sulla mappa o clicca per aprire Google Street View">
+        <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="5.5" r="3.2" fill="#f59e0b" stroke="#92400e" stroke-width="1.35"/>
+          <path d="M7.5 11.2c0-1.6 1.5-2.7 4.5-2.7s4.5 1.1 4.5 2.7v3.6c0 .7-.5 1.2-1.2 1.2h-.6v5a1.2 1.2 0 0 1-2.4 0v-3.5h-.6V21a1.2 1.2 0 0 1-2.4 0v-5h-.6c-.7 0-1.2-.5-1.2-1.2v-3.6z" fill="#f59e0b" stroke="#92400e" stroke-width="1.25"/>
+        </svg>
       </div>
       <button id="pegmanCfgBtn" class="pegman-cfg-btn" title="Opzioni Street View (API Key Embed opzionale)"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 
@@ -2730,11 +2750,12 @@ function isMeaningfulRoadName(raw){
 }
 
 async function lookupPhotonRoad(lat, lon){
-  const url = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=0.35&limit=12`;
-  const feats = await fetchPhotonFeatures(url, 3200);
+  const url = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=15`;
+  const feats = await fetchPhotonFeatures(url, 3800);
   if(!feats || !feats.length) return '';
   let bestRoad = '', bestRoadDist = Infinity;
   let bestStreet = '', bestStreetDist = Infinity;
+  let bestLocality = '', bestLocDist = Infinity;
   for(const f of feats){
     const props = f?.properties || {};
     const coords = f?.geometry?.coordinates;
@@ -2745,21 +2766,58 @@ async function lookupPhotonRoad(lat, lon){
     const oKey = String(props.osm_key || '').toLowerCase();
     const nm = String(props.name || '').trim();
     const st = String(props.street || '').trim();
-    if(oKey === 'highway' && isMeaningfulRoadName(nm) && dist < 220 && dist < bestRoadDist){
+    if(oKey === 'highway' && isMeaningfulRoadName(nm) && dist < 320 && dist < bestRoadDist){
       bestRoadDist = dist;
       bestRoad = nm;
-    } else if(isMeaningfulRoadName(st) && dist < 240 && dist < bestStreetDist){
+    } else if(isMeaningfulRoadName(st) && dist < 350 && dist < bestStreetDist){
       bestStreetDist = dist;
       bestStreet = st;
+    } else if(props.locality && !isSupraMunicipalGroup(props.locality) && dist < 900 && dist < bestLocDist){
+      bestLocDist = dist;
+      bestLocality = cleanPlaceLabel(props.locality);
     }
   }
-  return bestRoad || bestStreet || '';
+  return bestRoad || bestStreet || bestLocality || '';
+}
+
+async function lookupPostpassRoadName(lat, lon){
+  const dLat = 0.00075, dLon = 0.0011;
+  const sql = `SELECT tags->>'name' AS name, tags->>'surface' AS surface FROM postpass_line WHERE geom && ST_MakeEnvelope(${(lon-dLon).toFixed(5)},${(lat-dLat).toFixed(5)},${(lon+dLon).toFixed(5)},${(lat+dLat).toFixed(5)},4326) AND tags ? 'highway' AND tags ? 'name' LIMIT 8`;
+  const ctrl = new AbortController();
+  const t = setTimeout(()=> ctrl.abort(), 3800);
+  try{
+    const res = await fetch('https://postpass.geofabrik.de/api/0.2/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
+      body: 'data=' + encodeURIComponent(sql),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    if(!res.ok) return '';
+    const json = await res.json();
+    if(!json || !Array.isArray(json.features) || !json.features.length) return '';
+    const sorted = json.features.slice().sort((a, b)=>{
+      const sa = String(a?.properties?.surface || ''), sb = String(b?.properties?.surface || '');
+      const ca = /cobble|sett|unpaved|gravel/i.test(sa) ? 0 : 1;
+      const cb = /cobble|sett|unpaved|gravel/i.test(sb) ? 0 : 1;
+      return ca - cb;
+    });
+    for(const f of sorted){
+      const nm = String(f?.properties?.name || '').trim();
+      if(isMeaningfulRoadName(nm)) return transliterateToLatin(nm);
+    }
+    return '';
+  }catch(_){
+    clearTimeout(t);
+    return '';
+  }
 }
 
 async function lookupOverpassRoadName(lat, lon){
-  const q = `[out:json][timeout:6];way(around:45,${lat.toFixed(5)},${lon.toFixed(5)})["highway"]["name"];out tags 4;`;
+  const q = `[out:json][timeout:6];way(around:60,${lat.toFixed(5)},${lon.toFixed(5)})["highway"]["name"];out tags 6;`;
   const bodyStr = 'data=' + encodeURIComponent(q);
-  for(const ep of PAINT_OVERPASS_MIRRORS.slice(0, 2)){
+  const eps = PAINT_OVERPASS_MIRRORS.slice(0, 3);
+  for(const ep of eps){
     const ctrl = new AbortController();
     const t = setTimeout(()=> ctrl.abort(), 4200);
     try{
@@ -2773,7 +2831,6 @@ async function lookupOverpassRoadName(lat, lon){
       if(!res.ok) continue;
       const data = await res.json();
       if(!data || !Array.isArray(data.elements) || (data.remark && !data.elements.length)) continue;
-      // Prefer cobbled/unpaved ways first, then any named highway
       const sorted = data.elements.slice().sort((a, b)=>{
         const sa = String(a?.tags?.surface || ''), sb = String(b?.tags?.surface || '');
         const ca = /cobble|sett|unpaved|gravel/i.test(sa) ? 0 : 1;
@@ -2794,9 +2851,9 @@ async function lookupOverpassRoadName(lat, lon){
 
 async function waitForNominatimSlot(){
   let waited = 0;
-  while(__geoBusy && waited < 7000){
-    await new Promise(r=> setTimeout(r, 220));
-    waited += 220;
+  while(__geoBusy && waited < 4500){
+    await new Promise(r=> setTimeout(r, 180));
+    waited += 180;
   }
 }
 
@@ -2805,55 +2862,51 @@ async function lookupGravelSectorName(lat, lon, altLat=null, altLon=null){
   if(__geoCache.has(key) && __geoCache.get(key)) return __geoCache.get(key);
   let out = '';
 
-  // Tier 0 (0 ms): cached Overpass cobble way name if already loaded on DRAW map
+  // Tier 0 (0 ms): cached cobble way name if already loaded on DRAW map / IndexedDB
   const cachedCobName = window.DrawEnv?.findCachedCobbleNameAt?.(lat, lon);
   if(cachedCobName && isMeaningfulRoadName(cachedCobName)){
     out = transliterateToLatin(cachedCobName);
   }
 
-  // Tier 1 (~150 ms, Photon — no Nominatim 1 req/s rate limit!):
-  // Pass / hill / peak first, then exact road/street name right on the cobbled/gravel sector
+  // Tier 1 (~200 ms, parallel & file://-safe!): Geofabrik Postpass exact OSM way name + Photon pass + Photon road
   if(!out){
-    const [passMid, roadMid] = await Promise.all([
+    const [ppRoad, passMid, roadMid] = await Promise.all([
+      lookupPostpassRoadName(lat, lon),
       lookupPhotonPass(lat, lon),
       lookupPhotonRoad(lat, lon)
     ]);
     if(passMid) out = transliterateToLatin(passMid);
+    else if(ppRoad) out = ppRoad;
     else if(roadMid) out = transliterateToLatin(roadMid);
   }
   if(!out && Number.isFinite(altLat) && Number.isFinite(altLon)){
-    const [passEnd, roadEnd] = await Promise.all([
+    const [ppEnd, passEnd, roadEnd] = await Promise.all([
+      lookupPostpassRoadName(altLat, altLon),
       lookupPhotonPass(altLat, altLon),
       lookupPhotonRoad(altLat, altLon)
     ]);
     if(passEnd) out = transliterateToLatin(passEnd);
+    else if(ppEnd) out = ppEnd;
     else if(roadEnd) out = transliterateToLatin(roadEnd);
   }
 
-  // Tier 2 (~200 ms, tiny Overpass 1-point way tag lookup — gets exact OSM road name even when Photon misses rural streets!)
+  // Tier 2 (Overpass fast mirrors)
   if(!out){
     const ovpNm = await lookupOverpassRoadName(lat, lon);
     if(ovpNm) out = ovpNm;
   }
 
-  // Tier 3 (Nominatim + Photon places fallback, cleanly serialized against Start/Finish Nominatim calls)
+  // Tier 3 (nearestComune with Photon + BigDataCloud + Nominatim — guaranteed locality fallback!)
   if(!out){
     await waitForNominatimSlot();
     __geoBusy = true;
     try{
-      const admin = await fetchNominatimAdmin(lat, lon);
-      if(admin && admin.road && isMeaningfulRoadName(admin.road)){
-        out = transliterateToLatin(admin.road);
-      } else if(admin && admin.sub){
-        out = transliterateToLatin(admin.sub);
-      } else if(admin && admin.comune){
-        out = transliterateToLatin(admin.comune);
-      }
-      if(!out){
-        out = await nearestComune(Number.isFinite(altLat) ? altLat : lat, Number.isFinite(altLon) ? altLon : lon, 'climb');
+      out = await nearestComune(lat, lon, 'climb');
+      if(!out && Number.isFinite(altLat) && Number.isFinite(altLon)){
+        out = await nearestComune(altLat, altLon, 'climb');
       }
     }finally{
-      setTimeout(()=>{ __geoBusy = false; pumpGeo(); }, GEO_GAP);
+      setTimeout(()=>{ __geoBusy = false; pumpGeo(); }, 450);
     }
   }
 
@@ -3264,9 +3317,8 @@ async function fetchPhotonFeatures(url, timeoutMs=2800){
 }
 
 async function lookupPhotonPass(lat, lon){
-  const base=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=1.2&limit=14`;
-  let feats=await fetchPhotonFeatures(base+'&osm_tag=mountain_pass&osm_tag=natural:saddle&osm_tag=natural:peak&osm_tag=natural:ridge&osm_tag=natural:volcano', 2600);
-  if(!feats || !feats.length) feats=await fetchPhotonFeatures(base, 2600);
+  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=15`;
+  const feats=await fetchPhotonFeatures(url, 3200);
   if(!feats || !feats.length) return '';
   let best=null, bestScore=Infinity;
   for(const f of feats){
@@ -3304,36 +3356,84 @@ function isSupraMunicipalGroup(raw){
   return SUPRA_MUNICIPAL_RE.test(s);
 }
 
+// Client-side CORS-friendly reverse geocoder (works from file://, zero API key, sub-250ms, no Referer blocks!)
+async function fetchBigDataCloudAdmin(lat, lon){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(), 3800);
+  try{
+    const url=`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}&localityLanguage=it`;
+    const res=await fetch(url, { signal: ctrl.signal, headers:{'Accept':'application/json'} });
+    clearTimeout(timer);
+    if(!res.ok) return null;
+    const d=await res.json();
+    if(!d) return null;
+    const pickValid=(list)=>{
+      for(const raw of list){
+        const val=cleanPlaceLabel(raw||'');
+        if(val && !isSupraMunicipalGroup(val)) return val;
+      }
+      return '';
+    };
+    const infoAdmin=Array.isArray(d?.localityInfo?.administrative) ? d.localityInfo.administrative : [];
+    const munAdmin=infoAdmin.filter(x=>x && x.name && (x.adminLevel===8 || x.adminLevel===7)).map(x=>x.name);
+    const subAdmin=infoAdmin.filter(x=>x && x.name && (x.adminLevel>=9 && x.adminLevel<=11)).map(x=>x.name);
+    const comune=pickValid([d.city, ...munAdmin, d.locality]);
+    const cNorm=normPlaceName(comune);
+    const locClean=cleanPlaceLabel(d.locality||'');
+    let sub='', subKind='';
+    if(locClean && !isSupraMunicipalGroup(locClean) && normPlaceName(locClean)!==cNorm){
+      sub=locClean; subKind='village';
+    } else {
+      const sCand=pickValid(subAdmin);
+      if(sCand && normPlaceName(sCand)!==cNorm){ sub=sCand; subKind='suburb'; }
+    }
+    const fallbackRegion=cleanPlaceLabel(d.principalSubdivision || d.countryName || '');
+    const countryCode=String(d.countryCode||'').trim().toUpperCase();
+    const country=cleanPlaceLabel(d.countryName||'');
+    if(!comune && !sub && !fallbackRegion) return null;
+    return { comune, comuneNorm:cNorm, sub, subNorm:normPlaceName(sub), subKind, road:'', fallbackRegion, countryCode, country };
+  }catch(_){
+    clearTimeout(timer);
+    return null;
+  }
+}
+
 async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
   const allowed = includeExtended ? PLACE_TYPES_EXT : PLACE_TYPES;
-  const base=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=${radiusKm}&limit=20`;
-  const tagQs = includeExtended
-    ? '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet&osm_tag=place:suburb&osm_tag=place:neighbourhood&osm_tag=place:quarter&osm_tag=place:locality&osm_tag=place:isolated_dwelling'
-    : '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet';
-  let feats=await fetchPhotonFeatures(base + tagQs, 2800);
-  if(feats===null) feats=await fetchPhotonFeatures(base, 2800);
-  if(!feats) return [];
+  // Clean /reverse query without multi-osm_tag filters (which can return 400/empty on Photon)
+  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=18`;
+  const feats=await fetchPhotonFeatures(url, 3600);
+  if(!feats || !feats.length) return [];
   const out=[];
+  const seen=new Set();
   for(const f of feats){
     const props=f?.properties||{};
     const coords=f?.geometry?.coordinates;
-    const name=cleanPlaceLabel(props.name||'');
-    if(!name || isSupraMunicipalGroup(name) || !Array.isArray(coords) || coords.length<2) continue;
+    if(!Array.isArray(coords) || coords.length<2) continue;
     const fLon=Number(coords[0]), fLat=Number(coords[1]);
     if(!Number.isFinite(fLat)||!Number.isFinite(fLon)) continue;
+    const dist=haversine(lat, lon, fLat, fLon);
     const oKey=String(props.osm_key||'').toLowerCase();
     const oVal=String(props.osm_value||'').toLowerCase();
-    if(oKey!=='place' || !allowed.has(oVal)) continue;
     const rawParent=[props.city, props.town, props.municipality, props.county].map(cleanPlaceLabel).find(v=>v && !isSupraMunicipalGroup(v)) || '';
-    out.push({
-      name,
-      norm: normPlaceName(name),
-      type: oVal,
-      lat: fLat,
-      lon: fLon,
-      cityNorm: normPlaceName(rawParent),
-      dist: haversine(lat, lon, fLat, fLon)
-    });
+    const name=cleanPlaceLabel(props.name||'');
+    if(oKey==='place' && allowed.has(oVal) && name && !isSupraMunicipalGroup(name) && dist <= radiusKm * 1200){
+      const nKey=normPlaceName(name);
+      if(!seen.has(nKey)){
+        seen.add(nKey);
+        out.push({ name, norm:nKey, type:oVal, lat:fLat, lon:fLon, cityNorm:normPlaceName(rawParent), dist });
+      }
+    }
+    // Also harvest Photon's city/locality/district metadata attached to nearby road/building features!
+    for(const [candRaw, candType] of [[props.locality,'locality'],[props.district,'suburb'],[props.city,'town']]){
+      const cand=cleanPlaceLabel(candRaw||'');
+      if(!cand || isSupraMunicipalGroup(cand)) continue;
+      if(!includeExtended && candType!=='town') continue;
+      const nKey=normPlaceName(cand);
+      if(seen.has(nKey)) continue;
+      seen.add(nKey);
+      out.push({ name:cand, norm:nKey, type:candType, lat:fLat, lon:fLon, cityNorm:normPlaceName(rawParent), dist:dist + (candType==='town'?250:120) });
+    }
   }
   return out;
 }
@@ -3398,27 +3498,29 @@ async function fetchNominatimAdmin(lat, lon){
 
 async function nearestComune(lat, lon, mode='poi'){
   const key=geoKey(lat,lon,mode);
-  if(__geoCache.has(key)) return __geoCache.get(key);
+  if(__geoCache.has(key) && __geoCache.get(key)) return __geoCache.get(key);
 
   // 1. Climb summits: mountain pass / saddle / peak / ridge wins within ~1 km
   if(mode==='climb'){
     const passName=await lookupPhotonPass(lat, lon);
     if(passName){
       const out=transliterateToLatin(passName);
-      __geoCache.set(key,out);
+      if(out) __geoCache.set(key,out);
       return out;
     }
   }
 
-  // 2. Run Nominatim (exact polygon + mahalle/frazione/locality) + Photon (real settlements)
+  // 2. Run Nominatim + BigDataCloud (works reliably on file://!) + Photon in parallel
   const useExt = (mode === 'climb' || mode === 'poi');
-  let [admin, places]=await Promise.all([
+  let [nomAdmin, bdcAdmin, places]=await Promise.all([
     fetchNominatimAdmin(lat, lon),
-    fetchPhotonPlaces(lat, lon, mode==='climb' ? 3.5 : 2.5, useExt)
+    fetchBigDataCloudAdmin(lat, lon),
+    fetchPhotonPlaces(lat, lon, mode==='climb' ? 4.5 : 3.5, useExt)
   ]);
+  const admin = (nomAdmin && nomAdmin.comune) ? nomAdmin : (bdcAdmin || nomAdmin);
 
   if((!admin || !admin.comune) && !places.length){
-    places = await fetchPhotonPlaces(lat, lon, 8, useExt);
+    places = await fetchPhotonPlaces(lat, lon, 12, true);
   }
 
   let name='';
@@ -3482,18 +3584,18 @@ async function nearestComune(lat, lon, mode='poi'){
   }
 
   name=transliterateToLatin(name);
-  __geoCache.set(key,name);
+  if(name) __geoCache.set(key,name);
   return name;
 }
-let __geoBusy=false; const __geoQueue=[]; const GEO_GAP=950;
-function queueComune(lat,lon,cb,mode='poi'){ const key=geoKey(lat,lon,mode); if(__geoCache.has(key)){ try{ cb(__geoCache.get(key)); }catch(_){} return; } __geoQueue.push({lat,lon,cb,mode}); pumpGeo(); }
-function pumpGeo(){ if(__geoBusy||!__geoQueue.length) return; __geoBusy=true; const job=__geoQueue.shift(); nearestComune(job.lat,job.lon,job.mode||'poi').then(nm=>{ try{ job.cb(nm); }catch(_){} }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{ setTimeout(()=>{ __geoBusy=false; pumpGeo(); }, GEO_GAP); }); }
+let __geoBusy=false; const __geoQueue=[]; const GEO_GAP=520;
+function queueComune(lat,lon,cb,mode='poi'){ const key=geoKey(lat,lon,mode); if(__geoCache.has(key) && __geoCache.get(key)){ try{ cb(__geoCache.get(key)); }catch(_){} return; } __geoQueue.push({lat,lon,cb,mode,attempt:0}); pumpGeo(); }
+function pumpGeo(){ if(__geoBusy||!__geoQueue.length) return; __geoBusy=true; const job=__geoQueue.shift(); nearestComune(job.lat,job.lon,job.mode||'poi').then(nm=>{ if(nm){ try{ job.cb(nm); }catch(_){} } else if((job.attempt||0)<1){ setTimeout(()=>{ __geoQueue.push({...job, attempt:(job.attempt||0)+1}); pumpGeo(); }, 1600); } else { try{ job.cb(''); }catch(_){} } }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{ setTimeout(()=>{ __geoBusy=false; pumpGeo(); }, GEO_GAP); }); }
 
 /* ---- PAINT Autofill Important POIs (Fast Chunked-BBox Overpass Race + Accurate Photon/Nominatim Fallback + Track Cache) ---- */
 const PAINT_OVERPASS_MIRRORS=[
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.openstreetmap.fr/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
 ];
 let __autofillPoiBusy=false;
@@ -4303,7 +4405,8 @@ function handleSelectionClick(idx){
       if(!addTunnelSel(s,e)){setHint('Il tunnel si sovrappone a uno già presente: scegli un altro intervallo (Esc per annullare).'); return;}
     } else if(state.selectingGravel) addGravelSel(s,e); else addClimbSel(s,e,state.climbAutofill);
     state.selecting=null; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.tempStart=null; setHint('');
-    renderClimbList(); renderGravelList(); renderTunnelList(); refreshMapOverlays(); draw(); }
+    renderClimbList(); renderGravelList(); renderTunnelList(); refreshMapOverlays(); draw();
+    requestAnimationFrame(()=>{ if(state.points.length && activeEnv==='paint') void svg.getBoundingClientRect(); }); }
 }
 function beginLoopMode(){ if(!state.points.length) return; blurActiveFormField(); state.selecting='start'; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=true; state.tempStart=null; setHint('Porzione da ripetere: punto di partenza (Esc per annullare)'); draw(); }
 
@@ -5140,11 +5243,18 @@ function resolveVerticalLabelCollisions(margin,h){
   }
 }
 
+let __svgRenderSeq = 0;
 function draw(){
+  const _rSeq = ++__svgRenderSeq;
+  const AREA_CLIP_ID = 'areaClip_' + _rSeq;
+  const PLOT_CLIP_ID = 'plotClip_' + _rSeq;
+  const COBBLE_PAT_ID = 'cobblePattern_' + _rSeq;
   state.profileElevations=calculateProfileElevations();
   if(state.metricElevations.length !== state.points.length) state.metricElevations=buildMetricElevationArray(state.points, state.tunnels);
   if(state.profileElevations.length){ const mm=minMax(state.profileElevations); state.minEle=mm[0]; state.maxEle=mm[1]; }
+  guideGroup=null;
   svg.innerHTML='';
+  svg.setAttribute('data-rseq', String(_rSeq));
   if(!state.points.length){ const t=createEl('text',{x:640,y:260,'text-anchor':'middle',fill:'#94a3b8','font-size':'18'}); t.textContent='Traccia un percorso in DRAW oppure carica un GPX'; svg.appendChild(t); return; }
   const tpl=normalizeTemplateKey(state.template);
   const isGiro=(tpl==='giro');
@@ -5189,9 +5299,9 @@ function draw(){
   const dArea=pathFrom(winPts,true,margin,h);
   const dTopLine=pathFrom(winPts,false);
   const defs=createEl('defs');
-  const clip=createEl('clipPath',{id:'areaClip'}); clip.appendChild(createEl('path',{d:dArea})); defs.appendChild(clip);
-  const clipPlot=createEl('clipPath',{id:'plotClip'}); clipPlot.appendChild(createEl('rect',{x:margin.l,y:margin.t,width:w,height:h})); defs.appendChild(clipPlot);
-  const cobPat=createEl('pattern',{id:'cobblePattern',width:'12',height:'8',patternUnits:'userSpaceOnUse'});
+  const clip=createEl('clipPath',{id:AREA_CLIP_ID}); clip.appendChild(createEl('path',{d:dArea})); defs.appendChild(clip);
+  const clipPlot=createEl('clipPath',{id:PLOT_CLIP_ID}); clipPlot.appendChild(createEl('rect',{x:margin.l,y:margin.t,width:w,height:h})); defs.appendChild(clipPlot);
+  const cobPat=createEl('pattern',{id:COBBLE_PAT_ID,width:'12',height:'8',patternUnits:'userSpaceOnUse'});
   cobPat.appendChild(createEl('rect',{x:'0.6',y:'0.6',width:'4.8',height:'2.8',rx:'0.7',fill:'#64748b','fill-opacity':'0.30',stroke:'#334155','stroke-width':'0.45','stroke-opacity':'0.40'}));
   cobPat.appendChild(createEl('rect',{x:'6.6',y:'0.6',width:'4.8',height:'2.8',rx:'0.7',fill:'#94a3b8','fill-opacity':'0.26',stroke:'#334155','stroke-width':'0.45','stroke-opacity':'0.40'}));
   cobPat.appendChild(createEl('rect',{x:'3.6',y:'4.6',width:'4.8',height:'2.8',rx:'0.7',fill:'#64748b','fill-opacity':'0.30',stroke:'#334155','stroke-width':'0.45','stroke-opacity':'0.40'}));
@@ -5244,7 +5354,7 @@ function draw(){
 
   // Internal clipped grids for Giro, Alpes, Tour & Vuelta
   if(isGiro){
-    const gMill=createEl('g',{'clip-path':'url(#areaClip)','pointer-events':'none'});
+    const gMill=createEl('g',{'clip-path':`url(#${AREA_CLIP_ID})`,'pointer-events':'none'});
     for(let y=firstY; y<=yScale.max; y+=yStep){
       const Y=yScale.f(y);
       gMill.appendChild(createEl('line',{x1:margin.l,y1:Y,x2:margin.l+w,y2:Y,stroke:'#cbd5e1','stroke-width':0.85,'stroke-opacity':0.75}));
@@ -5255,7 +5365,7 @@ function draw(){
     }
     svg.appendChild(gMill);
   } else if(isAlpes){
-    const gAlpGrid=createEl('g',{'clip-path':'url(#areaClip)','pointer-events':'none'});
+    const gAlpGrid=createEl('g',{'clip-path':`url(#${AREA_CLIP_ID})`,'pointer-events':'none'});
     for(let y=firstY; y<=yScale.max; y+=yStep){
       const Y=yScale.f(y);
       gAlpGrid.appendChild(createEl('line',{x1:margin.l,y1:Y,x2:margin.l+w,y2:Y,stroke:'#ffffff','stroke-width':0.75,'stroke-dasharray':'2.5 3.5','stroke-opacity':0.30}));
@@ -5266,14 +5376,14 @@ function draw(){
     }
     svg.appendChild(gAlpGrid);
   } else if(isTour){
-    const gBand=createEl('g',{'clip-path':'url(#areaClip)','pointer-events':'none'});
+    const gBand=createEl('g',{'clip-path':`url(#${AREA_CLIP_ID})`,'pointer-events':'none'});
     for(let y=firstY; y<=yScale.max; y+=yStep){
       const Y=yScale.f(y);
       gBand.appendChild(createEl('line',{x1:margin.l,y1:Y,x2:margin.l+w,y2:Y,stroke:'#b45309','stroke-width':0.85,'stroke-opacity':0.24}));
     }
     svg.appendChild(gBand);
   } else if(isVuelta){
-    const gBand=createEl('g',{'clip-path':'url(#areaClip)','pointer-events':'none'});
+    const gBand=createEl('g',{'clip-path':`url(#${AREA_CLIP_ID})`,'pointer-events':'none'});
     for(let y=firstY; y<=yScale.max; y+=yStep){
       const Y=yScale.f(y);
       gBand.appendChild(createEl('line',{x1:margin.l,y1:Y,x2:margin.l+w,y2:Y,stroke:'#7f1d1d','stroke-width':0.85,'stroke-opacity':0.26}));
@@ -5296,31 +5406,31 @@ function draw(){
     const overlayInfo=drawClimbOverlay(gClimbs,c.startIdx,c.endIdx,xScale,yScale,margin,h);
     if(isAlpes){
       const alpCol=alpes2dGradeColor(overlayInfo.avg);
-      gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:hexToRgba(alpCol,0.28),'clip-path':'url(#areaClip)'}));
+      gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:hexToRgba(alpCol,0.28),'clip-path':`url(#${AREA_CLIP_ID})`}));
       if(seg.length>=2 && gAlpesClimbBands){
         const dSeg=pathFrom(seg,false);
-        gAlpesClimbBands.appendChild(createEl('path',{d:dSeg,fill:'none',stroke:alpCol,'stroke-width':7.2,'stroke-linejoin':'round','stroke-linecap':'round','clip-path':'url(#areaClip)'}));
+        gAlpesClimbBands.appendChild(createEl('path',{d:dSeg,fill:'none',stroke:alpCol,'stroke-width':7.2,'stroke-linejoin':'round','stroke-linecap':'round','clip-path':`url(#${AREA_CLIP_ID})`}));
         gAlpesClimbBands.appendChild(createEl('path',{d:dSeg,fill:'none',stroke:alpCol,'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'}));
       }
     } else if(isGiro){
       const fillC = state.climbOverlayMode==='avggrade' ? overlayInfo.rectColor : hexToRgba(state.climbFillColor, 0.42);
-      gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:fillC,'clip-path':'url(#areaClip)'}));
+      gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:fillC,'clip-path':`url(#${AREA_CLIP_ID})`}));
       if(state.climbOverlayMode==='avggrade' && seg.length>=2){
         gClimbs.appendChild(createEl('path',{d:pathFrom(seg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':3.4}));
       }
     } else if(isTour){
       if(state.climbOverlayMode==='avggrade' && overlayInfo.rectColor){
-        gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:overlayInfo.rectColor,'clip-path':'url(#areaClip)'}));
+        gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:overlayInfo.rectColor,'clip-path':`url(#${AREA_CLIP_ID})`}));
         if(seg.length>=2) gClimbs.appendChild(createEl('path',{d:pathFrom(seg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':2.5}));
       } else {
-        gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:'rgba(202, 138, 4, 0.14)','clip-path':'url(#areaClip)'}));
+        gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:'rgba(202, 138, 4, 0.14)','clip-path':`url(#${AREA_CLIP_ID})`}));
       }
     } else if(isVuelta){
       const fillC = state.climbOverlayMode==='avggrade' ? overlayInfo.rectColor : hexToRgba(state.climbFillColor, 0.44);
-      gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:fillC,'clip-path':'url(#areaClip)'}));
+      gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:fillC,'clip-path':`url(#${AREA_CLIP_ID})`}));
     } else {
       if(overlayInfo.rectColor){
-        gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:overlayInfo.rectColor,'clip-path':'url(#areaClip)'}));
+        gClimbs.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:overlayInfo.rectColor,'clip-path':`url(#${AREA_CLIP_ID})`}));
         if(seg.length>=2) gClimbs.appendChild(createEl('path',{d:pathFrom(seg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':3}));
       }
     }
@@ -5354,8 +5464,8 @@ function draw(){
       const spXA=xScale.f(state.points[sp.a].d), spXB=xScale.f(state.points[sp.b].d);
       const spSeg=state.points.slice(sp.a, sp.b+1).map((p,idx)=>({x:xScale.f(p.d), y:yScale.f(visibleElevation(sp.a+idx))}));
       // Identical neutral stone-grey ("grigetto") wash + bricks for both pavé sectors and muri in pavé
-      gClimbs.appendChild(createEl('rect',{x:spXA,y:margin.t,width:Math.max(0,spXB-spXA),height:h,fill:isVuelta?'#cbd5e1':'#dde3ea','fill-opacity':isVuelta?'0.52':'0.82','clip-path':'url(#areaClip)'}));
-      gClimbs.appendChild(createEl('rect',{x:spXA,y:margin.t,width:Math.max(0,spXB-spXA),height:h,fill:'url(#cobblePattern)','clip-path':'url(#areaClip)'}));
+      gClimbs.appendChild(createEl('rect',{x:spXA,y:margin.t,width:Math.max(0,spXB-spXA),height:h,fill:isVuelta?'#cbd5e1':'#dde3ea','fill-opacity':isVuelta?'0.52':'0.82','clip-path':`url(#${AREA_CLIP_ID})`}));
+      gClimbs.appendChild(createEl('rect',{x:spXA,y:margin.t,width:Math.max(0,spXB-spXA),height:h,fill:`url(#${COBBLE_PAT_ID})`,'clip-path':`url(#${AREA_CLIP_ID})`}));
       if(spSeg.length>=2){
         const dSeg=pathFrom(spSeg,false);
         const wOuter=(isTour || isVuelta) ? 1.8 : 3.2;
@@ -5374,8 +5484,8 @@ function draw(){
     const seg=state.points.slice(g.startIdx,g.endIdx+1).map((p,idx)=>({x:xScale.f(p.d), y:yScale.f(visibleElevation(g.startIdx+idx))}));
     const isCob=(g.surface==='cobble');
     if(isCob){
-      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:isVuelta?'#cbd5e1':'#dde3ea','fill-opacity':isVuelta?'0.52':'0.82','clip-path':'url(#areaClip)'}));
-      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:'url(#cobblePattern)','clip-path':'url(#areaClip)'}));
+      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:isVuelta?'#cbd5e1':'#dde3ea','fill-opacity':isVuelta?'0.52':'0.82','clip-path':`url(#${AREA_CLIP_ID})`}));
+      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:`url(#${COBBLE_PAT_ID})`,'clip-path':`url(#${AREA_CLIP_ID})`}));
       if(seg.length>=2){
         const dSeg=pathFrom(seg,false);
         const wOuter=(isTour || isVuelta) ? 1.8 : 3.2;
@@ -5385,12 +5495,12 @@ function draw(){
         gGravel.appendChild(createEl('path',{d:dSeg,fill:'none',stroke:'#e2e8f0','stroke-width':wInner,'stroke-dasharray':dashCob,'stroke-linecap':'butt'}));
       }
     } else if(isAlpes){
-      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:'rgba(245, 158, 11, 0.28)','clip-path':'url(#areaClip)'}));
+      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:'rgba(245, 158, 11, 0.28)','clip-path':`url(#${AREA_CLIP_ID})`}));
       if(seg.length>=2){ gGravel.appendChild(createEl('path',{d:pathFrom(seg,false),fill:'none',stroke:'#d97706','stroke-width':3,'stroke-dasharray':'4 3'})); }
     } else if(isVuelta){
-      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:'rgba(234, 179, 8, 0.56)','clip-path':'url(#areaClip)'}));
+      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:'rgba(234, 179, 8, 0.56)','clip-path':`url(#${AREA_CLIP_ID})`}));
     } else {
-      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:hexToRgba(COLORS.gravel,isTour?0.24:0.18),'clip-path':'url(#areaClip)'}));
+      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:hexToRgba(COLORS.gravel,isTour?0.24:0.18),'clip-path':`url(#${AREA_CLIP_ID})`}));
       if(seg.length>=2){ gGravel.appendChild(createEl('path',{d:pathFrom(seg,false),fill:'none',stroke:COLORS.gravel,'stroke-width':2})); }
     }
   });
@@ -5402,7 +5512,7 @@ function draw(){
   if(isAlpes && winPts.length>=2){
     const gAlpRoad=createEl('g',{'pointer-events':'none'});
     if(!state.noProfileLine){
-      const gClipR=createEl('g',{'clip-path':'url(#areaClip)'});
+      const gClipR=createEl('g',{'clip-path':`url(#${AREA_CLIP_ID})`});
       gClipR.appendChild(createEl('path',{d:dTopLine,fill:'none',stroke:'#b0b6bc','stroke-width':11.5,'stroke-linejoin':'round','stroke-linecap':'round'}));
       gClipR.appendChild(createEl('path',{d:dTopLine,fill:'none',stroke:'#ffffff','stroke-width':1.35,'stroke-dasharray':'6 5','stroke-linecap':'round','stroke-opacity':'0.92'}));
       gAlpRoad.appendChild(gClipR);
@@ -7731,6 +7841,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   let cobbleOverlayLayer = null, cobbleOverlayRenderer = null;
   let svCovLayer = null, svCovActive = false, svCovUseFallback = false;
   let gravelGridLayer = null, gravelGridActive = false;
+  let cobbleMvtLayer = null, cobbleGridActive = false;
+  let preferredBrouterIdx = 0;
   let surfaceEnrichTimer = null, surfaceEnrichGen = 0, surfaceEnrichBusy = false;
   let slopeComputed = null, slopeMinPct = 0;
   let statusToastTimer = null;
@@ -7777,6 +7889,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   const elSvCovBtn = document.getElementById('svCoverageBtn');
   const elGravelGridBtn = document.getElementById('gravelGridBtn');
+  const elCobbleGridBtn = document.getElementById('cobbleGridBtn');
   const elSurfacePill = document.getElementById('drawSurfacePill');
   const elTransferGravelBtn = document.getElementById('drawTransferGravelBtn');
   const elPegmanDock = document.getElementById('pegmanDock');
@@ -7833,7 +7946,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     dMap.on('contextmenu', ()=>{
       if(dState.pegman.active) clearPegman();
     });
-    dMap.on('zoomend moveend resize', ()=>{ updateSlopeButtonAvailability(); if(gravelGridActive) scheduleCobbleOverlayRefresh(); });
+    dMap.on('zoomend moveend resize', ()=>{ updateSlopeButtonAvailability(); if(cobbleGridActive) scheduleCobbleOverlayRefresh(); });
     updateSlopeButtonAvailability();
   }
 
@@ -8062,48 +8175,101 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         }
       }
       if(bestIdx < prevIdx) bestIdx = prevIdx;
+      const finalSurf = (surf === 'unknown' && hwyTag) ? 'paved' : surf;
       for(let i = prevIdx; i <= bestIdx; i++){
-        pts[i].surface = surf;
+        pts[i].surface = finalSurf;
       }
       prevIdx = bestIdx;
     }
     if(prevIdx > 0 && prevIdx < pts.length - 1){
-      const lastSurf = pts[prevIdx].surface || 'unknown';
+      const lastSurf = pts[prevIdx].surface || 'paved';
       for(let i = prevIdx + 1; i < pts.length; i++) pts[i].surface = lastSurf;
     }
+    pts._hasBrouterTags = true;
+  }
+
+  // Fast staggered BRouter race: prefers last fast mirror, launches backup after 750ms, aborts loser immediately!
+  function fetchBrouterFast(lonlats, profile){
+    return new Promise((resolve, reject)=>{
+      const n = BROUTER_ENDPOINTS.length;
+      const order = [];
+      for(let k = 0; k < n; k++) order.push((preferredBrouterIdx + k) % n);
+      let settled = false;
+      let pending = order.length;
+      const ctrls = [];
+      const timers = [];
+
+      const finish = (ok, val, winIdx)=>{
+        if(settled) return;
+        settled = true;
+        timers.forEach(t=> clearTimeout(t));
+        ctrls.forEach(c=>{ try{ c.abort(); }catch(_){} });
+        if(ok && winIdx != null) preferredBrouterIdx = winIdx;
+        if(ok) resolve(val); else reject(val);
+      };
+
+      const launch = (epIdx)=>{
+        if(settled) return;
+        const base = BROUTER_ENDPOINTS[epIdx];
+        const url = `${base}?lonlats=${encodeURIComponent(lonlats)}&profile=${encodeURIComponent(profile)}&alternativeidx=0&format=geojson`;
+        const ctrl = new AbortController();
+        ctrls.push(ctrl);
+        const tReq = setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 7000);
+        timers.push(tReq);
+        fetch(url, { signal: ctrl.signal }).then(res=>{
+          if(!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        }).then(geo=>{
+          clearTimeout(tReq);
+          const feat = geo?.features?.[0];
+          const coords = feat?.geometry?.coordinates;
+          if(!Array.isArray(coords) || coords.length < 2) throw new Error('empty');
+          finish(true, { feat, coords }, epIdx);
+        }).catch(err=>{
+          clearTimeout(tReq);
+          pending--;
+          if(pending <= 0) finish(false, err || new Error('brouter failed'), null);
+        });
+      };
+
+      order.forEach((epIdx, pos)=>{
+        if(pos === 0) launch(epIdx);
+        else timers.push(setTimeout(()=> launch(epIdx), 750 * pos));
+      });
+    });
   }
 
   async function routeSegment(a, b, profile){
-    if(profile === 'direct') return await routeDirect(a, b);
-    const lonlats = `${a.lon.toFixed(6)},${a.lat.toFixed(6)}|${b.lon.toFixed(6)},${b.lat.toFixed(6)}`;
-    for(const base of BROUTER_ENDPOINTS){
-      try{
-        const url = `${base}?lonlats=${encodeURIComponent(lonlats)}&profile=${encodeURIComponent(profile)}&alternativeidx=0&format=geojson`;
-        const res = await fetch(url);
-        if(!res.ok) continue;
-        const geo = await res.json();
-        const feat = geo?.features?.[0];
-        const coords = feat?.geometry?.coordinates;
-        if(Array.isArray(coords) && coords.length >= 2){
-          const pts = coords.map(c=>({ lat: c[1], lon: c[0], ele: Number.isFinite(c[2]) ? c[2] : 0, surface: 'unknown' }));
-          if(feat?.properties?.messages) applyBrouterWayTags(pts, feat.properties.messages);
-          const hasEle = pts.some(p=>p.ele !== 0);
-          return hasEle ? pts : await enrichElevationsFast(pts);
-        }
-      }catch(_){}
+    if(profile === 'direct'){
+      const directPts = await routeDirect(a, b);
+      directPts._profile = 'direct';
+      return directPts;
     }
+    const lonlats = `${a.lon.toFixed(6)},${a.lat.toFixed(6)}|${b.lon.toFixed(6)},${b.lat.toFixed(6)}`;
+    try{
+      const { feat, coords } = await fetchBrouterFast(lonlats, profile);
+      const pts = coords.map(c=>({ lat: c[1], lon: c[0], ele: Number.isFinite(c[2]) ? c[2] : 0, surface: 'unknown' }));
+      if(feat?.properties?.messages) applyBrouterWayTags(pts, feat.properties.messages);
+      const hasEle = pts.some(p=>p.ele !== 0);
+      const resPts = hasEle ? pts : await enrichElevationsFast(pts);
+      resPts._profile = profile;
+      if(pts._hasBrouterTags) resPts._hasBrouterTags = true;
+      return resPts;
+    }catch(_){}
     if(profile.startsWith('car-')){
       const osrmPts = await routeCarOsrm(a, b);
-      if(osrmPts) return osrmPts;
+      if(osrmPts){ osrmPts._profile = profile; return osrmPts; }
     }
-    return await routeDirect(a, b);
+    const fb = await routeDirect(a, b);
+    fb._profile = profile;
+    return fb;
   }
 
   /* ---- Road Slope Heatmap for Active Viewport (Fixed Overpass + Stitched Chains + Terrarium z12 + Live Filter) ---- */
   const OVERPASS_ENDPOINTS = [
-    'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.openstreetmap.fr/api/interpreter',
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
   ];
   const SLOPE_MIN_ZOOM = 12;
@@ -9190,14 +9356,18 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
 
   let lastDrawSurfaceSummary = null;
+  let drawSurfaceSummaryTrackRef = null;
   let lastSurfBarGeom = null; // { y, h, xL, xR, sectors: [{ sec, xA, xB }] }
 
   function computeDrawSurfaceSummary(){
     const tr = dState.track;
     if(tr.length < 2){
+      drawSurfaceSummaryTrackRef = tr;
       lastDrawSurfaceSummary = { pavedM:0, gravelM:0, cobbleM:0, unknownM:0, totalM:0, sectors:[], gravelSectors:[], cobbleSectors:[] };
       return lastDrawSurfaceSummary;
     }
+    if(drawSurfaceSummaryTrackRef === tr && lastDrawSurfaceSummary) return lastDrawSurfaceSummary;
+    drawSurfaceSummaryTrackRef = tr;
     let pavedM = 0, gravelM = 0, cobbleM = 0, unknownM = 0;
     const rawRuns = [];
     let curRun = null;
@@ -9397,18 +9567,29 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     surfaceEnrichGen++;
     const tr = dState.track;
     if(tr.length < 2){ surfaceEnrichBusy = false; updateDrawSurfaceUi(); return; }
-    const needsEnrich = tr.some(p=> !p.surface || p.surface === 'unknown');
+    // Skip MVT enrichment for segments already tagged by BRouter WayTags (keeps live tracing super snappy!)
+    const needsEnrich = tr.some(p=>{
+      const segRef = dState.segments[p.segIdx];
+      if(segRef && (segRef._hasBrouterTags || segRef._mvtEnriched)) return false;
+      return !p.surface || p.surface === 'unknown';
+    });
     if(!needsEnrich){ surfaceEnrichBusy = false; updateDrawSurfaceUi(); return; }
     const myGen = surfaceEnrichGen;
-    surfaceEnrichTimer = setTimeout(()=> enrichTrackSurfaceFromMvt(myGen), 320);
+    surfaceEnrichTimer = setTimeout(()=> enrichTrackSurfaceFromMvt(myGen), 650);
   }
 
   async function enrichTrackSurfaceFromMvt(gen){
     const tr = dState.track;
     if(gen !== surfaceEnrichGen || tr.length < 2) return;
     const unknownIdxs = [];
+    const touchedSegs = new Set();
     for(let i = 0; i < tr.length; i++){
-      if(!tr[i].surface || tr[i].surface === 'unknown') unknownIdxs.push(i);
+      const segRef = dState.segments[tr[i].segIdx];
+      if(segRef && (segRef._hasBrouterTags || segRef._mvtEnriched)) continue;
+      if(!tr[i].surface || tr[i].surface === 'unknown'){
+        unknownIdxs.push(i);
+        if(segRef) touchedSegs.add(segRef);
+      }
     }
     if(!unknownIdxs.length) return;
 
@@ -9489,9 +9670,14 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         }
       }
 
-      if(gen === surfaceEnrichGen && updatedAny){
-        renderDrawSurfaceOverlay();
-        drawElevCanvas();
+      if(gen === surfaceEnrichGen){
+        touchedSegs.forEach(s=>{ s._mvtEnriched = true; });
+        if(updatedAny){
+          drawSurfaceSummaryTrackRef = null;
+          drawElevCache.trRef = null;
+          renderDrawSurfaceOverlay();
+          drawElevCanvas();
+        }
       }
     } finally {
       if(gen === surfaceEnrichGen){
@@ -9608,6 +9794,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     dMap.dragging.disable();
     routeDrag = {
       segIdx, insertAt, prevWp, nextWp,
+      forceTrekking: !!(e.originalEvent && (e.originalEvent.metaKey || e.originalEvent.ctrlKey)),
       startX: e.originalEvent.clientX,
       startY: e.originalEvent.clientY,
       moved: false,
@@ -9646,7 +9833,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     ]);
   });
 
-  window.addEventListener('mouseup', async ()=>{
+  window.addEventListener('mouseup', async (ev)=>{
     if(!routeDrag) return;
     const drag = routeDrag;
     routeDrag = null;
@@ -9655,17 +9842,18 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     drag.ghostMarker?.remove();
     drag.rubberLine?.remove();
     suppressMapClickUntil = Date.now() + 260;
+    const useTrek = !!(drag.forceTrekking || (ev && (ev.metaKey || ev.ctrlKey)));
 
     if(!drag.moved){
       // Simple left-click on the blue route: extend route so it passes through this point again!
-      await onDrawMapClick({ latlng: drag.snapLatLng, _fromRouteClick: true });
+      await onDrawMapClick({ latlng: drag.snapLatLng, _fromRouteClick: true, _forceTrekking: useTrek });
       return;
     }
 
     pushDrawUndo();
     dState.waypoints.splice(drag.insertAt, 0, { lat: drag.latlng.lat, lon: drag.latlng.lng });
     dState.segments.splice(drag.segIdx, 1, [], []);
-    await rerouteAround(drag.insertAt);
+    await rerouteAround(drag.insertAt, useTrek ? 'trekking' : null);
   });
 
   function renderDrawMapLayers(){
@@ -9717,7 +9905,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         // Left-clicking an existing waypoint (e.g., A or a junction) lets the route pass through it again!
         const activeTipIdx = dState.prependMode ? 0 : (dState.waypoints.length - 1);
         if(idx === activeTipIdx) return;
-        await onDrawMapClick({ latlng: L.latLng(wp.lat, wp.lon), _fromRouteClick: true });
+        await onDrawMapClick({ latlng: L.latLng(wp.lat, wp.lon), _fromRouteClick: true, originalEvent: ev.originalEvent });
       });
       m.on('dragend', async ()=>{
         const pos = m.getLatLng();
@@ -9759,6 +9947,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       dropPegmanAt(e.latlng);
       return;
     }
+    const oe = e?.originalEvent;
+    const forceTrekking = !!(e?._forceTrekking || (oe && (oe.metaKey || oe.ctrlKey)));
+    const segProfile = forceTrekking ? 'trekking' : dState.profile;
     pushDrawUndo();
     const wp = { lat:e.latlng.lat, lon:e.latlng.lng };
     if(dState.waypoints.length === 0){
@@ -9771,9 +9962,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       dState.waypoints.unshift(wp);
       const placeholder = [];
       dState.segments.unshift(placeholder);
-      pushBusy('Calcolo tratto a ritroso…');
+      pushBusy(forceTrekking ? 'Calcolo tratto a ritroso (Gravel / Trekking)…' : 'Calcolo tratto a ritroso…');
       try{
-        const seg = await routeSegment(wp, oldFirst, dState.profile);
+        const seg = await routeSegment(wp, oldFirst, segProfile);
         const sIdx = dState.segments.indexOf(placeholder);
         if(sIdx !== -1) dState.segments[sIdx] = seg;
         rebuildDrawTrack();
@@ -9784,24 +9975,26 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     dState.waypoints.push(wp);
     const placeholder = [];
     dState.segments.push(placeholder);
-    pushBusy('Calcolo tratto…');
+    pushBusy(forceTrekking ? 'Calcolo tratto (Gravel / Trekking)…' : 'Calcolo tratto…');
     try{
-      const seg = await routeSegment(prev, wp, dState.profile);
+      const seg = await routeSegment(prev, wp, segProfile);
       const sIdx = dState.segments.indexOf(placeholder);
       if(sIdx !== -1) dState.segments[sIdx] = seg;
       rebuildDrawTrack();
     } finally { popBusy(); }
   }
 
-  async function rerouteAround(idx){
+  async function rerouteAround(idx, overrideProfile=null){
     const tasks = [];
-    pushBusy('Ricalcolo…');
+    pushBusy(overrideProfile === 'trekking' ? 'Ricalcolo (Gravel / Trekking)…' : 'Ricalcolo…');
     try{
       if(idx > 0){
-        tasks.push(routeSegment(dState.waypoints[idx-1], dState.waypoints[idx], dState.profile).then(s=>{ dState.segments[idx-1] = s; }));
+        const pLeft = overrideProfile || dState.segments[idx-1]?._profile || dState.profile;
+        tasks.push(routeSegment(dState.waypoints[idx-1], dState.waypoints[idx], pLeft).then(s=>{ dState.segments[idx-1] = s; }));
       }
       if(idx < dState.waypoints.length - 1){
-        tasks.push(routeSegment(dState.waypoints[idx], dState.waypoints[idx+1], dState.profile).then(s=>{ dState.segments[idx] = s; }));
+        const pRight = overrideProfile || dState.segments[idx]?._profile || dState.profile;
+        tasks.push(routeSegment(dState.waypoints[idx], dState.waypoints[idx+1], pRight).then(s=>{ dState.segments[idx] = s; }));
       }
       await Promise.all(tasks);
       rebuildDrawTrack();
@@ -9917,6 +10110,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     updateReadout();
   }
 
+  let drawElevCache = { trRef: null, smWin: 0, trDists: null, trEles: null, smEles: null, rawMin: 0, rawMax: 0, surfRuns: [] };
   function drawElevCanvas(){
     const w = elCanvas.clientWidth | 0;
     const h = elCanvas.clientHeight | 0;
@@ -9964,7 +10158,32 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       ctx.fillText(st.label, legX + (idx + 0.5) * segW, legY + legH + 11.5);
     });
 
-    const [rawMin, rawMax] = minMax(dState.track.map(p=>p.ele));
+    const tr = dState.track;
+    const trN = tr.length;
+    const smWin = Math.max(60, Math.min(220, dMax / Math.max(80, pw * 0.45)));
+    if(drawElevCache.trRef !== tr || Math.abs((drawElevCache.smWin || 0) - smWin) > 10){
+      const trDists = new Float64Array(trN);
+      const trEles = new Float64Array(trN);
+      let rMin = Infinity, rMax = -Infinity;
+      for(let i = 0; i < trN; i++){
+        const e = tr[i].ele;
+        trDists[i] = tr[i].d;
+        trEles[i] = e;
+        if(e < rMin) rMin = e;
+        if(e > rMax) rMax = e;
+      }
+      if(!Number.isFinite(rMin)){ rMin = 0; rMax = 0; }
+      const smEles = fastSmoothEle(trEles, trDists, smWin);
+      const surfRuns = [];
+      let rs = tr[0].surface || 'unknown', rA = 0;
+      for(let i = 1; i < trN; i++){
+        const cs = tr[i].surface || 'unknown';
+        if(cs !== rs){ surfRuns.push({ s: rs, a: rA, b: i }); rs = cs; rA = i; }
+      }
+      surfRuns.push({ s: rs, a: rA, b: trN - 1 });
+      drawElevCache = { trRef: tr, smWin, trDists, trEles, smEles, rawMin: rMin, rawMax: rMax, surfRuns };
+    }
+    const { trDists, smEles, rawMin, rawMax, surfRuns } = drawElevCache;
     const rawSpan = Math.max(15, rawMax - rawMin);
     const padE = Math.max(4, rawSpan * 0.08);
     const minE = Math.floor((rawMin - padE) / 10) * 10;
@@ -9996,15 +10215,6 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       ctx.fillText(km + ' km', x, h - 6);
     }
     ctx.restore();
-
-    // Slope-coded vertical strip fill clipped cleanly under the elevation curve
-    const tr = dState.track;
-    const trN = tr.length;
-    const trDists = new Float64Array(trN);
-    const trEles = new Float64Array(trN);
-    for(let i = 0; i < trN; i++){ trDists[i] = tr[i].d; trEles[i] = tr[i].ele; }
-    const smWin = Math.max(60, Math.min(220, dMax / Math.max(80, pw * 0.45)));
-    const smEles = fastSmoothEle(trEles, trDists, smWin);
 
     ctx.save();
     ctx.beginPath();
@@ -10054,19 +10264,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       ctx.fillRect(runStartX, pad.t, (pad.l + pxCols) - runStartX + 0.5, ph);
     }
 
-    // Subtle diagonal amber hatch inside the clipped curve on gravel stretches
-    const surfRuns = [];
-    {
-      let rs = tr[0].surface || 'unknown', rA = 0;
-      for(let i = 1; i < trN; i++){
-        const cs = tr[i].surface || 'unknown';
-        if(cs !== rs){
-          surfRuns.push({ s: rs, a: rA, b: i });
-          rs = cs; rA = i;
-        }
-      }
-      surfRuns.push({ s: rs, a: rA, b: trN - 1 });
-    }
+    // Subtle diagonal amber hatch / cobble brick hatch inside the clipped curve (cached)
     for(const sr of surfRuns){
       if(sr.s !== 'gravel' && sr.s !== 'cobble') continue;
       const xA = xOf(tr[sr.a].d), xB = xOf(tr[sr.b].d);
@@ -10752,7 +10950,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   let cobbleFetchTimer = null;
   let cobbleFetchGen = 0;
 
-  function drawGravelWaysOnTileCanvas(tile, ways, z, tx, ty, vz, vx, vy){
+  function drawGravelWaysOnTileCanvas(tile, ways, z, tx, ty, vz, vx, vy, mode='gravel'){
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const sz = 256;
     if(tile.width !== sz * dpr || tile.height !== sz * dpr){
@@ -10798,7 +10996,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const wCase = z >= 15 ? 5.4 : (z >= 13 ? 4.4 : 3.2);
     const wCore = z >= 15 ? 3.2 : (z >= 13 ? 2.5 : 1.9);
 
-    if(buildPath('forGravel')){
+    if(mode === 'gravel' && buildPath('forGravel')){
       c.strokeStyle = 'rgba(69, 26, 3, 0.78)';
       c.lineWidth = wCase;
       c.stroke();
@@ -10809,7 +11007,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       c.stroke();
       c.setLineDash([]);
     }
-    if(buildPath('forCobble')){
+    if(mode === 'cobble' && buildPath('forCobble')){
       c.strokeStyle = 'rgba(59, 7, 100, 0.90)';
       c.lineWidth = wCase + 0.5;
       c.stroke();
@@ -10945,7 +11143,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   function renderCachedCobbleOverlay(){
     if(!dMap || !cobbleOverlayLayer) return;
     cobbleOverlayLayer.clearLayers();
-    if(!gravelGridActive) return;
+    if(!cobbleGridActive) return;
     if(dMap.getZoom() < COBBLE_OVP_MIN_ZOOM) return;
     if(!dMap.hasLayer(cobbleOverlayLayer)) cobbleOverlayLayer.addTo(dMap);
 
@@ -11089,7 +11287,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
 
   async function fetchOverpassCobblesForViewport(gen){
-    if(!dMap || !gravelGridActive || dMap.getZoom() < COBBLE_OVP_MIN_ZOOM) return;
+    if(!dMap || !cobbleGridActive || dMap.getZoom() < COBBLE_OVP_MIN_ZOOM) return;
     const vb = dMap.getBounds();
     const cells = getCobbleGridCellsForBounds(vb.getSouth(), vb.getWest(), vb.getNorth(), vb.getEast());
     const uncachedRam = cells.filter(c=> !cobbleLoadedCells.has(c.key));
@@ -11100,7 +11298,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     // 1. Instant hit from persistent IndexedDB cache (~3 ms)
     const idbHits = await idbGetCobbleCells(uncachedRam.map(c=> c.key));
-    if(!gravelGridActive) return;
+    if(!cobbleGridActive) return;
     let hydratedAny = false;
     const missingCells = [];
     for(const cell of uncachedRam){
@@ -11130,7 +11328,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     try{
       parsedWays = await fetchCobbleFastRace(s, w, n, e);
     }catch(_){
-      if(!surfaceMvtHasCobbles && gen === cobbleFetchGen && gravelGridActive && dState.busyCount === 0){
+      if(!surfaceMvtHasCobbles && gen === cobbleFetchGen && cobbleGridActive && dState.busyCount === 0){
         flashStatus('Pavé OSM: server occupati · sposta leggermente la mappa per riprovare', 2600);
       }
       return;
@@ -11161,7 +11359,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
     idbPutCobbleCells(toPersist);
 
-    if(gravelGridActive){
+    if(cobbleGridActive){
       renderCachedCobbleOverlay();
       if(!surfaceMvtHasCobbles && dState.busyCount === 0){
         if(added > 0){
@@ -11175,30 +11373,34 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   function scheduleCobbleOverlayRefresh(){
     clearTimeout(cobbleFetchTimer);
-    if(!gravelGridActive || !dMap) return;
+    if(!cobbleGridActive || !dMap) return;
     renderCachedCobbleOverlay();
     if(dMap.getZoom() < COBBLE_OVP_MIN_ZOOM) return;
     const myGen = ++cobbleFetchGen;
-    cobbleFetchTimer = setTimeout(()=> fetchOverpassCobblesForViewport(myGen), 220);
+    cobbleFetchTimer = setTimeout(()=> fetchOverpassCobblesForViewport(myGen), 260);
   }
 
-  function createGravelCanvasLayer(paneName){
+  function createGravelCanvasLayer(paneName, mode='gravel'){
+    const minZ = (mode === 'cobble') ? COBBLE_OVP_MIN_ZOOM : GRAVEL_GRID_MIN_ZOOM;
     const LayerCls = L.GridLayer.extend({
       createTile(coords, done){
         const tile = document.createElement('canvas');
         tile.style.width = '256px';
         tile.style.height = '256px';
         const z = coords.z;
-        drawGravelWaysOnTileCanvas(tile, null, z, coords.x, coords.y, Math.min(14, z), 0, 0);
-        if(z < GRAVEL_GRID_MIN_ZOOM){
+        drawGravelWaysOnTileCanvas(tile, null, z, coords.x, coords.y, Math.min(14, z), 0, 0, mode);
+        if(z < minZ){
           setTimeout(()=> done(null, tile), 0);
           return tile;
         }
         const vz = Math.min(14, z);
         const vx = coords.x >> (z - vz);
         const vy = coords.y >> (z - vz);
-        fetchMvtTileForSurface(vz, vx, vy).then(res=>{
-          drawGravelWaysOnTileCanvas(tile, res ? res.ways : null, z, coords.x, coords.y, vz, vx, vy);
+        const prom = (mode === 'cobble')
+          ? fetchMvtTileForSurface(vz, vx, vy).then(r=> r ? r.ways : null)
+          : fetchMvtTileSmart(vz, vx, vy);
+        prom.then(ways=>{
+          drawGravelWaysOnTileCanvas(tile, ways, z, coords.x, coords.y, vz, vx, vy, mode);
           done(null, tile);
         }).catch(()=> done(null, tile));
         return tile;
@@ -11219,23 +11421,42 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     elGravelGridBtn?.setAttribute('aria-pressed', String(gravelGridActive));
     if(!dMap) return;
     if(gravelGridActive){
-      if(!gravelGridLayer) gravelGridLayer = createGravelCanvasLayer('gravelGridPane');
+      if(!gravelGridLayer) gravelGridLayer = createGravelCanvasLayer('gravelGridPane', 'gravel');
       if(!dMap.hasLayer(gravelGridLayer)) gravelGridLayer.addTo(dMap);
-      scheduleCobbleOverlayRefresh();
       if(dMap.getZoom() < GRAVEL_GRID_MIN_ZOOM){
-        flashStatus('Reticolo Sterrati/Pavé attivo · avvicina lo zoom (≥ 11 sterrati, ≥ 12 pavé)', 3200);
+        flashStatus('Reticolo Sterrati attivo · avvicina lo zoom (≥ 11)', 2600);
       } else {
-        flashStatus('Reticolo Sterrati (ambra) & Pavé (violetto) attivo', 2400);
+        flashStatus('Reticolo Sterrati (ambra) attivo', 1800);
+      }
+    } else {
+      if(gravelGridLayer && dMap.hasLayer(gravelGridLayer)) dMap.removeLayer(gravelGridLayer);
+    }
+  }
+  elGravelGridBtn?.addEventListener('click', ()=> setGravelGridVisible(!gravelGridActive));
+
+  function setCobbleGridVisible(on){
+    cobbleGridActive = !!on;
+    elCobbleGridBtn?.classList.toggle('active', cobbleGridActive);
+    elCobbleGridBtn?.setAttribute('aria-pressed', String(cobbleGridActive));
+    if(!dMap) return;
+    if(cobbleGridActive){
+      if(!cobbleMvtLayer) cobbleMvtLayer = createGravelCanvasLayer('cobbleGridPane', 'cobble');
+      if(!dMap.hasLayer(cobbleMvtLayer)) cobbleMvtLayer.addTo(dMap);
+      scheduleCobbleOverlayRefresh();
+      if(dMap.getZoom() < COBBLE_OVP_MIN_ZOOM){
+        flashStatus('Reticolo Pavé attivo · avvicina lo zoom (≥ 12)', 2600);
+      } else {
+        flashStatus('Reticolo Pavé (violetto) attivo', 1800);
       }
     } else {
       clearTimeout(cobbleFetchTimer);
       cobbleFetchGen++;
       abortActiveCobbleFetches();
-      if(gravelGridLayer && dMap.hasLayer(gravelGridLayer)) dMap.removeLayer(gravelGridLayer);
+      if(cobbleMvtLayer && dMap.hasLayer(cobbleMvtLayer)) dMap.removeLayer(cobbleMvtLayer);
       if(cobbleOverlayLayer) cobbleOverlayLayer.clearLayers();
     }
   }
-  elGravelGridBtn?.addEventListener('click', ()=> setGravelGridVisible(!gravelGridActive));
+  elCobbleGridBtn?.addEventListener('click', ()=> setCobbleGridVisible(!cobbleGridActive));
 
   elTransferGravelBtn?.addEventListener('click', ()=>{
     const info = computeDrawSurfaceSummary();
