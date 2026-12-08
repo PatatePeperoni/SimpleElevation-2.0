@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.51 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.52 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -494,10 +494,13 @@
   .arch-row.is-selected{border-color:#ff2d96 !important;background:rgba(255,45,150,.10) !important;box-shadow:0 0 0 2px rgba(255,45,150,.18)}
   body.theme-light .arch-row.is-selected{background:#fdf2f8 !important}
   .arch-row.arch-kind-tour{border-left:3.5px solid #ff2d96}
-  .track-prev-meta-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 0.85fr;gap:8px;align-items:end}
+  .track-prev-meta-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 0.85fr;gap:8px;align-items:end;flex:0 0 auto}
   .track-prev-meta-grid label{margin-bottom:3px;font-size:10.5px;font-weight:600}
   .track-prev-meta-grid input{padding:6px 9px;font-size:12.5px;font-weight:600;border-radius:9px}
-  .track-prev-elev-box{border:1px solid var(--border);border-radius:12px;background:#ffffff;padding:8px 10px 6px;overflow:hidden;cursor:pointer;transition:border-color .15s, box-shadow .15s}
+  .track-prev-elev-box{flex:0 0 auto;border:1px solid var(--border);border-radius:12px;background:#ffffff;padding:9px 11px 7px;overflow:hidden;cursor:pointer;transition:border-color .15s, box-shadow .15s}
+  #trackPreviewBody > *, #tourEditorBody > *{flex-shrink:0}
+  .draw-motorway-opt{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:11.5px;font-weight:600;color:var(--text-2);cursor:pointer;user-select:none}
+  .draw-motorway-opt input{width:auto;margin:0;flex:0 0 auto;accent-color:#ff2d96;cursor:pointer}
   .track-prev-elev-box:hover{border-color:#ff2d96;box-shadow:0 4px 14px rgba(255,45,150,.14)}
   .track-prev-elev-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:11px;font-weight:700;color:#475569}
   .track-prev-elev-box svg{display:block;width:100%;height:auto}
@@ -973,7 +976,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.51</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.52</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -1113,6 +1116,10 @@
             </select>
           </div>
         </div>
+        <label id="drawAvoidMotorwaysWrap" class="draw-motorway-opt" title="Evita autostrade e raccordi autostradali nel calcolo percorso auto">
+          <input type="checkbox" id="drawAvoidMotorways" checked />
+          <span>Evita autostrade</span>
+        </label>
         <div class="slope-box">
           <div class="slope-row">
             <button id="slopeCalcBtn" type="button" class="slope-btn" title="Colora le strade visibili nella schermata in base alla pendenza (richiede zoom locale ≥ 12)"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l4 8 5-5 5 15H2L8 3z"/></svg> Pendenze schermata</button>
@@ -2147,11 +2154,71 @@ function syncPaintToDrawIfEmpty(){
   }
 }
 
+let __histReady = false;
+let __lastBackGuardTs = 0;
+function makeAppHistKey(env, sel){
+  return sel ? `${env}|${sel.kind}:${sel.id}` : `${env}|`;
+}
+function pushAppHistory(env, sel=null){
+  if(!__histReady) return;
+  try{
+    const cur = history.state;
+    const nextKey = makeAppHistKey(env, sel);
+    if(cur && cur.seApp && !cur.sentinel && makeAppHistKey(cur.env, cur.sel || null) === nextKey) return;
+    history.pushState({ seApp: true, env, sel: sel ? { kind: sel.kind, id: sel.id } : null }, '', '#' + env);
+  }catch(_){}
+}
+window.pushAppHistory = pushAppHistory;
+
+(function initAppHistory(){
+  try{
+    const h = (location.hash || '').replace(/^#/, '').trim();
+    const initEnv = (h === 'paint' || h === 'sculpt' || h === 'archive') ? h : 'draw';
+    if(!history.state || !history.state.seApp){
+      history.replaceState({ seApp: true, sentinel: true, env: initEnv }, '', '#' + initEnv);
+      history.pushState({ seApp: true, env: initEnv, sel: null }, '', '#' + initEnv);
+    }
+    __histReady = true;
+  }catch(_){ __histReady = false; }
+
+  window.addEventListener('popstate', (e)=>{
+    const st = e.state;
+    if(!st || !st.seApp) return;
+    if(st.sentinel){
+      const now = Date.now();
+      if(now - __lastBackGuardTs < 2400){
+        try{ history.back(); }catch(_){}
+        return;
+      }
+      __lastBackGuardTs = now;
+      try{
+        const curSel = activeEnv === 'archive' ? (window.TrackArchive?.getSelectedItem?.() || null) : null;
+        history.pushState({ seApp: true, env: activeEnv, sel: curSel }, '', '#' + activeEnv);
+      }catch(_){}
+      window.showAppToast?.("Sei alla schermata iniziale · premi ancora Indietro per uscire", 2300);
+      return;
+    }
+    const targetEnv = st.env || 'draw';
+    if(targetEnv === 'archive' && st.sel && window.TrackArchive?.applyHistorySelection){
+      if(activeEnv !== 'archive'){
+        switchEnv('archive', { fromPopState: true, skipArchiveRender: true });
+      }
+      window.TrackArchive.applyHistorySelection(st.sel);
+    } else {
+      switchEnv(targetEnv, { fromPopState: true });
+    }
+  });
+})();
+
 function switchEnv(env, opts={}){
   if(env !== 'draw' && env !== 'paint' && env !== 'sculpt' && env !== 'archive') return;
   const prevEnv = activeEnv;
   if(env === 'draw' || env === 'paint') lastWorkEnv = env;
   activeEnv = env;
+  if(!opts.fromPopState && !opts.skipHistory){
+    const curSel = (env === 'archive') ? (window.TrackArchive?.getSelectedItem?.() || null) : null;
+    pushAppHistory(env, curSel);
+  }
   document.body.classList.toggle('mode-draw', env === 'draw');
   document.body.classList.toggle('mode-paint', env === 'paint');
   document.body.classList.toggle('mode-sculpt', env === 'sculpt');
@@ -2188,7 +2255,7 @@ function switchEnv(env, opts={}){
         syncDrawToPaintIfNeeded({ silent: true });
       }
       window.SculptEnv.onActivate();
-    } else if(env === 'archive' && window.TrackArchive){
+    } else if(env === 'archive' && window.TrackArchive && !opts.skipArchiveRender){
       window.TrackArchive.onActivate();
     }
   });
@@ -8209,6 +8276,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     undoStack: [],
     redoStack: [],
     profile: 'car-eco',
+    avoidMotorways: true,
     busyCount: 0,
     hoverIdx: null,
     hoverSector: null,
@@ -8236,6 +8304,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const elMap = document.getElementById('drawMap');
   const elStatus = document.getElementById('drawStatus');
   const elProfile = document.getElementById('drawProfile');
+  const elAvoidMotorways = document.getElementById('drawAvoidMotorways');
+  const elAvoidMotorwaysWrap = document.getElementById('drawAvoidMotorwaysWrap');
   const elBasemap = document.getElementById('drawBasemap');
   const elRouteName = document.getElementById('drawRouteName');
   const elImportGpx = document.getElementById('drawGpxImport');
@@ -8469,9 +8539,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     return await fetchElevationsOpenMeteo(pts);
   }
 
-  async function routeCarOsrm(a, b){
+  async function routeCarOsrm(a, b, avoidMotorways=false){
     try{
-      const url = `https://router.project-osrm.org/route/v1/driving/${a.lon.toFixed(6)},${a.lat.toFixed(6)};${b.lon.toFixed(6)},${b.lat.toFixed(6)}?overview=full&geometries=geojson`;
+      const ex = avoidMotorways ? '&exclude=motorway' : '';
+      const url = `https://router.project-osrm.org/route/v1/driving/${a.lon.toFixed(6)},${a.lat.toFixed(6)};${b.lon.toFixed(6)},${b.lat.toFixed(6)}?overview=full&geometries=geojson${ex}`;
       const res = await fetch(url);
       if(!res.ok) return null;
       const data = await res.json();
@@ -8571,8 +8642,22 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     pts._hasBrouterTags = true;
   }
 
+  function brouterMessagesHaveMotorway(messages){
+    if(!Array.isArray(messages) || messages.length < 2) return false;
+    const hdr = messages[0];
+    if(!Array.isArray(hdr)) return false;
+    const iWay = hdr.indexOf('WayTags');
+    if(iWay < 0) return false;
+    for(let r = 1; r < messages.length; r++){
+      const row = messages[r];
+      if(!Array.isArray(row) || row.length <= iWay) continue;
+      if(/(?:^|\s)highway=motorway(?:_link)?(?:\s|$)/i.test(String(row[iWay] || ''))) return true;
+    }
+    return false;
+  }
+
   // Fast staggered BRouter race: prefers last fast mirror, launches backup after 750ms, aborts loser immediately!
-  function fetchBrouterFast(lonlats, profile){
+  function fetchBrouterFast(lonlats, profile, extraQs=''){
     return new Promise((resolve, reject)=>{
       const n = BROUTER_ENDPOINTS.length;
       const order = [];
@@ -8594,7 +8679,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       const launch = (epIdx)=>{
         if(settled) return;
         const base = BROUTER_ENDPOINTS[epIdx];
-        const url = `${base}?lonlats=${encodeURIComponent(lonlats)}&profile=${encodeURIComponent(profile)}&alternativeidx=0&format=geojson`;
+        const url = `${base}?lonlats=${encodeURIComponent(lonlats)}&profile=${encodeURIComponent(profile)}&alternativeidx=0&format=geojson${extraQs}`;
         const ctrl = new AbortController();
         ctrls.push(ctrl);
         const tReq = setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 7000);
@@ -8622,26 +8707,58 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     });
   }
 
-  async function routeSegment(a, b, profile){
+  async function routeSegment(a, b, profile, opts={}){
     if(profile === 'direct'){
       const directPts = await routeDirect(a, b);
       directPts._profile = 'direct';
       return directPts;
     }
+    const isCar = profile.startsWith('car-');
+    const avoidMw = isCar ? (opts.avoidMotorways !== undefined ? !!opts.avoidMotorways : !!dState.avoidMotorways) : false;
+    const extraQs = avoidMw ? '&profile:avoid_motorways=1' : '';
     const lonlats = `${a.lon.toFixed(6)},${a.lat.toFixed(6)}|${b.lon.toFixed(6)},${b.lat.toFixed(6)}`;
-    try{
-      const { feat, coords } = await fetchBrouterFast(lonlats, profile);
+
+    const buildPts = async (feat, coords)=>{
       const pts = coords.map(c=>({ lat: c[1], lon: c[0], ele: Number.isFinite(c[2]) ? c[2] : 0, surface: 'unknown' }));
       if(feat?.properties?.messages) applyBrouterWayTags(pts, feat.properties.messages);
       const hasEle = pts.some(p=>p.ele !== 0);
       const resPts = hasEle ? pts : await enrichElevationsFast(pts);
       resPts._profile = profile;
+      resPts._avoidMotorways = avoidMw;
       if(pts._hasBrouterTags) resPts._hasBrouterTags = true;
       return resPts;
-    }catch(_){}
-    if(profile.startsWith('car-')){
-      const osrmPts = await routeCarOsrm(a, b);
-      if(osrmPts){ osrmPts._profile = profile; return osrmPts; }
+    };
+
+    let primaryRes = null;
+    try{
+      // When avoiding motorways with car-eco, BRouter's car-vario natively honors profile:avoid_motorways=1!
+      const primaryProf = (avoidMw && profile === 'car-eco') ? 'car-vario' : profile;
+      const { feat, coords } = await fetchBrouterFast(lonlats, primaryProf, extraQs);
+      primaryRes = await buildPts(feat, coords);
+      if(!avoidMw || !brouterMessagesHaveMotorway(feat?.properties?.messages)){
+        return primaryRes;
+      }
+      const altProf = primaryProf === 'car-vario' ? 'car-eco' : 'car-vario';
+      try{
+        const alt = await fetchBrouterFast(lonlats, altProf, '&profile:avoid_motorways=1');
+        if(!brouterMessagesHaveMotorway(alt.feat?.properties?.messages)){
+          return await buildPts(alt.feat, alt.coords);
+        }
+      }catch(_){}
+      const osrmNoMw = await routeCarOsrm(a, b, true);
+      if(osrmNoMw){ osrmNoMw._profile = profile; osrmNoMw._avoidMotorways = true; return osrmNoMw; }
+      return primaryRes;
+    }catch(_){
+      if(avoidMw && profile === 'car-eco'){
+        try{
+          const { feat, coords } = await fetchBrouterFast(lonlats, 'car-eco', extraQs);
+          return await buildPts(feat, coords);
+        }catch(__){}
+      }
+    }
+    if(isCar){
+      const osrmPts = await routeCarOsrm(a, b, avoidMw);
+      if(osrmPts){ osrmPts._profile = profile; osrmPts._avoidMotorways = avoidMw; return osrmPts; }
     }
     const fb = await routeDirect(a, b);
     fb._profile = profile;
@@ -9699,10 +9816,74 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
 
   /* ---- Undo / Redo & Track Rebuild ---- */
+  function attachSegMeta(segs, metaArr){
+    if(!Array.isArray(segs) || !Array.isArray(metaArr)) return segs;
+    for(let i = 0; i < segs.length; i++){
+      const m = metaArr[i];
+      if(segs[i] && m){
+        if(m.profile) segs[i]._profile = m.profile;
+        if(m.avoidMotorways !== undefined) segs[i]._avoidMotorways = !!m.avoidMotorways;
+        if(m.hasBrouterTags) segs[i]._hasBrouterTags = true;
+      }
+    }
+    return segs;
+  }
+  function extractSegMeta(segs){
+    return (segs || []).map(s=>({
+      profile: s?._profile || dState.profile,
+      avoidMotorways: s?._avoidMotorways !== undefined ? !!s._avoidMotorways : !!dState.avoidMotorways,
+      hasBrouterTags: !!s?._hasBrouterTags
+    }));
+  }
+  // Auto-anchor waypoints along any raw polyline (imported GPX or legacy PAINT-only track) WITHOUT rerouting!
+  function anchorWaypointsAlongPolyline(rawPts, targetStepM=6000){
+    const clean = rawPts.map(p=>({
+      lat: p.lat,
+      lon: p.lon,
+      ele: Number.isFinite(p.ele) ? p.ele : 0,
+      surface: p.surface || 'unknown'
+    }));
+    const n = clean.length;
+    if(n < 2) return { waypoints: [], segments: [] };
+    const cumD = new Float64Array(n);
+    for(let i = 1; i < n; i++){
+      cumD[i] = cumD[i-1] + haversine(clean[i-1].lat, clean[i-1].lon, clean[i].lat, clean[i].lon);
+    }
+    const totalD = cumD[n - 1];
+    if(totalD < targetStepM * 1.4 || n < 6){
+      const seg = clean;
+      seg._profile = dState.profile;
+      return {
+        waypoints: [{ lat: clean[0].lat, lon: clean[0].lon }, { lat: clean[n-1].lat, lon: clean[n-1].lon }],
+        segments: [seg]
+      };
+    }
+    const numSegs = Math.max(2, Math.min(24, Math.round(totalD / targetStepM)));
+    const stepD = totalD / numSegs;
+    const splitIdxs = [0];
+    let curI = 1;
+    for(let k = 1; k < numSegs; k++){
+      const targetD = k * stepD;
+      while(curI < n - 2 && cumD[curI] < targetD) curI++;
+      if(curI > splitIdxs[splitIdxs.length - 1] && curI < n - 1) splitIdxs.push(curI);
+    }
+    splitIdxs.push(n - 1);
+
+    const waypoints = splitIdxs.map(idx=>({ lat: clean[idx].lat, lon: clean[idx].lon }));
+    const segments = [];
+    for(let s = 0; s < splitIdxs.length - 1; s++){
+      const sub = clean.slice(splitIdxs[s], splitIdxs[s+1] + 1);
+      sub._profile = dState.profile;
+      segments.push(sub);
+    }
+    return { waypoints, segments };
+  }
+
   function cloneDrawSnapshot(){
     return {
       waypoints: JSON.parse(JSON.stringify(dState.waypoints)),
-      segments: JSON.parse(JSON.stringify(dState.segments))
+      segments: JSON.parse(JSON.stringify(dState.segments)),
+      segmentMeta: extractSegMeta(dState.segments)
     };
   }
   function pushDrawUndo(){
@@ -9716,7 +9897,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     dState.redoStack.push(cloneDrawSnapshot());
     const prev = dState.undoStack.pop();
     dState.waypoints = prev.waypoints;
-    dState.segments = prev.segments;
+    dState.segments = attachSegMeta(prev.segments, prev.segmentMeta);
     rebuildDrawTrack();
   }
   function redoDraw(){
@@ -9724,7 +9905,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     dState.undoStack.push(cloneDrawSnapshot());
     const next = dState.redoStack.pop();
     dState.waypoints = next.waypoints;
-    dState.segments = next.segments;
+    dState.segments = attachSegMeta(next.segments, next.segmentMeta);
     rebuildDrawTrack();
   }
 
@@ -10168,21 +10349,66 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     L.DomEvent.preventDefault(e);
 
     const bestI = findNearestTrackPoint(e.latlng);
-    const segIdx = dState.track[bestI].segIdx ?? 0;
+    const trPt = dState.track[bestI];
+    const segIdx = trPt.segIdx ?? 0;
     const insertAt = Math.min(dState.waypoints.length - 1, segIdx + 1);
     const prevWp = dState.waypoints[insertAt - 1];
     const nextWp = dState.waypoints[insertAt];
     if(!prevWp || !nextWp) return;
 
+    // Surgical local deviation: on long segments, automatically lock local anchors before & after the drag point
+    // so only the immediate neighborhood is recalculated and the rest of the route stays 100% intact!
+    const seg = dState.segments[segIdx];
+    let leftAnchorLocal = 0;
+    let rightAnchorLocal = Array.isArray(seg) ? Math.max(0, seg.length - 1) : 0;
+    let anchorPrevWp = prevWp;
+    let anchorNextWp = nextWp;
+
+    if(Array.isArray(seg) && seg.length >= 4){
+      const localIdx = Math.max(0, Math.min(seg.length - 1, trPt.segLocalIdx ?? 0));
+      const cumD = new Float64Array(seg.length);
+      for(let j = 1; j < seg.length; j++){
+        cumD[j] = cumD[j-1] + haversine(seg[j-1].lat, seg[j-1].lon, seg[j].lat, seg[j].lon);
+      }
+      const dLoc = cumD[localIdx];
+      const dTot = cumD[seg.length - 1];
+      const z = dMap.getZoom();
+      const localRadius = z >= 15 ? 1100 : (z >= 14 ? 1700 : (z >= 13 ? 2800 : (z >= 12 ? 4500 : 7500)));
+
+      if(dLoc > localRadius * 1.25){
+        const targetL = dLoc - localRadius;
+        let li = localIdx;
+        while(li > 1 && cumD[li] > targetL) li--;
+        if(li > 0 && li < localIdx){
+          leftAnchorLocal = li;
+          anchorPrevWp = { lat: seg[li].lat, lon: seg[li].lon };
+        }
+      }
+      if((dTot - dLoc) > localRadius * 1.25){
+        const targetR = dLoc + localRadius;
+        let ri = localIdx;
+        while(ri < seg.length - 2 && cumD[ri] < targetR) ri++;
+        if(ri > localIdx && ri < seg.length - 1){
+          rightAnchorLocal = ri;
+          anchorNextWp = { lat: seg[ri].lat, lon: seg[ri].lon };
+        }
+      }
+    }
+
     dMap.dragging.disable();
     routeDrag = {
-      segIdx, insertAt, prevWp, nextWp,
+      segIdx, insertAt,
+      prevWp: anchorPrevWp,
+      nextWp: anchorNextWp,
+      leftAnchorLocal,
+      rightAnchorLocal,
+      segRef: seg,
       forceTrekking: !!(e.originalEvent && (e.originalEvent.metaKey || e.originalEvent.ctrlKey)),
       startX: e.originalEvent.clientX,
       startY: e.originalEvent.clientY,
       moved: false,
       latlng: e.latlng,
-      snapLatLng: L.latLng(dState.track[bestI].lat, dState.track[bestI].lon),
+      snapLatLng: L.latLng(trPt.lat, trPt.lon),
       ghostMarker: null,
       rubberLine: null
     };
@@ -10234,9 +10460,40 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
 
     pushDrawUndo();
-    dState.waypoints.splice(drag.insertAt, 0, { lat: drag.latlng.lat, lon: drag.latlng.lng });
-    dState.segments.splice(drag.segIdx, 1, [], []);
-    await rerouteAround(drag.insertAt, useTrek ? 'trekking' : null);
+    const origSeg = drag.segRef;
+    const origProf = origSeg?._profile || dState.profile;
+    const origAvoidMw = origSeg?._avoidMotorways;
+    const hasLeftAnchor = Array.isArray(origSeg) && drag.leftAnchorLocal > 0;
+    const hasRightAnchor = Array.isArray(origSeg) && drag.rightAnchorLocal < origSeg.length - 1;
+
+    const newWps = [];
+    const newSegs = [];
+    if(hasLeftAnchor){
+      const leftKept = origSeg.slice(0, drag.leftAnchorLocal + 1);
+      leftKept._profile = origProf;
+      if(origAvoidMw !== undefined) leftKept._avoidMotorways = origAvoidMw;
+      if(origSeg._hasBrouterTags) leftKept._hasBrouterTags = true;
+      newWps.push({ lat: drag.prevWp.lat, lon: drag.prevWp.lon });
+      newSegs.push(leftKept);
+    }
+    const draggedWpLocalPos = newWps.length;
+    newWps.push({ lat: drag.latlng.lat, lon: drag.latlng.lng });
+    const leftPlaceholder = []; leftPlaceholder._profile = origProf;
+    const rightPlaceholder = []; rightPlaceholder._profile = origProf;
+    newSegs.push(leftPlaceholder, rightPlaceholder);
+    if(hasRightAnchor){
+      const rightKept = origSeg.slice(drag.rightAnchorLocal);
+      rightKept._profile = origProf;
+      if(origAvoidMw !== undefined) rightKept._avoidMotorways = origAvoidMw;
+      if(origSeg._hasBrouterTags) rightKept._hasBrouterTags = true;
+      newWps.push({ lat: drag.nextWp.lat, lon: drag.nextWp.lon });
+      newSegs.push(rightKept);
+    }
+
+    dState.waypoints.splice(drag.insertAt, 0, ...newWps);
+    dState.segments.splice(drag.segIdx, 1, ...newSegs);
+    const draggedWpIdx = drag.insertAt + draggedWpLocalPos;
+    await rerouteAround(draggedWpIdx, useTrek ? 'trekking' : null);
   });
 
   function renderDrawMapLayers(){
@@ -11851,7 +12108,21 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   });
 
   /* ---- DRAW Toolbar Controls ---- */
-  elProfile.addEventListener('change', ()=>{ dState.profile = elProfile.value; });
+  function syncAvoidMotorwaysUi(){
+    const isCar = dState.profile.startsWith('car-');
+    if(elAvoidMotorwaysWrap) elAvoidMotorwaysWrap.style.display = isCar ? 'flex' : 'none';
+    if(elAvoidMotorways) elAvoidMotorways.checked = !!dState.avoidMotorways;
+  }
+  elProfile.addEventListener('change', ()=>{
+    dState.profile = elProfile.value;
+    if(dState.profile === 'car-eco') dState.avoidMotorways = true;
+    else if(dState.profile === 'car-fast') dState.avoidMotorways = false;
+    syncAvoidMotorwaysUi();
+  });
+  elAvoidMotorways?.addEventListener('change', ()=>{
+    dState.avoidMotorways = !!elAvoidMotorways.checked;
+  });
+  syncAvoidMotorwaysUi();
   elSlopeBtn.addEventListener('click', buildSlopeMapForViewport);
   elSlopeClear.addEventListener('click', clearSlopeOverlay);
   elSlopeMinSlider.addEventListener('input', ()=>{
@@ -11976,9 +12247,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     initMap();
     pushDrawUndo();
     elRouteName.value = baseName || 'percorso';
-    const first = parsed.pts[0], last = parsed.pts[parsed.pts.length-1];
-    dState.waypoints = [{ lat:first.lat, lon:first.lon }, { lat:last.lat, lon:last.lon }];
-    dState.segments = [parsed.pts];
+    const anchored = anchorWaypointsAlongPolyline(parsed.pts, 6000);
+    dState.waypoints = anchored.waypoints;
+    dState.segments = anchored.segments;
     rebuildDrawTrack();
     if(dRouteLine){
       const b = dRouteLine.getBounds();
@@ -12043,8 +12314,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       return {
         name: elRouteName.value.trim(),
         profile: dState.profile,
+        avoidMotorways: !!dState.avoidMotorways,
         waypoints: JSON.parse(JSON.stringify(dState.waypoints)),
         segments: JSON.parse(JSON.stringify(dState.segments)),
+        segmentMeta: extractSegMeta(dState.segments),
         firstPt: { lat: dState.track[0].lat, lon: dState.track[0].lon },
         lastPt: { lat: dState.track[dState.track.length-1].lat, lon: dState.track[dState.track.length-1].lon },
         distanceKm: st.distKm,
@@ -12055,18 +12328,31 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       initMap();
       if(!opts.silent) pushDrawUndo();
       if(drawData && Array.isArray(drawData.segments) && drawData.segments.length){
-        dState.waypoints = JSON.parse(JSON.stringify(drawData.waypoints || []));
-        dState.segments = JSON.parse(JSON.stringify(drawData.segments));
+        const rawWps = JSON.parse(JSON.stringify(drawData.waypoints || []));
+        const rawSegs = JSON.parse(JSON.stringify(drawData.segments));
         if(drawData.profile){
           dState.profile = drawData.profile;
           elProfile.value = drawData.profile;
         }
+        if(drawData.avoidMotorways !== undefined){
+          dState.avoidMotorways = !!drawData.avoidMotorways;
+        } else {
+          dState.avoidMotorways = (dState.profile === 'car-eco');
+        }
+        syncAvoidMotorwaysUi();
+        if(rawSegs.length === 1 && rawWps.length <= 2 && rawSegs[0].length >= 12){
+          const anchored = anchorWaypointsAlongPolyline(rawSegs[0], 6000);
+          dState.waypoints = anchored.waypoints;
+          dState.segments = anchored.segments;
+        } else {
+          dState.waypoints = rawWps;
+          dState.segments = attachSegMeta(rawSegs, drawData.segmentMeta);
+        }
         elRouteName.value = drawData.name || '';
       } else if(Array.isArray(fallbackPts) && fallbackPts.length >= 2){
-        const cleanPts = fallbackPts.map(p=>({ lat:p.lat, lon:p.lon, ele:Number.isFinite(p.ele)?p.ele:0 }));
-        const first = cleanPts[0], last = cleanPts[cleanPts.length-1];
-        dState.waypoints = [{ lat:first.lat, lon:first.lon }, { lat:last.lat, lon:last.lon }];
-        dState.segments = [cleanPts];
+        const anchored = anchorWaypointsAlongPolyline(fallbackPts, 6000);
+        dState.waypoints = anchored.waypoints;
+        dState.segments = anchored.segments;
         if(drawData && drawData.name) elRouteName.value = drawData.name;
       } else {
         return false;
@@ -12149,6 +12435,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   let trackPreviewMap = null;
   let trackPreviewBaseLayer = null;
   let trackPreviewLayers = [];
+  let trackPreviewLabelGroup = null;
+  let trackPreviewLabelSpecs = [];
 
   const elSaveOpenBtn = document.getElementById('archiveSaveOpenBtn');
   const elCountBadge = document.getElementById('archiveCountBadge');
@@ -12928,8 +13216,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const cleanDraw = drawData ? {
       name: drawData.name,
       profile: drawData.profile,
+      avoidMotorways: drawData.avoidMotorways,
       waypoints: drawData.waypoints,
-      segments: drawData.segments
+      segments: drawData.segments,
+      segmentMeta: drawData.segmentMeta
     } : null;
 
     let primary = (activeEnv === 'sculpt') ? 'paint' : (activeEnv === 'archive' ? lastWorkEnv : activeEnv);
@@ -13560,7 +13850,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       elTourMapEl.appendChild(tourCompassEl);
     }
     tourMap.on('zoomend moveend', ()=>{
-      if((isGiroSdsMapStyle() || isAlpesMapStyle()) && tourLabelSpecs.length) layoutEditorialCityLabels();
+      if(tourLabelSpecs.length) layoutEditorialCityLabels();
     });
   }
 
@@ -13888,6 +14178,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           markers.push(finBadge);
         }
       } else {
+        const isFirstStage = (sIdx === 0);
+        const isLastStage = (sIdx === validStages.length - 1);
+        registerCityNode(latlngs[0][0], latlngs[0][1], st.rec.startCity || st.rec.title, isFirstStage ? 10 : 5, isFirstStage, isFirstStage ? 'start' : '');
+        registerCityNode(latlngs[latlngs.length - 1][0], latlngs[latlngs.length - 1][1], st.rec.endCity || st.rec.title, isLastStage ? 10 : 6, isLastStage, isLastStage ? 'end' : '');
+
         const startPin = L.marker(latlngs[0], {
           icon: L.divIcon({
             className:'',
@@ -13927,17 +14222,15 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       }
     }
 
-    tourLabelSpecs = (isSds || isAlp) ? cityNodes : [];
+    tourLabelSpecs = cityNodes;
 
     if(fit && allBounds.length){
       const combined = allBounds.reduce((acc, b)=> acc.extend(b), L.latLngBounds(allBounds[0]));
       if(combined.isValid()){
-        tourMap.fitBounds(combined.pad((isSds || isAlp) ? 0.14 : 0.08), { animate:false });
+        tourMap.fitBounds(combined.pad(0.14), { animate:false });
       }
     }
-    if(isSds || isAlp){
-      requestAnimationFrame(()=> layoutEditorialCityLabels());
-    }
+    requestAnimationFrame(()=> layoutEditorialCityLabels());
   }
 
   /* ---- Render Archive Tracks List (Left Column) ---- */
@@ -13989,10 +14282,13 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     return { countryCode: codes.join('/'), country: names.join(' / ') };
   }
 
-  function selectArchiveItem(kind, id, fitMap=true){
+  function selectArchiveItem(kind, id, fitMap=true, opts={}){
     selectedItem = { kind, id };
     if(kind === 'tour') activeTourId = id;
     highlightedStageUid = null;
+    if(!opts.fromPopState){
+      window.pushAppHistory?.('archive', { kind, id });
+    }
     renderArchivePage(fitMap);
   }
 
@@ -14290,16 +14586,86 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
   }
 
+  function layoutTrackPreviewCityLabels(){
+    if(!trackPreviewMap || !trackPreviewLabelGroup) return;
+    trackPreviewLabelGroup.clearLayers();
+    if(!trackPreviewLabelSpecs.length) return;
+    const mapSz = trackPreviewMap.getSize();
+    if(!mapSz || mapSz.x < 40 || mapSz.y < 40) return;
+
+    const placedBoxes = [];
+    const overlaps = (a, b, pad=4)=> a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+    const sorted = trackPreviewLabelSpecs.slice().sort((a,b)=> b.prio - a.prio);
+
+    for(const sp of sorted){
+      const pt = trackPreviewMap.latLngToContainerPoint([sp.lat, sp.lon]);
+      if(pt.x < -20 || pt.x > mapSz.x + 20 || pt.y < -20 || pt.y > mapSz.y + 20) continue;
+      const txt = sp.label;
+      const charW = sp.isGrand ? 7.6 : 6.4;
+      const lw = Math.max(44, Math.round(txt.length * charW + (sp.isGrand ? 22 : 16)));
+      const lh = sp.isGrand ? 22 : 18;
+      const candOffsets = [
+        [ 14, -18], [ 14,  16], [-lw - 14, -18], [-lw - 14,  16],
+        [-lw / 2, -26], [-lw / 2,  18], [ 18, -32], [-lw - 18, -32],
+        [ 18,  28], [-lw - 18,  28], [-lw / 2, -40], [-lw / 2,  34]
+      ];
+      let chosen = null;
+      for(const [ox, oy] of candOffsets){
+        const bx = pt.x + ox, by = pt.y + oy - lh / 2;
+        if(bx < 6 || bx + lw > mapSz.x - 6 || by < 6 || by + lh > mapSz.y - 6) continue;
+        const rect = { x: bx, y: by, w: lw, h: lh };
+        if(!placedBoxes.some(pb=>overlaps(rect, pb, 4))){
+          chosen = { rect, cx: bx + lw / 2, cy: by + lh / 2 };
+          break;
+        }
+      }
+      if(!chosen && sp.isGrand){
+        const bx = Math.max(6, Math.min(mapSz.x - lw - 6, pt.x + 14));
+        const by = Math.max(6, Math.min(mapSz.y - lh - 6, pt.y - 18));
+        chosen = { rect: { x: bx, y: by, w: lw, h: lh }, cx: bx + lw / 2, cy: by + lh / 2 };
+      }
+      if(!chosen) continue;
+      placedBoxes.push(chosen.rect);
+
+      const distPx = Math.hypot(chosen.cx - pt.x, chosen.cy - pt.y);
+      const lblLatLng = trackPreviewMap.containerPointToLatLng([chosen.cx, chosen.cy]);
+      if(distPx > 20){
+        const edgeX = Math.max(chosen.rect.x, Math.min(chosen.rect.x + chosen.rect.w, pt.x));
+        const edgeY = Math.max(chosen.rect.y, Math.min(chosen.rect.y + chosen.rect.h, pt.y));
+        const edgeLL = trackPreviewMap.containerPointToLatLng([edgeX, edgeY]);
+        L.polyline([[sp.lat, sp.lon], edgeLL], { color:'#0f172a', weight:1.2, opacity:0.82, interactive:false }).addTo(trackPreviewLabelGroup);
+      }
+
+      const cls = `alpes-city-lbl${sp.isGrand ? ' grand' : ''}${sp.grandKind === 'start' ? ' grand-start' : (sp.grandKind === 'end' ? ' grand-end' : '')}`;
+      L.marker(lblLatLng, {
+        interactive:false,
+        zIndexOffset: sp.isGrand ? 900 : 450,
+        icon: L.divIcon({
+          className:'',
+          html:`<span class="${cls}"><span class="ac-dot"></span>${escapeHtml(txt)}</span>`,
+          iconSize:[lw, lh],
+          iconAnchor:[lw / 2, lh / 2]
+        })
+      }).addTo(trackPreviewLabelGroup);
+    }
+  }
+
   function ensureTrackPreviewMap(){
     if(trackPreviewMap || !elTrackPrevMapEl) return;
     trackPreviewMap = L.map(elTrackPrevMapEl, { zoomControl:true, attributionControl:false, wheelDebounceTime:10, wheelPxPerZoomLevel:38, zoomSnap:0.5, zoomDelta:1 });
     setTrackPreviewBasemap(elTrackPrevBasemapSel?.value || 'GoogleTerrain');
     trackPreviewMap.setView([43.5, 11.5], 6);
+    trackPreviewLabelGroup = L.layerGroup().addTo(trackPreviewMap);
+    trackPreviewMap.on('zoomend moveend', ()=>{
+      if(trackPreviewLabelSpecs.length) layoutTrackPreviewCityLabels();
+    });
   }
 
   function clearTrackPreviewMapLayers(){
     trackPreviewLayers.forEach(l=>{ try{ l.remove(); }catch(_){} });
     trackPreviewLayers = [];
+    trackPreviewLabelSpecs = [];
+    if(trackPreviewLabelGroup) trackPreviewLabelGroup.clearLayers();
   }
 
   function renderTrackPreviewMap(rec, fit=true){
@@ -14366,18 +14732,45 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       }
     }
 
+    const lblSpecs = [];
+    const sCity = (rec.startCity && rec.startCity !== '—') ? rec.startCity : (pd?.labels?.start && pd.labels.start.toUpperCase() !== 'START' ? pd.labels.start : '');
+    const eCity = (rec.endCity && rec.endCity !== '—') ? rec.endCity : (pd?.labels?.finish && pd.labels.finish.toUpperCase() !== 'FINISH' ? pd.labels.finish : '');
+    const sameEnd = haversine(latlngs[0][0], latlngs[0][1], latlngs[latlngs.length-1][0], latlngs[latlngs.length-1][1]) < 2500;
+    if(sCity) lblSpecs.push({ lat: latlngs[0][0], lon: latlngs[0][1], label: sCity, prio: 10, isGrand: true, grandKind: 'start' });
+    if(eCity && (!sameEnd || eCity.toLowerCase() !== sCity.toLowerCase())){
+      lblSpecs.push({ lat: latlngs[latlngs.length-1][0], lon: latlngs[latlngs.length-1][1], label: eCity, prio: 10, isGrand: true, grandKind: 'end' });
+    }
+    if(pd && Array.isArray(pd.points) && pd.points.length >= 2){
+      const climbNodes = [];
+      for(const c of (pd.climbs || [])){
+        const ep = pd.points[c.endIdx];
+        if(!ep) continue;
+        const kom = parseKom(c.name);
+        const rawNm = (kom ? kom.label : c.name || '').trim();
+        if(!rawNm) continue;
+        const tierPrio = kom ? (kom.tier==='HC' ? 8 : (kom.tier==='1' ? 7 : (kom.tier==='2' ? 6 : 5))) : 4;
+        climbNodes.push({ lat: ep.lat, lon: ep.lon, label: rawNm, prio: tierPrio, isGrand: false, grandKind: '' });
+      }
+      climbNodes.sort((a,b)=> b.prio - a.prio);
+      for(const cn of climbNodes.slice(0, 4)){
+        if(!lblSpecs.some(x=> haversine(x.lat, x.lon, cn.lat, cn.lon) < 2500)) lblSpecs.push(cn);
+      }
+    }
+    trackPreviewLabelSpecs = lblSpecs;
+
     setTimeout(()=>{
       trackPreviewMap.invalidateSize({ animate:false });
       if(fit){
         const b = line.getBounds();
-        if(b.isValid()) trackPreviewMap.fitBounds(b.pad(0.08), { animate:false });
+        if(b.isValid()) trackPreviewMap.fitBounds(b.pad(0.14), { animate:false });
       }
-    }, 40);
+      requestAnimationFrame(()=> layoutTrackPreviewCityLabels());
+    }, 45);
   }
 
   function buildTrackPreviewElevationSvg(rec){
     const pts = extractRawPointsFromRecord(rec);
-    const W = 680, H = 132, padL = 40, padR = 14, padT = 14, padB = 22;
+    const W = 680, H = 166, padL = 44, padR = 16, padT = 18, padB = 24;
     const pw = W - padL - padR, ph = H - padT - padB;
     if(pts.length < 2){
       return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#94a3b8" font-size="12">Nessun profilo altimetrico disponibile</text></svg>`;
@@ -16142,6 +16535,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     loadRecordInDraw,
     loadRecordInPaint,
     importJsonObject,
+    getSelectedItem(){ return selectedItem ? { kind: selectedItem.kind, id: selectedItem.id } : null; },
+    applyHistorySelection(sel){
+      if(!sel || !sel.kind || !sel.id){ onActivate(); return; }
+      selectArchiveItem(sel.kind, sel.id, true, { fromPopState: true });
+    },
     clearActiveTrack(){
       activeArchiveId = null;
       renderArchiveList();
