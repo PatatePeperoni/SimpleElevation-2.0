@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.50 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.51 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -485,6 +485,36 @@
   .arch-env-pill.draw{background:#e0f2fe;color:#0369a1}
   .arch-env-pill.paint{background:#fce7f3;color:#be185d}
   .arch-env-pill.both{background:#dcfce7;color:#15803d}
+  .arch-kind-pill{font-size:9.5px;font-weight:800;padding:1.5px 6.5px;border-radius:999px;letter-spacing:.35px;text-transform:uppercase;display:inline-flex;align-items:center;gap:3px}
+  .arch-kind-pill.kind-track{background:rgba(14,165,233,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.30)}
+  .arch-kind-pill.kind-tour{background:rgba(255,45,150,.18);color:#f9a8d4;border:1px solid rgba(255,45,150,.38)}
+  body.theme-light .arch-kind-pill.kind-track{background:#e0f2fe;color:#0369a1;border-color:#bae6fd}
+  body.theme-light .arch-kind-pill.kind-tour{background:#fce7f3;color:#be185d;border-color:#fbcfe8}
+  .arch-row{cursor:pointer}
+  .arch-row.is-selected{border-color:#ff2d96 !important;background:rgba(255,45,150,.10) !important;box-shadow:0 0 0 2px rgba(255,45,150,.18)}
+  body.theme-light .arch-row.is-selected{background:#fdf2f8 !important}
+  .arch-row.arch-kind-tour{border-left:3.5px solid #ff2d96}
+  .track-prev-meta-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 0.85fr;gap:8px;align-items:end}
+  .track-prev-meta-grid label{margin-bottom:3px;font-size:10.5px;font-weight:600}
+  .track-prev-meta-grid input{padding:6px 9px;font-size:12.5px;font-weight:600;border-radius:9px}
+  .track-prev-elev-box{border:1px solid var(--border);border-radius:12px;background:#ffffff;padding:8px 10px 6px;overflow:hidden;cursor:pointer;transition:border-color .15s, box-shadow .15s}
+  .track-prev-elev-box:hover{border-color:#ff2d96;box-shadow:0 4px 14px rgba(255,45,150,.14)}
+  .track-prev-elev-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:11px;font-weight:700;color:#475569}
+  .track-prev-elev-box svg{display:block;width:100%;height:auto}
+  #trackPreviewMap{height:290px;width:100%;background:#ffffff;position:relative}
+  .tour-map-box.expanded #trackPreviewMap{height:470px}
+  .tour-map-box.collapsed #trackPreviewMap{display:none}
+  .track-prev-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .track-prev-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)}
+  .track-prev-chip .tpc-cat{font-family:Montserrat,Inter,sans-serif;font-weight:800;font-size:9.5px;padding:1px 5px;border-radius:999px;background:#2c7be5;color:#fff}
+  .track-prev-chip .tpc-cat.hc{background:#e11d48}
+  .track-prev-chip .tpc-cat.pave{background:#7e22ce}
+  .track-prev-chip .tpc-cat.gravel{background:#d97706}
+  .track-prev-addtour-wrap{display:inline-flex;align-items:center;gap:4px}
+  .track-prev-addtour-wrap select{width:auto;max-width:155px;padding:4px 7px;font-size:11px;border-radius:7px}
+  .loop-active-pill{display:none;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--text);font-size:11px;font-weight:700}
+  .loop-active-pill.show{display:flex}
+  @media (max-width: 760px){ .track-prev-meta-grid{grid-template-columns:1fr 1fr} }
   .arch-intour-pill{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8}
   .arch-nat-pill{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1;white-space:nowrap}
   .arch-cities{min-width:0;font-size:11.5px;color:#334155;font-weight:600;display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px}
@@ -943,7 +973,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.50</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.51</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -1333,7 +1363,11 @@
               <button id="loopAll" class="ghost" disabled style="padding:6px 8px;font-size:11.5px" title="Ripete l'intero percorso (per GPX di un singolo giro)">Ripeti tutto</button>
               <button id="loopPart" class="ghost" disabled style="padding:6px 8px;font-size:11.5px" title="Seleziona inizio e fine del tratto da ripetere">Porzione…</button>
             </div>
-            <div class="muted" style="font-size:11px;line-height:1.35">"Porzione": clicca inizio e fine sul grafico o mappa. Mantiene e ripete le marcature su ogni giro.</div>
+            <div id="loopActivePill" class="loop-active-pill">
+              <span id="loopActiveText"></span>
+              <button id="loopClearBtn" type="button" class="sv-mini danger" style="padding:2px 6px;font-size:10px" title="Rimuovi la memoria del circuito (le modifiche in DRAW non lo ripeteranno più)">✕ Rimuovi</button>
+            </div>
+            <div class="muted" style="font-size:11px;line-height:1.35">"Porzione": clicca inizio e fine sul grafico o mappa. Mantiene e ripete marcature e circuito anche se modifichi la traccia in DRAW.</div>
           </div>
         </div>
 
@@ -1728,26 +1762,26 @@
   </div>
 </div>
 
-<!-- ==================== ENVIRONMENT 4: ARCHIVIO & GIRI A TAPPE ==================== -->
+<!-- ==================== ENVIRONMENT 4: ARCHIVIO UNIFICATO (TAPPE & GIRI) ==================== -->
 <section id="archiveView" class="env-view">
-  <!-- Left Column: Saved Tracks / Stages Library -->
+  <!-- Left Column: Unified Tappe & Giri List -->
   <div class="col archive-left">
     <section class="card" style="height:100%">
       <header class="arch-page-head">
-        <h2><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Tracce &amp; Tappe <span id="archiveModalCount" class="arch-badge">0</span></h2>
-        <div id="archiveFilterBar" class="arch-filter-pills" role="group" aria-label="Filtra per ambiente">
-          <button type="button" class="arch-fpill active" data-arch-filter="all">Tutte</button>
-          <button type="button" class="arch-fpill" data-arch-filter="draw">DRAW</button>
-          <button type="button" class="arch-fpill" data-arch-filter="paint">PAINT</button>
+        <h2><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Archivio <span id="archiveModalCount" class="arch-badge">0</span></h2>
+        <div id="archiveFilterBar" class="arch-filter-pills" role="group" aria-label="Filtra elementi archivio">
+          <button type="button" class="arch-fpill active" data-arch-filter="all">Tutti</button>
+          <button type="button" class="arch-fpill" data-arch-filter="tracks">Tappe</button>
+          <button type="button" class="arch-fpill" data-arch-filter="tours">Giri</button>
         </div>
       </header>
       <div class="content" style="display:flex;flex-direction:column;gap:9px;min-height:0;overflow-y:auto;flex:1 1 auto;padding:10px 12px">
         <div class="arch-toolbar">
-          <input id="archiveSearchInput" type="search" placeholder="Cerca per titolo, città o paese…" />
+          <input id="archiveSearchInput" type="search" placeholder="Cerca tappa, giro, città o paese…" />
           <select id="archiveCountryFilter" aria-label="Filtra per paese" title="Filtra per nazionalità">
             <option value="">Tutti i paesi</option>
           </select>
-          <select id="archiveSortSelect" aria-label="Ordina tracce">
+          <select id="archiveSortSelect" aria-label="Ordina archivio">
             <option value="recent" selected>Più recenti</option>
             <option value="title">Titolo (A → Z)</option>
             <option value="km_desc">Km (decrescente)</option>
@@ -1780,11 +1814,12 @@
 
   <div class="resizer" id="archiveResizer"></div>
 
-  <!-- Right Column: Stage Race / Giro Builder -->
+  <!-- Right Column: Context-Aware Preview (Giro OR Traccia) -->
   <div class="col archive-right">
     <section class="card" style="height:100%">
-      <header class="arch-page-head">
-        <h2><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg> Giri a Tappe <span id="tourCountBadge" class="arch-badge">0</span></h2>
+      <!-- Header when a GIRO is selected (or empty) -->
+      <header id="tourPaneHeader" class="arch-page-head">
+        <h2><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg> Giro a Tappe <span id="tourCountBadge" class="arch-badge">0</span></h2>
         <div class="tour-selector-bar">
           <select id="tourSelect" aria-label="Seleziona un Giro salvato"></select>
           <button id="tourNewBtn" type="button" class="sv-mini" title="Crea un nuovo Giro">+ Nuovo</button>
@@ -1793,15 +1828,31 @@
         </div>
       </header>
 
-      <div id="tourEmptyState" class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex:1 1 auto;text-align:center;padding:30px">
-        <div style="width:58px;height:58px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);display:flex;align-items:center;justify-content:center"><svg class="ico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></div>
-        <div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:17px;color:var(--text)">Componi il tuo Giro a Tappe</div>
-        <div class="muted" style="max-width:410px;line-height:1.5;font-size:13px">
-          Crea un Giro (es. <em>Giro d'Italia</em>, <em>Tour de France</em> o una corsa a tappe personalizzata) e combina le tappe dall'archivio a sinistra con un clic su <strong>+ Giro</strong>. Potrai riordinarle, inserire giorni di riposo, vedere l'intero percorso su mappa e scaricare la scheda riepilogativa o il GPX completo.
+      <!-- Header when a TRACCIA is selected -->
+      <header id="trackPaneHeader" class="arch-page-head" style="display:none">
+        <h2 style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><polyline points="14 7 21 7 21 14"/></svg> <span id="trackPrevHeadTitle">Anteprima Tappa</span> <span id="trackPrevHeadFlag"></span></h2>
+        <div class="tour-selector-bar">
+          <div class="track-prev-addtour-wrap">
+            <select id="trackPrevTargetTourSel" aria-label="Giro di destinazione" style="display:none"></select>
+            <button id="trackPrevAddToTourBtn" type="button" class="sv-mini" style="background:#ff2d96;border-color:#e11d78;color:#fff;font-weight:700" title="Aggiungi questa tappa a un Giro">+ Giro</button>
+          </div>
+          <button id="trackPrevOpenDrawBtn" type="button" class="sv-mini open-draw" title="Apri e modifica il tracciato su mappa in DRAW">Apri in DRAW</button>
+          <button id="trackPrevOpenPaintBtn" type="button" class="sv-mini open-paint" title="Apri altimetria e marcature in PAINT">Apri in PAINT</button>
+          <button id="trackPrevDelBtn" type="button" class="sv-mini danger" title="Elimina questa tappa dall'archivio"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
-        <button id="tourEmptyCreateBtn" type="button" class="pink">+ Crea il primo Giro</button>
+      </header>
+
+      <!-- Empty state -->
+      <div id="tourEmptyState" class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex:1 1 auto;text-align:center;padding:30px">
+        <div style="width:58px;height:58px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);display:flex;align-items:center;justify-content:center"><svg class="ico" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+        <div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:17px;color:var(--text)">Seleziona una tappa o un Giro</div>
+        <div class="muted" style="max-width:420px;line-height:1.5;font-size:13px">
+          Clicca una <strong>tappa</strong> o un <strong>Giro</strong> nell'elenco a sinistra per visualizzarne statistiche, altimetria, planimetria e opzioni di download, oppure crea un nuovo Giro a tappe.
+        </div>
+        <button id="tourEmptyCreateBtn" type="button" class="pink">+ Crea un nuovo Giro</button>
       </div>
 
+      <!-- GIRO Preview & Builder Body (unchanged style!) -->
       <div id="tourEditorBody" class="content" style="display:none;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;flex:1 1 auto;padding:11px 14px">
         <div class="tour-meta-grid">
           <div>
@@ -1880,6 +1931,7 @@
         <div id="tourStagesList" class="tour-stages-list"></div>
       </div>
 
+      <!-- GIRO Export Footer -->
       <div id="tourExportBar" class="tour-export-bar" style="display:none">
         <div class="tour-export-group">
           <button id="tourExportZipPngBtn" type="button" class="pink" disabled title="Scarica ZIP completo: scheda, planimetria generale, tutte le altimetrie e tutti gli SCULPT flaggati in PNG"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 9.4l-9-5.19"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> ZIP Giro (PNG)</button>
@@ -1892,6 +1944,79 @@
           <button id="tourExportGpxBtn" type="button" class="ghost" disabled title="Esporta tutte le tappe unite in un unico file GPX multi-traccia"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> GPX</button>
           <button id="tourExportJsonBtn" type="button" class="ghost" disabled title="Esporta questo Giro + tutte le sue tappe in un file JSON portabile"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> JSON</button>
           <button id="tourCopyTableBtn" type="button" class="ghost" disabled title="Copia la tabella delle tappe e i totali negli appunti"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Tabella</button>
+        </div>
+      </div>
+
+      <!-- TRACCIA Preview Body (matching Giro style!) -->
+      <div id="trackPreviewBody" class="content" style="display:none;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;flex:1 1 auto;padding:11px 14px">
+        <div class="track-prev-meta-grid">
+          <div>
+            <label for="trackPrevTitleInput">Titolo tappa / traccia</label>
+            <input id="trackPrevTitleInput" type="text" placeholder="Es. Tappa 5 · Ronse" />
+          </div>
+          <div>
+            <label for="trackPrevStartInput">Partenza</label>
+            <input id="trackPrevStartInput" type="text" placeholder="Città partenza" />
+          </div>
+          <div>
+            <label for="trackPrevEndInput">Arrivo</label>
+            <input id="trackPrevEndInput" type="text" placeholder="Città arrivo" />
+          </div>
+          <div>
+            <label for="trackPrevCountryInput">Paese</label>
+            <input id="trackPrevCountryInput" type="text" list="countryDatalist" placeholder="Es. Italia" />
+          </div>
+        </div>
+
+        <div id="trackPrevKpiGrid" class="tour-kpi-grid"></div>
+
+        <div id="trackPrevElevBox" class="track-prev-elev-box" title="Clicca per aprire questa altimetria in PAINT">
+          <div class="track-prev-elev-head">
+            <span>Profilo altimetrico</span>
+            <span id="trackPrevElevMeta" style="font-weight:600;color:#64748b"></span>
+          </div>
+          <div id="trackPrevElevSvgWrap"></div>
+        </div>
+
+        <div id="trackPrevMapBox" class="tour-map-box">
+          <div class="tour-map-bar">
+            <span><svg class="ico" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> Planimetria della traccia</span>
+            <div class="tour-map-acts">
+              <select id="trackPrevBasemapSel" aria-label="Basemap planimetria traccia">
+                <option value="GoogleTerrain" selected>Google Terreno</option>
+                <option value="GiroRelief">Rilievo Giro (SDS)</option>
+                <option value="GoogleStreets">Google Strade</option>
+                <option value="OSM">OpenStreetMap</option>
+                <option value="CyclOSM">CyclOSM</option>
+                <option value="OpenTopoMap">OpenTopoMap</option>
+              </select>
+              <button id="trackPrevMapExpandBtn" type="button" class="sv-mini" title="Ingrandisci o riduci la mappa">⤢</button>
+              <button id="trackPrevMapFitBtn" type="button" class="sv-mini" title="Inquadra l'intera traccia">⊡ Fit</button>
+              <button id="trackPrevMapToggleBtn" type="button" class="sv-mini" title="Mostra o nascondi la mappa">▾ Mappa</button>
+            </div>
+          </div>
+          <div id="trackPreviewMap"></div>
+        </div>
+
+        <div id="trackPrevDetailsSec" style="display:none;flex-direction:column;gap:6px">
+          <div class="tour-stages-head">
+            <h3>Salite, settori &amp; Giri collegati</h3>
+          </div>
+          <div id="trackPrevChips" class="track-prev-chips"></div>
+        </div>
+      </div>
+
+      <!-- TRACCIA Download / Export Footer -->
+      <div id="trackExportBar" class="tour-export-bar" style="display:none">
+        <div class="tour-export-group">
+          <button id="trackExpPackBtn" type="button" class="pink" title="Scarica ZIP con l'altimetria PAINT e tutti gli SCULPT flaggati in PNG"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 9.4l-9-5.19"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Pack PNG (ZIP)</button>
+          <button id="trackExpMapPngBtn" type="button" class="ghost" title="Esporta la planimetria di questa traccia in PNG"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> Planimetria PNG</button>
+        </div>
+        <div class="tour-export-group">
+          <button id="trackExpPaintPngBtn" type="button" class="ghost" title="Esporta l'altimetria in PNG">Altimetria PNG</button>
+          <button id="trackExpPaintSvgBtn" type="button" class="ghost" title="Esporta l'altimetria in SVG">Altimetria SVG</button>
+          <button id="trackExpGpxBtn" type="button" class="ghost" title="Scarica file GPX"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> GPX</button>
+          <button id="trackExpJsonBtn" type="button" class="ghost" title="Scarica file JSON completo"><svg class="ico" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> JSON</button>
         </div>
       </div>
     </section>
@@ -1998,12 +2123,16 @@ function syncDrawToPaintIfNeeded(opts={}){
   const res = loadPointsIntoPaint(dData.points, [], dData.name || 'percorso', { preserveMarkers: true });
   __lastSyncedDrawSig = drawSig;
   paintMapNeedsFit = true;
-  if(res && res.totalOld > 0){
-    const dropped = res.totalOld - res.kept;
-    const msg = dropped === 0
-      ? `Traccia aggiornata · ${res.kept}/${res.totalOld} marcatori mantenuti`
-      : `Traccia aggiornata · ${res.kept}/${res.totalOld} marcatori mantenuti (${dropped} fuori percorso)`;
-    window.showAppToast?.(msg, 3400);
+  const loopTxt = (res && res.preservedLoops > 0) ? ` · circuito conservato (${res.preservedLaps} giri)` : '';
+  if(res && (res.totalOld > 0 || res.preservedLoops > 0)){
+    const dropped = Math.max(0, res.totalOld - res.kept);
+    let msg = `Traccia aggiornata${loopTxt}`;
+    if(res.totalOld > 0){
+      msg += dropped === 0
+        ? ` · ${res.kept}/${res.totalOld} marcatori mantenuti`
+        : ` · ${res.kept}/${res.totalOld} marcatori mantenuti (${dropped} fuori percorso)`;
+    }
+    window.showAppToast?.(msg, 3600);
   } else if(!opts.silent){
     window.showAppToast?.(hadPaintPts ? 'Traccia sincronizzata da DRAW' : 'Percorso caricato automaticamente da DRAW', 2200);
   }
@@ -2228,7 +2357,7 @@ function computeRealElevationStats(pts, tunnels=[]){
   return { distKm: dMax / 1000, gain: Math.round(gain), loss: Math.round(loss), maxEle: Math.round(maxEle) };
 }
 
-const state={ points:[], tunnels:[], profileElevations:[], metricElevations:[], hoverIndex:null, selectingTunnel:false, minEle:0, maxEle:0, climbs:[], pois:[], gravels:[], vExag:0.5, viewStart:0, viewEnd:1, yStep:100, baselinePad:100, namedWaypoints:[], selecting:null, selectingPoi:false, selectingGravel:false, climbAutofill:false, tempStart:null, autoReplicate:true, syncEdits:true, poiAutofillComune:true, summitMagnet:true, loopMode:false, focusClimbIndex:null, focusPoiIndex:null, focusGravelIndex:null, fillColor:COLORS.fill, lineColor:COLORS.pink, noProfileFill:false, noProfileLine:false, climbColor:COLORS.green, climbFillColor:COLORS.green, climbOverlayMode:'solid', startOffset:0, finishOffset:0, showKom:true, showSprint:true, template:'classic', projectName:'elevation' };
+const state={ points:[], tunnels:[], loopSpecs:[], profileElevations:[], metricElevations:[], hoverIndex:null, selectingTunnel:false, minEle:0, maxEle:0, climbs:[], pois:[], gravels:[], vExag:0.5, viewStart:0, viewEnd:1, yStep:100, baselinePad:100, namedWaypoints:[], selecting:null, selectingPoi:false, selectingGravel:false, climbAutofill:false, tempStart:null, autoReplicate:true, syncEdits:true, poiAutofillComune:true, summitMagnet:true, loopMode:false, focusClimbIndex:null, focusPoiIndex:null, focusGravelIndex:null, fillColor:COLORS.fill, lineColor:COLORS.pink, noProfileFill:false, noProfileLine:false, climbColor:COLORS.green, climbFillColor:COLORS.green, climbOverlayMode:'solid', startOffset:0, finishOffset:0, showKom:true, showSprint:true, template:'classic', projectName:'elevation' };
 let hitBoxEl=null; let guideGroup=null;
 const svg=document.getElementById('chart');
 const gpxInput=document.getElementById('gpx');
@@ -4411,7 +4540,7 @@ function handleSelectionClick(idx){
 function beginLoopMode(){ if(!state.points.length) return; blurActiveFormField(); state.selecting='start'; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=true; state.tempStart=null; setHint('Porzione da ripetere: punto di partenza (Esc per annullare)'); draw(); }
 
 const undoStack=[], redoStack=[]; const UNDO_MAX=60;
-function snapshotState(){ return { points:state.points, namedWaypoints:state.namedWaypoints, climbs:JSON.parse(JSON.stringify(state.climbs)), pois:JSON.parse(JSON.stringify(state.pois)), gravels:JSON.parse(JSON.stringify(state.gravels)), tunnels:JSON.parse(JSON.stringify(state.tunnels)), hoverIndex:state.hoverIndex, start:startLabel.value, finish:finishLabel.value, viewStart:state.viewStart, viewEnd:state.viewEnd, minEle:state.minEle, maxEle:state.maxEle, projectName:state.projectName, startOffset:state.startOffset, finishOffset:state.finishOffset, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, template:state.template }; }
+function snapshotState(){ return { points:state.points, loopSpecs:JSON.parse(JSON.stringify(state.loopSpecs||[])), namedWaypoints:state.namedWaypoints, climbs:JSON.parse(JSON.stringify(state.climbs)), pois:JSON.parse(JSON.stringify(state.pois)), gravels:JSON.parse(JSON.stringify(state.gravels)), tunnels:JSON.parse(JSON.stringify(state.tunnels)), hoverIndex:state.hoverIndex, start:startLabel.value, finish:finishLabel.value, viewStart:state.viewStart, viewEnd:state.viewEnd, minEle:state.minEle, maxEle:state.maxEle, projectName:state.projectName, startOffset:state.startOffset, finishOffset:state.finishOffset, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, template:state.template }; }
 function sameTrackPoints(a, b){
   if(a === b) return true;
   if(!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
@@ -4421,14 +4550,14 @@ function sameTrackPoints(a, b){
 }
 function restoreSnapshot(s){
   const trackUnchanged = sameTrackPoints(state.points, s.points);
-  state.points=s.points; state.namedWaypoints=s.namedWaypoints||[]; state.climbs=s.climbs; state.pois=s.pois; state.gravels=s.gravels; state.tunnels=s.tunnels||[]; state.hoverIndex=s.hoverIndex??null; state.profileElevations=[]; state.metricElevations=[]; state.viewStart=s.viewStart; state.viewEnd=s.viewEnd; state.minEle=s.minEle; state.maxEle=s.maxEle; state.projectName=s.projectName; state.startOffset=s.startOffset??state.startOffset; state.finishOffset=s.finishOffset??state.finishOffset; state.template=s.template||state.template||'classic'; syncTemplateButtons(); state.noProfileFill=s.noProfileFill??state.noProfileFill; state.noProfileLine=s.noProfileLine??state.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; startOffInput.value=state.startOffset; finishOffInput.value=state.finishOffset; startLabel.value=s.start; finishLabel.value=s.finish; state.selecting=null; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=false; state.tempStart=null; setHint(''); setButtonsEnabled(state.points.length>0);
+  state.points=s.points; state.loopSpecs=JSON.parse(JSON.stringify(s.loopSpecs||[])); state.namedWaypoints=s.namedWaypoints||[]; state.climbs=s.climbs; state.pois=s.pois; state.gravels=s.gravels; state.tunnels=s.tunnels||[]; state.hoverIndex=s.hoverIndex??null; state.profileElevations=[]; state.metricElevations=[]; state.viewStart=s.viewStart; state.viewEnd=s.viewEnd; state.minEle=s.minEle; state.maxEle=s.maxEle; state.projectName=s.projectName; state.startOffset=s.startOffset??state.startOffset; state.finishOffset=s.finishOffset??state.finishOffset; state.template=s.template||state.template||'classic'; syncTemplateButtons(); state.noProfileFill=s.noProfileFill??state.noProfileFill; state.noProfileLine=s.noProfileLine??state.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; startOffInput.value=state.startOffset; finishOffInput.value=state.finishOffset; startLabel.value=s.start; finishLabel.value=s.finish; state.selecting=null; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=false; state.tempStart=null; setHint(''); setButtonsEnabled(state.points.length>0);
   if(trackUnchanged && map && routeLayer){
     refreshMapOverlays();
     updateMapCursorAtIndex(state.hoverIndex??0, false);
   } else {
     buildMap(true);
   }
-  renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); draw();
+  renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); draw();
 }
 function pushUndo(){ undoStack.push(snapshotState()); if(undoStack.length>UNDO_MAX) undoStack.shift(); redoStack.length=0; updateUndoButtons(); }
 function doUndo(){ if(!undoStack.length) return; redoStack.push(snapshotState()); restoreSnapshot(undoStack.pop()); updateUndoButtons(); }
@@ -4440,7 +4569,7 @@ function clearAll(silent=false){
   if(!silent && (state.points.length || state.climbs.length || state.pois.length || state.gravels.length || state.tunnels.length)){
     if(!confirm('Rimuovere il GPX e tutte le marcature per ricominciare con una nuova traccia?')) return;
   }
-  state.points=[]; state.climbs=[]; state.pois=[]; state.gravels=[]; state.tunnels=[]; state.profileElevations=[]; state.metricElevations=[]; state.hoverIndex=null; state.namedWaypoints=[];
+  state.points=[]; state.climbs=[]; state.pois=[]; state.gravels=[]; state.tunnels=[]; state.loopSpecs=[]; state.profileElevations=[]; state.metricElevations=[]; state.hoverIndex=null; state.namedWaypoints=[];
   state.minEle=0; state.maxEle=0; state.viewStart=0; state.viewEnd=1;
   state.selecting=null; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=false; state.tempStart=null; setHint('');
   state.projectName='elevation';
@@ -4448,7 +4577,7 @@ function clearAll(silent=false){
   if(gpxInput) gpxInput.value='';
   if(map){ clearMarkers(mapKomMarkers); clearMarkers(mapSprintMarkers); clearMarkers(mapTunnelLayers); if(routeLayer){ routeLayer.remove(); routeLayer=null; } if(mapCursor){ mapCursor.remove(); mapCursor=null; } }
   resetUndo(); setButtonsEnabled(false);
-  renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList();
+  renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi();
   if(svg) svg.innerHTML='';
 }
 function startNewTrackFromScratch(){
@@ -4466,12 +4595,250 @@ function startNewTrackFromScratch(){
   window.showAppToast?.('Nuova traccia pronta');
 }
 document.getElementById('newTrackBtn')?.addEventListener('click', startNewTrackFromScratch);
+function updateLoopActiveUi(){
+  const pill = document.getElementById('loopActivePill');
+  const txt = document.getElementById('loopActiveText');
+  if(!pill || !txt) return;
+  const specs = Array.isArray(state.loopSpecs) ? state.loopSpecs : [];
+  if(!specs.length){
+    pill.classList.remove('show');
+    return;
+  }
+  const desc = specs.map(s=> s.full ? `Tutto ×${s.laps}` : `Circuito ×${s.laps}`).join(' + ');
+  txt.textContent = `⟳ ${desc}`;
+  pill.classList.add('show');
+}
+document.getElementById('loopClearBtn')?.addEventListener('click', ()=>{
+  if(!state.loopSpecs.length) return;
+  state.loopSpecs = [];
+  updateLoopActiveUi();
+  window.showAppToast?.('Memoria circuito rimossa (la traccia corrente resta invariata)', 2600);
+});
+
+// Auto-detect an existing repeated circuit in legacy tracks saved before v2.51
+function detectLoopSpecsFromTrack(oldPts){
+  if(!Array.isArray(oldPts) || oldPts.length < 24) return [];
+  const n = oldPts.length;
+  const totalD = oldPts[n - 1]?.d || 0;
+  if(totalD < 1200) return [];
+
+  const ptAtD = (dist)=>{
+    let lo = 0, hi = n - 1;
+    while(lo < hi){
+      const mid = (lo + hi) >> 1;
+      if(oldPts[mid].d < dist) lo = mid + 1; else hi = mid;
+    }
+    return { idx: lo, pt: oldPts[lo] };
+  };
+
+  const stepI = Math.max(1, Math.floor(n / 140));
+  let best = null;
+  for(let i = 0; i < n - 12; i += stepI){
+    const pA = oldPts[i];
+    for(let j = i + 8; j < n; j += Math.max(1, Math.floor(stepI * 0.5))){
+      const span = oldPts[j].d - pA.d;
+      if(span < 600) continue;
+      if(span > totalD * 0.55) break;
+      if(haversine(pA.lat, pA.lon, oldPts[j].lat, oldPts[j].lon) > 30) continue;
+      let bIdx = j, bDist = haversine(pA.lat, pA.lon, oldPts[j].lat, oldPts[j].lon);
+      const jLo = Math.max(i + 4, j - stepI), jHi = Math.min(n - 1, j + stepI);
+      for(let k = jLo; k <= jHi; k++){
+        const dk = haversine(pA.lat, pA.lon, oldPts[k].lat, oldPts[k].lon);
+        if(dk < bDist){ bDist = dk; bIdx = k; }
+      }
+      const L = bIdx - i;
+      const loopSpan = oldPts[bIdx].d - pA.d;
+      if(L < 6 || loopSpan < 600) continue;
+      let laps = 1;
+      const maxLaps = Math.min(30, Math.floor((totalD - pA.d) / Math.max(1, loopSpan * 0.92)));
+      for(let k = 1; k < maxLaps; k++){
+        const baseD = pA.d + k * loopSpan;
+        let ok = true;
+        for(const frac of [0.05, 0.25, 0.5, 0.75, 0.95]){
+          const refPt = ptAtD(pA.d + frac * loopSpan).pt;
+          const cmpPt = ptAtD(baseD + frac * loopSpan).pt;
+          if(!refPt || !cmpPt || haversine(refPt.lat, refPt.lon, cmpPt.lat, cmpPt.lon) > 35){
+            ok = false; break;
+          }
+        }
+        if(ok) laps++;
+        else break;
+      }
+      if(laps >= 2){
+        const covered = laps * loopSpan;
+        if(!best || covered > best.covered){
+          let aRef = i;
+          while(aRef > 0 && aRef + L < n){
+            const prevP = oldPts[aRef - 1];
+            const prevNextLap = oldPts[aRef - 1 + L];
+            if(prevP && prevNextLap && haversine(prevP.lat, prevP.lon, prevNextLap.lat, prevNextLap.lon) < 28){
+              aRef--;
+            } else break;
+          }
+          const bRef = Math.min(n - 1, aRef + L);
+          const midI = Math.floor((aRef + bRef) / 2);
+          const q1I = Math.floor(aRef + (bRef - aRef) * 0.25);
+          const q3I = Math.floor(aRef + (bRef - aRef) * 0.75);
+          best = {
+            covered,
+            spec: {
+              full: (aRef <= 2 && (aRef + laps * L) >= n - 4),
+              laps,
+              startLat: oldPts[aRef].lat, startLon: oldPts[aRef].lon,
+              endLat: oldPts[bRef].lat, endLon: oldPts[bRef].lon,
+              midLat: oldPts[midI].lat, midLon: oldPts[midI].lon,
+              q1Lat: oldPts[q1I].lat, q1Lon: oldPts[q1I].lon,
+              q3Lat: oldPts[q3I].lat, q3Lon: oldPts[q3I].lon,
+              loopSpanD: Math.max(0, oldPts[bRef].d - oldPts[aRef].d)
+            }
+          };
+        }
+        break;
+      }
+    }
+  }
+  return best ? [best.spec] : [];
+}
+
+// Re-apply saved/detected circuit loopSpecs onto a freshly edited single-lap DRAW track
+function applyLoopSpecsToBaseTrack(basePts, specs){
+  if(!Array.isArray(basePts) || basePts.length < 2 || !Array.isArray(specs) || !specs.length){
+    return { pts: basePts, keptSpecs: [], preservedLoops: 0, preservedLaps: 0 };
+  }
+  let curPts = basePts.slice();
+  const keptSpecs = [];
+  let preservedLoops = 0, preservedLaps = 0;
+
+  const rebuildD = (arr)=>{
+    let d = 0;
+    for(let i = 0; i < arr.length; i++){
+      if(i > 0) d += haversine(arr[i-1].lat, arr[i-1].lon, arr[i].lat, arr[i].lon);
+      arr[i].d = d;
+    }
+  };
+
+  for(const rawSpec of specs){
+    if(!rawSpec || !(rawSpec.laps >= 2)) continue;
+    const spec = { ...rawSpec };
+    const n = curPts.length;
+
+    // If basePts already has >= spec.laps passes of the midpoint, keep as-is without duplicating!
+    if(!spec.full && Number.isFinite(spec.midLat) && Number.isFinite(spec.midLon)){
+      const midPasses = findPassIndicesOn(curPts, spec.midLat, spec.midLon, 90);
+      if(midPasses.length >= spec.laps){
+        keptSpecs.push(spec);
+        continue;
+      }
+    }
+
+    let aIdx = -1, bIdx = -1;
+    if(spec.full){
+      aIdx = 0;
+      bIdx = n - 1;
+    } else {
+      const findAnchoredPasses = (lat, lon)=>{
+        for(const tol of [140, 350, 750]){
+          const p = findPassIndicesOn(curPts, lat, lon, tol);
+          if(p.length) return p;
+        }
+        let bi = -1, bd = 1500;
+        for(let i = 0; i < n; i++){
+          const dd = haversine(lat, lon, curPts[i].lat, curPts[i].lon);
+          if(dd < bd){ bd = dd; bi = i; }
+        }
+        return bi >= 0 ? [{ idx: bi, dist: bd }] : [];
+      };
+
+      const sPasses = findAnchoredPasses(spec.startLat, spec.startLon);
+      const ePasses = findAnchoredPasses(spec.endLat, spec.endLon);
+      let bestPair = null, bestScore = Infinity;
+      const targetSpan = Math.max(400, spec.loopSpanD || 0);
+
+      for(const sp of sPasses){
+        for(const ep of ePasses){
+          if(ep.idx <= sp.idx + 3) continue;
+          const span = curPts[ep.idx].d - curPts[sp.idx].d;
+          if(span < Math.max(300, targetSpan * 0.28) || span > Math.max(targetSpan * 2.8, targetSpan + 25000)) continue;
+          let interiorBonus = 0;
+          const checks = [
+            [spec.q1Lat, spec.q1Lon],
+            [spec.midLat, spec.midLon],
+            [spec.q3Lat, spec.q3Lon]
+          ].filter(([la, lo])=> Number.isFinite(la) && Number.isFinite(lo));
+          for(const [la, lo] of checks){
+            let minD = Infinity;
+            const step = Math.max(1, Math.floor((ep.idx - sp.idx) / 80));
+            for(let k = sp.idx; k <= ep.idx; k += step){
+              const dk = haversine(la, lo, curPts[k].lat, curPts[k].lon);
+              if(dk < minD) minD = dk;
+            }
+            if(minD < 250) interiorBonus -= 400;
+          }
+          const spanErr = Math.abs(span - targetSpan);
+          const score = (sp.dist + ep.dist) * 3.5 + spanErr * 0.45 + interiorBonus;
+          if(score < bestScore){
+            bestScore = score;
+            bestPair = { a: sp.idx, b: ep.idx };
+          }
+        }
+      }
+      if(bestPair){
+        aIdx = bestPair.a;
+        bIdx = bestPair.b;
+      }
+    }
+
+    if(aIdx >= 0 && bIdx > aIdx){
+      const pre = curPts.slice(0, aIdx);
+      const loop = curPts.slice(aIdx, bIdx + 1);
+      const post = curPts.slice(bIdx + 1);
+      const expanded = [];
+      const pushP = p => expanded.push({ lat:p.lat, lon:p.lon, ele:p.ele, d:0, surface:p.surface||'' });
+      pre.forEach(pushP);
+      for(let k = 0; k < spec.laps; k++) loop.forEach(pushP);
+      post.forEach(pushP);
+      rebuildD(expanded);
+
+      const midI = Math.floor(loop.length / 2);
+      const q1I = Math.floor(loop.length * 0.25);
+      const q3I = Math.floor(loop.length * 0.75);
+      spec.startLat = loop[0].lat; spec.startLon = loop[0].lon;
+      spec.endLat = loop[loop.length - 1].lat; spec.endLon = loop[loop.length - 1].lon;
+      spec.midLat = loop[midI].lat; spec.midLon = loop[midI].lon;
+      spec.q1Lat = loop[q1I].lat; spec.q1Lon = loop[q1I].lon;
+      spec.q3Lat = loop[q3I].lat; spec.q3Lon = loop[q3I].lon;
+      spec.loopSpanD = Math.max(0, curPts[bIdx].d - curPts[aIdx].d);
+
+      curPts = expanded;
+      keptSpecs.push(spec);
+      preservedLoops++;
+      preservedLaps = Math.max(preservedLaps, spec.laps);
+    }
+  }
+  return { pts: curPts, keptSpecs, preservedLoops, preservedLaps };
+}
+
 function buildLoops(aIdx, bIdx){
   if(!state.points.length || bIdx<=aIdx) return;
   const laps=Math.max(1, parseInt(loopCountInput && loopCountInput.value,10)||1);
   if(laps<2){ alert('Imposta almeno 2 giri.'); return; }
   const gapM=haversine(state.points[aIdx].lat,state.points[aIdx].lon,state.points[bIdx].lat,state.points[bIdx].lon);
   pushUndo();
+
+  const midIdx=Math.floor((aIdx + bIdx) / 2);
+  const q1Idx=Math.floor(aIdx + (bIdx - aIdx) * 0.25);
+  const q3Idx=Math.floor(aIdx + (bIdx - aIdx) * 0.75);
+  if(!Array.isArray(state.loopSpecs)) state.loopSpecs=[];
+  state.loopSpecs.push({
+    full: (aIdx === 0 && bIdx === state.points.length - 1),
+    laps,
+    startLat: state.points[aIdx].lat, startLon: state.points[aIdx].lon,
+    endLat: state.points[bIdx].lat, endLon: state.points[bIdx].lon,
+    midLat: state.points[midIdx].lat, midLon: state.points[midIdx].lon,
+    q1Lat: state.points[q1Idx].lat, q1Lon: state.points[q1Idx].lon,
+    q3Lat: state.points[q3Idx].lat, q3Lon: state.points[q3Idx].lon,
+    loopSpanD: Math.max(0, state.points[bIdx].d - state.points[aIdx].d)
+  });
 
   const oldClimbs=state.climbs.slice();
   const oldPois=state.pois.slice();
@@ -4581,7 +4948,7 @@ function buildLoops(aIdx, bIdx){
   state.viewStart=0; state.viewEnd=raw[raw.length-1].d;
   setButtonsEnabled(true);
   buildMap();
-  renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList();
+  renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi();
   refreshMapOverlays();
   draw();
   window.SculptEnv?.onClimbsChanged?.();
@@ -6351,19 +6718,36 @@ function loadPointsIntoPaint(rawPts, namedWaypoints=[], projectName='elevation',
   const totalOld = oldClimbs.length + oldPois.length + oldGravels.length + oldTunnels.length;
   const oldStartLabel = preserve ? startLabel.value.trim() : '';
   const oldFinishLabel = preserve ? finishLabel.value.trim() : '';
+  let oldLoopSpecs = preserve ? JSON.parse(JSON.stringify(state.loopSpecs || [])) : [];
+  if(preserve && !oldLoopSpecs.length && oldPts && oldPts.length > rawPts.length * 1.15){
+    oldLoopSpecs = detectLoopSpecsFromTrack(oldPts);
+  }
 
   if(preserve){
     ensureAllMarkerGeo(oldPts);
     pushUndo();
   }
 
-  const pts=[]; let dCum=0;
+  let pts=[]; let dCum=0;
   for(let i=0;i<rawPts.length;i++){
     const lat=rawPts[i].lat, lon=rawPts[i].lon, ele=Number.isFinite(rawPts[i].ele)?rawPts[i].ele:0;
     if(i>0) dCum+=haversine(pts[i-1].lat,pts[i-1].lon,lat,lon);
     pts.push({lat,lon,ele,d:dCum,surface:rawPts[i].surface||''});
   }
   if(pts[pts.length-1].d===0){ for(let i=0;i<pts.length;i++) pts[i].d=i*10; }
+
+  // Re-apply preserved circuits (loops) onto the edited DRAW track before remapping markers!
+  let preservedLoops = 0, preservedLaps = 0;
+  if(preserve && oldLoopSpecs.length){
+    const loopRes = applyLoopSpecsToBaseTrack(pts, oldLoopSpecs);
+    pts = loopRes.pts;
+    state.loopSpecs = loopRes.keptSpecs;
+    preservedLoops = loopRes.preservedLoops;
+    preservedLaps = loopRes.preservedLaps;
+  } else {
+    state.loopSpecs = [];
+  }
+
   const win=parseFloat(smoothInput.value||0);
   const sm=movingAverage(pts.map(p=>p.ele), win, pts.map(p=>p.d));
   pts.forEach((p,i)=>p.eleS=Number.isFinite(sm[i])?sm[i]:p.ele);
@@ -6388,7 +6772,6 @@ function loadPointsIntoPaint(rawPts, namedWaypoints=[], projectName='elevation',
   state.namedWaypoints=namedWaypoints||[];
   state.projectName=(projectName||'elevation').trim()||'elevation';
 
-  // Keep custom start/finish labels if geographic endpoints stayed within 500 m
   const keepStart = preserve && oldStartLabel && oldPts.length && haversine(oldPts[0].lat, oldPts[0].lon, pts[0].lat, pts[0].lon) <= 500;
   const keepFinish = preserve && oldFinishLabel && oldPts.length && haversine(oldPts[oldPts.length-1].lat, oldPts[oldPts.length-1].lon, pts[pts.length-1].lat, pts[pts.length-1].lon) <= 500;
   startLabel.value = keepStart ? oldStartLabel : '';
@@ -6397,11 +6780,11 @@ function loadPointsIntoPaint(rawPts, namedWaypoints=[], projectName='elevation',
   setButtonsEnabled(true);
   if(!preserve) resetUndo();
   if(!opts.skipMap) buildMap();
-  if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); }
+  if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); }
   draw();
   if(!opts.skipAutoLabel) autofillEndpointLabels();
   if(!opts.skipUi) window.SculptEnv?.onClimbsChanged?.();
-  return { totalOld, kept };
+  return { totalOld, kept, preservedLoops, preservedLaps };
 }
 
 async function loadTextAsXml(text){ const xml=new DOMParser().parseFromString(text,'application/xml'); if(xml.querySelector('parsererror')) throw new Error('XML parse error'); return xml; }
@@ -7699,8 +8082,8 @@ deletePresetBtn.addEventListener('click',()=>{ const name=presetSelect.value; if
 refreshPresetList();
 
 /* JSON I/O */
-function projectState(){ return { meta:{version:'2.3.0', name: state.projectName}, points:state.points, climbs:state.climbs, pois:state.pois, gravels:state.gravels, tunnels:state.tunnels, labels:{start:startLabel.value, finish:finishLabel.value}, settings:{ template:state.template||'classic', vExag:state.vExag, yStep:parseInt(yStepSel.value,10), baselinePad:Math.max(0, Number.isFinite(state.baselinePad)?state.baselinePad:100), smooth:parseFloat(smoothInput.value)||0, tick:parseInt(tickInput.value,10)||10, fill:fillColorInput.value, line:lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbLine:climbColorInput.value, climbFill:climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOff:parseFloat(startOffInput.value)||0, finishOff:parseFloat(finishOffInput.value)||0, showKom:true, showSprint:true } }; }
-function applyProject(p, opts={}){ if(!p||!p.points) return; state.points=p.points; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=(p.settings && Number.isFinite(p.settings.smooth))?p.settings.smooth:0; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; { const [mn,mx]=minMax(state.points.map(p=>p.eleS)); state.minEle=mn; state.maxEle=mx; } state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); state.metricElevations=[]; setButtonsEnabled(true); if(!opts.skipUndo) resetUndo(); if(!opts.skipMap) buildMap(); if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); } draw(); }
+function projectState(){ return { meta:{version:'2.5.1', name: state.projectName}, points:state.points, loopSpecs:state.loopSpecs||[], climbs:state.climbs, pois:state.pois, gravels:state.gravels, tunnels:state.tunnels, labels:{start:startLabel.value, finish:finishLabel.value}, settings:{ template:state.template||'classic', vExag:state.vExag, yStep:parseInt(yStepSel.value,10), baselinePad:Math.max(0, Number.isFinite(state.baselinePad)?state.baselinePad:100), smooth:parseFloat(smoothInput.value)||0, tick:parseInt(tickInput.value,10)||10, fill:fillColorInput.value, line:lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbLine:climbColorInput.value, climbFill:climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOff:parseFloat(startOffInput.value)||0, finishOff:parseFloat(finishOffInput.value)||0, showKom:true, showSprint:true } }; }
+function applyProject(p, opts={}){ if(!p||!p.points) return; state.points=p.points; state.loopSpecs=Array.isArray(p.loopSpecs)?JSON.parse(JSON.stringify(p.loopSpecs)):[]; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=(p.settings && Number.isFinite(p.settings.smooth))?p.settings.smooth:0; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; { const [mn,mx]=minMax(state.points.map(p=>p.eleS)); state.minEle=mn; state.maxEle=mx; } state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); state.metricElevations=[]; setButtonsEnabled(true); if(!opts.skipUndo) resetUndo(); if(!opts.skipMap) buildMap(); if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); } draw(); }
 exportJsonBtn.addEventListener('click',()=>{
   if(!state.points.length){
     syncDrawToPaintIfNeeded({ force:true, silent:true });
@@ -11745,7 +12128,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   let cachedTours = [];
   let activeArchiveId = null;
   let activeTourId = null;
-  let activeFilter = 'all';
+  let selectedItem = null; // { kind: 'track' | 'tour', id: string }
+  let activeFilter = 'all'; // 'all' | 'tracks' | 'tours'
   let editingRowId = null;
   let highlightedStageUid = null;
   let dragItemUid = null;
@@ -11753,12 +12137,18 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   let linkedFileHandle = null;
   let linkedFileReady = false;
   let tourMetaSaveTimer = null;
+  let trackMetaSaveTimer = null;
 
   // Tour overview Leaflet map state
   let tourMap = null;
   let tourBaseLayer = null;
   let tourStageLayers = new Map(); // uid -> { casing, line, markers:[] }
   let tourTransferLayers = [];
+
+  // Track preview Leaflet map state
+  let trackPreviewMap = null;
+  let trackPreviewBaseLayer = null;
+  let trackPreviewLayers = [];
 
   const elSaveOpenBtn = document.getElementById('archiveSaveOpenBtn');
   const elCountBadge = document.getElementById('archiveCountBadge');
@@ -11797,6 +12187,41 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const elNewFileBtn = document.getElementById('archiveNewFileBtn');
   const elUnlinkFileBtn = document.getElementById('archiveUnlinkFileBtn');
   const elFilterBar = document.getElementById('archiveFilterBar');
+
+  // Right column headers & Track Preview elements
+  const elTourPaneHeader = document.getElementById('tourPaneHeader');
+  const elTrackPaneHeader = document.getElementById('trackPaneHeader');
+  const elTrackPrevHeadTitle = document.getElementById('trackPrevHeadTitle');
+  const elTrackPrevHeadFlag = document.getElementById('trackPrevHeadFlag');
+  const elTrackPrevTargetTourSel = document.getElementById('trackPrevTargetTourSel');
+  const elTrackPrevAddToTourBtn = document.getElementById('trackPrevAddToTourBtn');
+  const elTrackPrevOpenDrawBtn = document.getElementById('trackPrevOpenDrawBtn');
+  const elTrackPrevOpenPaintBtn = document.getElementById('trackPrevOpenPaintBtn');
+  const elTrackPrevDelBtn = document.getElementById('trackPrevDelBtn');
+  const elTrackPreviewBody = document.getElementById('trackPreviewBody');
+  const elTrackExportBar = document.getElementById('trackExportBar');
+  const elTrackPrevTitleInput = document.getElementById('trackPrevTitleInput');
+  const elTrackPrevStartInput = document.getElementById('trackPrevStartInput');
+  const elTrackPrevEndInput = document.getElementById('trackPrevEndInput');
+  const elTrackPrevCountryInput = document.getElementById('trackPrevCountryInput');
+  const elTrackPrevKpiGrid = document.getElementById('trackPrevKpiGrid');
+  const elTrackPrevElevBox = document.getElementById('trackPrevElevBox');
+  const elTrackPrevElevMeta = document.getElementById('trackPrevElevMeta');
+  const elTrackPrevElevSvgWrap = document.getElementById('trackPrevElevSvgWrap');
+  const elTrackPrevMapBox = document.getElementById('trackPrevMapBox');
+  const elTrackPrevMapEl = document.getElementById('trackPreviewMap');
+  const elTrackPrevBasemapSel = document.getElementById('trackPrevBasemapSel');
+  const elTrackPrevMapExpandBtn = document.getElementById('trackPrevMapExpandBtn');
+  const elTrackPrevMapFitBtn = document.getElementById('trackPrevMapFitBtn');
+  const elTrackPrevMapToggleBtn = document.getElementById('trackPrevMapToggleBtn');
+  const elTrackPrevDetailsSec = document.getElementById('trackPrevDetailsSec');
+  const elTrackPrevChips = document.getElementById('trackPrevChips');
+  const elTrackExpPackBtn = document.getElementById('trackExpPackBtn');
+  const elTrackExpMapPngBtn = document.getElementById('trackExpMapPngBtn');
+  const elTrackExpPaintPngBtn = document.getElementById('trackExpPaintPngBtn');
+  const elTrackExpPaintSvgBtn = document.getElementById('trackExpPaintSvgBtn');
+  const elTrackExpGpxBtn = document.getElementById('trackExpGpxBtn');
+  const elTrackExpJsonBtn = document.getElementById('trackExpJsonBtn');
 
   // Tour Builder elements (Right column)
   const elTourSelect = document.getElementById('tourSelect');
@@ -12356,11 +12781,30 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   function sortCachesAndUpdateBadges(){
     cachedTracks.sort((a,b)=> (b.updatedAt||'').localeCompare(a.updatedAt||''));
     cachedTours.sort((a,b)=> (b.updatedAt||'').localeCompare(a.updatedAt||''));
-    if(elCountBadge) elCountBadge.textContent = String(cachedTracks.length);
-    if(elModalCount) elModalCount.textContent = String(cachedTracks.length);
+    const totalCount = cachedTracks.length + cachedTours.length;
+    if(elCountBadge) elCountBadge.textContent = String(totalCount);
+    if(elModalCount) elModalCount.textContent = String(totalCount);
     if(elTourCountBadge) elTourCountBadge.textContent = String(cachedTours.length);
     if(!activeTourId || !cachedTours.some(t=>t.id === activeTourId)){
       activeTourId = cachedTours.length ? cachedTours[0].id : null;
+    }
+    if(selectedItem){
+      if(selectedItem.kind === 'track' && !cachedTracks.some(t=>t.id === selectedItem.id)) selectedItem = null;
+      else if(selectedItem.kind === 'tour' && !cachedTours.some(t=>t.id === selectedItem.id)) selectedItem = null;
+    }
+    if(!selectedItem){
+      if(activeArchiveId && cachedTracks.some(t=>t.id === activeArchiveId)){
+        selectedItem = { kind:'track', id: activeArchiveId };
+      } else if(cachedTracks.length || cachedTours.length){
+        const topTr = cachedTracks[0] || null;
+        const topTu = cachedTours[0] || null;
+        if(topTu && (!topTr || (topTu.updatedAt||'') > (topTr.updatedAt||''))){
+          selectedItem = { kind:'tour', id: topTu.id };
+          activeTourId = topTu.id;
+        } else if(topTr){
+          selectedItem = { kind:'track', id: topTr.id };
+        }
+      }
     }
     updateDiskBarUi();
   }
@@ -12472,18 +12916,46 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     return { total: catTotal, byTier, allClimbs: climbs.length };
   }
 
-  /* ---- Gather current active track from DRAW or PAINT ---- */
+  /* ---- Gather current active track (always preserves BOTH DRAW waypoints & PAINT markers/circuits!) ---- */
   function collectCurrentTrackContext(){
+    const rawDraw = window.DrawEnv?.getRawTrackData?.() || null;
+    if(rawDraw && rawDraw.points && rawDraw.points.length >= 2 && state.points && state.points.length >= 2){
+      syncDrawToPaintIfNeeded({ force: false, silent: true });
+    }
     const drawData = window.DrawEnv?.getExportData?.() || null;
     const hasPaint = state.points && state.points.length >= 2;
     const paintData = hasPaint ? projectState() : null;
+    const cleanDraw = drawData ? {
+      name: drawData.name,
+      profile: drawData.profile,
+      waypoints: drawData.waypoints,
+      segments: drawData.segments
+    } : null;
 
     let primary = (activeEnv === 'sculpt') ? 'paint' : (activeEnv === 'archive' ? lastWorkEnv : activeEnv);
     if(primary === 'draw' && !drawData && hasPaint) primary = 'paint';
     if(primary === 'paint' && !hasPaint && drawData) primary = 'draw';
     if(!drawData && !hasPaint) return null;
 
-    if(primary === 'draw'){
+    const usePaintMetrics = hasPaint && (primary === 'paint' || (state.loopSpecs && state.loopSpecs.length > 0));
+    if(usePaintMetrics){
+      const last = state.points[state.points.length - 1];
+      const first = state.points[0];
+      const sLbl = (startLabel.value || '').trim();
+      const fLbl = (finishLabel.value || '').trim();
+      return {
+        primary,
+        title: (drawData?.name || ((state.projectName && state.projectName !== 'elevation') ? state.projectName : '')),
+        startCity: (sLbl && sLbl.toUpperCase() !== 'START') ? sLbl : '',
+        endCity: (fLbl && fLbl.toUpperCase() !== 'FINISH') ? fLbl : '',
+        firstPt: { lat: first.lat, lon: first.lon },
+        lastPt: { lat: last.lat, lon: last.lon },
+        distanceKm: Number((last.d / 1000).toFixed(1)),
+        elevationGain: computeElevationGainFromPts(state.points, state.tunnels),
+        drawData: cleanDraw,
+        paintData
+      };
+    } else {
       return {
         primary: 'draw',
         title: drawData.name || '',
@@ -12493,29 +12965,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         lastPt: drawData.lastPt,
         distanceKm: Number(drawData.distanceKm.toFixed(1)),
         elevationGain: drawData.elevationGain,
-        drawData: {
-          name: drawData.name,
-          profile: drawData.profile,
-          waypoints: drawData.waypoints,
-          segments: drawData.segments
-        },
-        paintData: null
-      };
-    } else {
-      const last = state.points[state.points.length - 1];
-      const first = state.points[0];
-      const sLbl = (startLabel.value || '').trim();
-      const fLbl = (finishLabel.value || '').trim();
-      return {
-        primary: 'paint',
-        title: (state.projectName && state.projectName !== 'elevation') ? state.projectName : '',
-        startCity: (sLbl && sLbl.toUpperCase() !== 'START') ? sLbl : '',
-        endCity: (fLbl && fLbl.toUpperCase() !== 'FINISH') ? fLbl : '',
-        firstPt: { lat: first.lat, lon: first.lon },
-        lastPt: { lat: last.lat, lon: last.lon },
-        distanceKm: Number((last.d / 1000).toFixed(1)),
-        elevationGain: computeElevationGainFromPts(state.points, state.tunnels),
-        drawData: null,
+        drawData: cleanDraw,
         paintData
       };
     }
@@ -12662,6 +13112,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     try{
       await dbPutTrack(rec);
       activeArchiveId = rec.id;
+      selectedItem = { kind:'track', id: rec.id };
       if(pendingSaveContext?.primary === 'draw') window.DrawEnv?.setRouteName(rec.title);
       if(pendingSaveContext?.primary === 'paint'){
         state.projectName = rec.title;
@@ -12681,44 +13132,55 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
   }
 
-  /* ---- Load Record into DRAW or PAINT ---- */
-  async function loadRecordInDraw(rec){
+  /* ---- Load Record into DRAW or PAINT (hydrating BOTH environments cleanly so circuits & markers stay intact!) ---- */
+  function hydrateBothEnvsFromRecord(rec, targetEnv){
     const fallbackPts = extractRawPointsFromRecord(rec);
-    switchEnv('draw');
+    window.DrawEnv?.loadFromData(
+      rec.drawData ? { ...rec.drawData, name: rec.title } : { name: rec.title },
+      fallbackPts,
+      { silent: true }
+    );
+    const drawRaw = window.DrawEnv?.getRawTrackData?.();
+    if(drawRaw && drawRaw.points && drawRaw.points.length >= 2){
+      __lastSyncedDrawSig = calcTrackSig(drawRaw.points);
+    }
+
+    if(rec.paintData && Array.isArray(rec.paintData.points) && rec.paintData.points.length >= 2){
+      applyProject(JSON.parse(JSON.stringify(rec.paintData)), { skipMap: targetEnv !== 'paint' });
+      state.projectName = rec.title || state.projectName;
+      if(rec.startCity && rec.startCity !== '—' && (!startLabel.value || startLabel.value === 'START')) startLabel.value = rec.startCity;
+      if(rec.endCity && rec.endCity !== '—' && (!finishLabel.value || finishLabel.value === 'FINISH')) finishLabel.value = rec.endCity;
+      if(targetEnv === 'paint') draw();
+      else paintMapNeedsFit = true;
+    } else if(fallbackPts.length >= 2){
+      loadPointsIntoPaint(fallbackPts, [], rec.title || 'percorso', { skipMap: targetEnv !== 'paint', skipAutoLabel: !!(rec.startCity && rec.startCity !== '—' && rec.endCity && rec.endCity !== '—') });
+      if(rec.startCity && rec.startCity !== '—') startLabel.value = rec.startCity;
+      if(rec.endCity && rec.endCity !== '—') finishLabel.value = rec.endCity;
+      if(targetEnv === 'paint') draw();
+      else paintMapNeedsFit = true;
+    }
+    activeArchiveId = rec.id;
+  }
+
+  async function loadRecordInDraw(rec){
+    switchEnv('draw', { skipAutoSync: true });
     closeModals();
     requestAnimationFrame(()=>{
-      const ok = window.DrawEnv?.loadFromData(rec.drawData ? { ...rec.drawData, name: rec.title } : { name: rec.title }, fallbackPts);
-      if(ok){
-        activeArchiveId = rec.id;
-        showToast(`Caricata in DRAW: ${rec.title}`);
-      }
+      hydrateBothEnvsFromRecord(rec, 'draw');
+      showToast(`Aperta in DRAW: ${rec.title}`);
     });
   }
 
   async function loadRecordInPaint(rec){
-    switchEnv('paint');
+    switchEnv('paint', { skipAutoSync: true });
     closeModals();
     requestAnimationFrame(()=>{
-      if(rec.paintData && Array.isArray(rec.paintData.points) && rec.paintData.points.length >= 2){
-        applyProject(rec.paintData);
-        state.projectName = rec.title || state.projectName;
-        if(rec.startCity && rec.startCity !== '—' && (!startLabel.value || startLabel.value === 'START')) startLabel.value = rec.startCity;
-        if(rec.endCity && rec.endCity !== '—' && (!finishLabel.value || finishLabel.value === 'FINISH')) finishLabel.value = rec.endCity;
-        draw();
-      } else {
-        const rawPts = extractRawPointsFromRecord(rec);
-        if(rawPts.length < 2){ showToast("Nessun punto valido nella traccia."); return; }
-        loadPointsIntoPaint(rawPts, [], rec.title || 'percorso');
-        if(rec.startCity && rec.startCity !== '—') startLabel.value = rec.startCity;
-        if(rec.endCity && rec.endCity !== '—') finishLabel.value = rec.endCity;
-        draw();
-      }
+      hydrateBothEnvsFromRecord(rec, 'paint');
       if(map){
         map.invalidateSize();
         if(routeLayer){ const b = routeLayer.getBounds(); if(b.isValid()) map.fitBounds(b.pad(0.05)); }
       }
-      activeArchiveId = rec.id;
-      showToast(`Caricata in PAINT: ${rec.title}`);
+      showToast(`Aperta in PAINT: ${rec.title}`);
     });
   }
 
@@ -12870,43 +13332,52 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     await dbPutTour(tour);
     await refreshCache();
     activeTourId = tour.id;
+    selectedItem = { kind:'tour', id: tour.id };
     renderArchivePage();
     if(elTourNameInput){ elTourNameInput.focus(); elTourNameInput.select(); }
     showToast(`Creato Giro: ${tour.name}`);
     return tour;
   }
 
-  async function duplicateActiveTour(){
-    const src = getActiveTour();
+  async function duplicateTourById(tourId=null){
+    const src = tourId ? cachedTours.find(t=>t.id === tourId) : getActiveTour();
     if(!src) return;
     const copy = {
       id: newUid('tour'),
       name: `${src.name} (copia)`,
       subtitle: src.subtitle || '',
+      paintStyle: src.paintStyle || 'auto',
+      sculptStyle: src.sculptStyle || 'auto',
+      mapStyle: src.mapStyle || 'giro_sds',
       updatedAt: new Date().toISOString(),
       items: (src.items || []).map(it=> ({ ...it, uid: newUid('st') }))
     };
     await dbPutTour(copy);
     await refreshCache();
     activeTourId = copy.id;
+    selectedItem = { kind:'tour', id: copy.id };
     renderArchivePage();
     showToast(`Giro duplicato: ${copy.name}`);
   }
+  async function duplicateActiveTour(){ return duplicateTourById(null); }
 
-  async function deleteActiveTour(){
-    const tour = getActiveTour();
+  async function deleteTourById(tourId=null){
+    const tour = tourId ? cachedTours.find(t=>t.id === tourId) : getActiveTour();
     if(!tour) return;
     if(!confirm(`Eliminare il Giro "${tour.name}"? Le singole tracce resteranno nell'archivio.`)) return;
     await dbDeleteTour(tour.id);
-    activeTourId = null;
+    if(activeTourId === tour.id) activeTourId = null;
+    if(selectedItem?.kind === 'tour' && selectedItem.id === tour.id) selectedItem = null;
     await refreshCache();
     renderArchivePage();
     showToast(`Giro eliminato: ${tour.name}`);
   }
+  async function deleteActiveTour(){ return deleteTourById(null); }
 
-  async function addTrackToActiveTour(rec){
+  async function addTrackToActiveTour(rec, targetTourId=null){
     if(!rec) return;
-    let tour = getActiveTour();
+    let tour = targetTourId ? cachedTours.find(t=>t.id === targetTourId) : getActiveTour();
+    const createdFresh = !tour;
     if(!tour){
       tour = await createNewTour('Il mio Giro');
     }
@@ -12920,6 +13391,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     tour.updatedAt = new Date().toISOString();
     await dbPutTour(tour);
     await refreshCache();
+    activeTourId = tour.id;
+    if(createdFresh) selectedItem = { kind:'tour', id: tour.id };
     renderArchivePage();
     const stageNum = tour.items.filter(x=>x.kind === 'stage').length;
     showToast(`+ Tappa ${stageNum} aggiunta a "${tour.name}"`);
@@ -13499,6 +13972,30 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
   }
 
+  function getTourCountriesMeta(tour){
+    const codes = [], names = [];
+    const seen = new Set();
+    for(const it of (tour.items || [])){
+      if(it.kind !== 'stage') continue;
+      const rec = trackById(it.trackId);
+      if(!rec) continue;
+      const m = normalizeCountryMeta(rec.countryCode || '', rec.country || '');
+      const cs = String(m.countryCode || '').split('/').filter(Boolean);
+      const ns = String(m.country || rec.country || '').split('/').map(s=>s.trim()).filter(Boolean);
+      cs.forEach((c, idx)=>{
+        if(!seen.has(c)){ seen.add(c); codes.push(c); if(ns[idx]) names.push(ns[idx]); }
+      });
+    }
+    return { countryCode: codes.join('/'), country: names.join(' / ') };
+  }
+
+  function selectArchiveItem(kind, id, fitMap=true){
+    selectedItem = { kind, id };
+    if(kind === 'tour') activeTourId = id;
+    highlightedStageUid = null;
+    renderArchivePage(fitMap);
+  }
+
   function renderArchiveList(){
     syncCountryFilterOptions();
     const missingCountries = cachedTracks.filter(t=> !t.country && !t.countryCode && extractRawPointsFromRecord(t).length >= 2).length;
@@ -13511,44 +14008,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const q = (elArchSearch.value || '').trim().toLowerCase();
     const cFilter = (elArchCountryFilter?.value || '').trim();
     const sort = elArchSort.value || 'recent';
-    let list = cachedTracks.slice();
-    if(activeFilter === 'draw'){
-      list = list.filter(t=> t.sourceEnv === 'draw' || t.sourceEnv === 'both');
-    } else if(activeFilter === 'paint'){
-      list = list.filter(t=> t.sourceEnv === 'paint' || t.sourceEnv === 'both');
-    }
-    if(cFilter){
-      list = list.filter(t=>{
-        const meta = normalizeCountryMeta(t.countryCode || '', t.country || '');
-        const codes = String(meta.countryCode || '').split('/').filter(Boolean);
-        const names = String(meta.country || t.country || '').split('/').map(s=>s.trim()).filter(Boolean);
-        return codes.includes(cFilter) || names.includes(cFilter);
-      });
-    }
-    if(q){
-      list = list.filter(t=>
-        (t.title||'').toLowerCase().includes(q) ||
-        (t.startCity||'').toLowerCase().includes(q) ||
-        (t.endCity||'').toLowerCase().includes(q) ||
-        (t.country||'').toLowerCase().includes(q) ||
-        (t.countryCode||'').toLowerCase().includes(q)
-      );
-    }
-    if(sort === 'title') list.sort((a,b)=> (a.title||'').localeCompare(b.title||'', 'it'));
-    else if(sort === 'km_desc') list.sort((a,b)=> (b.distanceKm||0) - (a.distanceKm||0));
-    else if(sort === 'km_asc') list.sort((a,b)=> (a.distanceKm||0) - (b.distanceKm||0));
-    else if(sort === 'ele_desc') list.sort((a,b)=> (b.elevationGain||0) - (a.elevationGain||0));
-    else list.sort((a,b)=> (b.updatedAt||'').localeCompare(a.updatedAt||''));
 
-    const totalKm = list.reduce((acc, t)=> acc + (Number(t.distanceKm)||0), 0);
-    const totalGain = list.reduce((acc, t)=> acc + (Number(t.elevationGain)||0), 0);
-    elArchSummary.textContent = list.length
-      ? `${list.length} ${list.length === 1 ? 'traccia' : 'tracce'} · Totale ${totalKm.toFixed(1)} km · +${totalGain.toLocaleString('it-IT')} m D+`
-      : "Nessuna traccia corrispondente.";
-
-    if(elArchExportAll) elArchExportAll.disabled = (cachedTracks.length === 0 && cachedTours.length === 0);
-
-    // Map trackId -> list of stage numbers in active tour
     const activeTour = getActiveTour();
     const inTourMap = new Map();
     if(activeTour){
@@ -13563,22 +14023,156 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       }
     }
 
-    if(!list.length){
-      elArchList.innerHTML = `<div class="arch-empty">${cachedTracks.length ? "Nessuna traccia corrisponde ai filtri attuali." : "L'archivio è vuoto.<br>Disegna una traccia in <strong>DRAW</strong> o carica un GPX da <strong>File</strong> e clicca <strong>Salva</strong>."}</div>`;
+    const entries = [];
+    if(activeFilter === 'all' || activeFilter === 'tours'){
+      for(const tour of cachedTours){
+        const sum = computeTourSummary(tour);
+        const cMeta = getTourCountriesMeta(tour);
+        const stFirst = sum.resolvedStages[0]?.rec;
+        const stLast = sum.resolvedStages[sum.resolvedStages.length - 1]?.rec;
+        const startCity = stFirst?.startCity && stFirst.startCity !== '—' ? stFirst.startCity : '';
+        const endCity = stLast?.endCity && stLast.endCity !== '—' ? stLast.endCity : '';
+        if(cFilter){
+          const codes = String(cMeta.countryCode || '').split('/').filter(Boolean);
+          const names = String(cMeta.country || '').split('/').map(s=>s.trim()).filter(Boolean);
+          if(!codes.includes(cFilter) && !names.includes(cFilter)) continue;
+        }
+        if(q){
+          const hay = [
+            tour.name, tour.subtitle, startCity, endCity, cMeta.country, cMeta.countryCode,
+            ...sum.resolvedStages.map(s=> `${s.rec?.title||''} ${s.rec?.startCity||''} ${s.rec?.endCity||''}`)
+          ].join(' ').toLowerCase();
+          if(!hay.includes(q)) continue;
+        }
+        entries.push({
+          kind: 'tour',
+          id: tour.id,
+          title: tour.name || 'Giro senza titolo',
+          subtitle: tour.subtitle || '',
+          startCity, endCity,
+          distanceKm: sum.totalKm || 0,
+          elevationGain: sum.totalGain || 0,
+          updatedAt: tour.updatedAt || '',
+          cMeta,
+          tour,
+          sum
+        });
+      }
+    }
+    if(activeFilter === 'all' || activeFilter === 'tracks'){
+      for(const rec of cachedTracks){
+        if(cFilter){
+          const meta = normalizeCountryMeta(rec.countryCode || '', rec.country || '');
+          const codes = String(meta.countryCode || '').split('/').filter(Boolean);
+          const names = String(meta.country || rec.country || '').split('/').map(s=>s.trim()).filter(Boolean);
+          if(!codes.includes(cFilter) && !names.includes(cFilter)) continue;
+        }
+        if(q){
+          const hay = `${rec.title||''} ${rec.startCity||''} ${rec.endCity||''} ${rec.country||''} ${rec.countryCode||''}`.toLowerCase();
+          if(!hay.includes(q)) continue;
+        }
+        entries.push({
+          kind: 'track',
+          id: rec.id,
+          title: rec.title || 'Traccia',
+          startCity: rec.startCity || '—',
+          endCity: rec.endCity || '—',
+          distanceKm: Number(rec.distanceKm || 0),
+          elevationGain: Number(rec.elevationGain || 0),
+          updatedAt: rec.updatedAt || '',
+          rec
+        });
+      }
+    }
+
+    if(sort === 'title') entries.sort((a,b)=> (a.title||'').localeCompare(b.title||'', 'it'));
+    else if(sort === 'km_desc') entries.sort((a,b)=> (b.distanceKm||0) - (a.distanceKm||0));
+    else if(sort === 'km_asc') entries.sort((a,b)=> (a.distanceKm||0) - (b.distanceKm||0));
+    else if(sort === 'ele_desc') entries.sort((a,b)=> (b.elevationGain||0) - (a.elevationGain||0));
+    else entries.sort((a,b)=> (b.updatedAt||'').localeCompare(a.updatedAt||''));
+
+    const nTracks = entries.filter(e=> e.kind === 'track').length;
+    const nTours = entries.filter(e=> e.kind === 'tour').length;
+    const sumParts = [];
+    if(nTracks) sumParts.push(`${nTracks} ${nTracks === 1 ? 'tappa' : 'tappe'}`);
+    if(nTours) sumParts.push(`${nTours} ${nTours === 1 ? 'Giro' : 'Giri'}`);
+    elArchSummary.textContent = sumParts.length
+      ? `${sumParts.join(' · ')} nell'elenco`
+      : "Nessun elemento corrispondente.";
+
+    if(elArchExportAll) elArchExportAll.disabled = (cachedTracks.length === 0 && cachedTours.length === 0);
+
+    if(!entries.length){
+      const anyData = cachedTracks.length > 0 || cachedTours.length > 0;
+      elArchList.innerHTML = `<div class="arch-empty">${anyData ? "Nessun elemento corrisponde ai filtri attuali." : "L'archivio è vuoto.<br>Disegna una tappa in <strong>DRAW</strong> o carica un GPX da <strong>File</strong> e clicca <strong>Salva</strong>."}</div>`;
       return;
     }
 
     elArchList.innerHTML = '';
-    for(const rec of list){
+    for(const ent of entries){
+      const isSelected = !!(selectedItem && selectedItem.kind === ent.kind && selectedItem.id === ent.id);
+
+      if(ent.kind === 'tour'){
+        const { tour, sum, cMeta } = ent;
+        const row = document.createElement('div');
+        row.className = 'arch-row arch-kind-tour' + (isSelected ? ' is-selected' : '');
+        const eleTxt = sum.totalGain ? `+${Number(sum.totalGain).toLocaleString('it-IT')} m D+` : '';
+        const routeTxt = ent.subtitle
+          ? escapeHtml(ent.subtitle)
+          : ((ent.startCity && ent.endCity) ? `${escapeHtml(ent.startCity)} <span class="city-arrow">→</span> ${escapeHtml(ent.endCity)}` : `${sum.stageCount} ${sum.stageCount === 1 ? 'tappa' : 'tappe'}`);
+        const flagHtml = cMeta.countryCode ? formatCountryTagHtml(cMeta) : '';
+        const stagePill = `<span class="arch-intour-pill">${sum.stageCount} ${sum.stageCount === 1 ? 'tappa' : 'tappe'}${sum.restCount ? ` · ${sum.restCount} rip.` : ''}</span>`;
+
+        row.innerHTML = `
+          <div class="arch-row-main" style="grid-template-columns:minmax(0,1fr) auto">
+            <div class="arch-title-col">
+              <div class="arch-title" title="${escapeHtml(tour.name)}">${escapeHtml(tour.name)}</div>
+              <div class="arch-cities">${routeTxt}</div>
+              <div class="arch-sub">
+                <span class="arch-kind-pill kind-tour">Giro</span>
+                ${stagePill}
+                ${flagHtml}
+                <span>${formatDateIt(tour.updatedAt)}</span>
+              </div>
+            </div>
+            <div class="arch-km-col">
+              <div class="arch-km">${Number(sum.totalKm || 0).toFixed(1)} km</div>
+              <div class="arch-ele">${eleTxt}</div>
+            </div>
+          </div>
+          <div class="arch-row-foot">
+            <div class="arch-actions">
+              <button type="button" class="sv-mini" data-act="open-tour" title="Apri anteprima e gestisci tappe del Giro">Apri Giro</button>
+              <button type="button" class="sv-mini" data-act="dup-tour" title="Duplica Giro">Duplica</button>
+            </div>
+            <div class="arch-actions">
+              <button type="button" class="sv-mini danger" data-act="del-tour" title="Elimina Giro (le tappe restano in archivio)">${uiIco('trash', 12)}</button>
+            </div>
+          </div>
+        `;
+        row.addEventListener('click', (ev)=>{
+          if(ev.target.closest('button, input, select')) return;
+          selectArchiveItem('tour', tour.id, true);
+        });
+        row.querySelector('[data-act="open-tour"]').addEventListener('click', ()=> selectArchiveItem('tour', tour.id, true));
+        row.querySelector('[data-act="dup-tour"]').addEventListener('click', ()=> duplicateTourById(tour.id));
+        row.querySelector('[data-act="del-tour"]').addEventListener('click', ()=> deleteTourById(tour.id));
+        elArchList.appendChild(row);
+        continue;
+      }
+
+      const rec = ent.rec;
       const usedNums = inTourMap.get(rec.id) || [];
       const row = document.createElement('div');
-      row.className = 'arch-row' + (rec.id === activeArchiveId ? ' is-active' : '') + (usedNums.length ? ' in-tour' : '');
-      const envCls = rec.sourceEnv === 'both' ? 'both' : rec.sourceEnv === 'paint' ? 'paint' : 'draw';
-      const envLbl = rec.sourceEnv === 'both' ? 'DRAW + PAINT' : rec.sourceEnv === 'paint' ? 'PAINT' : 'DRAW';
+      row.className = 'arch-row arch-kind-track' + (isSelected ? ' is-selected' : '') + (rec.id === activeArchiveId && !isSelected ? ' is-active' : '') + (usedNums.length ? ' in-tour' : '');
       const eleTxt = rec.elevationGain ? `+${Number(rec.elevationGain).toLocaleString('it-IT')} m D+` : '';
-      const sparkHtml = buildSparklineSvg(rec, usedNums.length ? '#ff2d96' : '#0284c7', 84, 28);
+      const sparkHtml = buildSparklineSvg(rec, (isSelected || usedNums.length) ? '#ff2d96' : '#0284c7', 84, 28);
       const inTourPill = usedNums.length
-        ? `<span class="arch-intour-pill" title="Presente nel Giro attivo">✓ Tappa ${usedNums.join(', ')}</span>`
+        ? `<span class="arch-intour-pill" title="Presente nel Giro &quot;${escapeHtml(activeTour?.name||'')}&quot;">✓ Tappa ${usedNums.join(', ')}</span>`
+        : '';
+      const loopSpecs = rec.paintData?.loopSpecs || [];
+      const loopPill = loopSpecs.length
+        ? `<span class="arch-nat-pill" title="Include circuito ripetuto">⟳ ×${loopSpecs[0].laps}</span>`
         : '';
 
       row.innerHTML = `
@@ -13591,8 +14185,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
               <span>${escapeHtml(rec.endCity || '—')}</span>
             </div>
             <div class="arch-sub">
-              <span class="arch-env-pill ${envCls}">${envLbl}</span>
+              <span class="arch-kind-pill kind-track">Tappa</span>
               ${formatCountryTagHtml(rec)}
+              ${loopPill}
               ${inTourPill}
               <span>${formatDateIt(rec.updatedAt)}</span>
             </div>
@@ -13606,24 +14201,23 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         <div class="arch-row-foot">
           <div class="arch-actions">
             <button type="button" class="sv-mini add-tour" data-act="add-tour" title="${activeTour ? `Aggiungi come tappa a &quot;${escapeHtml(activeTour.name)}&quot;` : 'Crea un nuovo Giro con questa tappa'}">+ Giro</button>
-            <button type="button" class="sv-mini open-draw" data-act="draw" title="Apri in DRAW">DRAW</button>
-            <button type="button" class="sv-mini open-paint" data-act="paint" title="Apri in PAINT">PAINT</button>
+            <button type="button" class="sv-mini open-draw" data-act="draw" title="Apri e modifica su mappa in DRAW">DRAW</button>
+            <button type="button" class="sv-mini open-paint" data-act="paint" title="Apri altimetria in PAINT">PAINT</button>
           </div>
           <div class="arch-actions">
             <button type="button" class="sv-mini" data-act="edit" title="Modifica titolo e città">${uiIco('edit', 12)}</button>
-            <button type="button" class="sv-mini" data-act="json" title="Scarica questa traccia come JSON">⬇ JSON</button>
             <button type="button" class="sv-mini danger" data-act="del" title="Elimina dall'archivio">${uiIco('trash', 12)}</button>
           </div>
         </div>
       `;
 
+      row.addEventListener('click', (ev)=>{
+        if(ev.target.closest('button, input, select, .arch-edit-inline')) return;
+        selectArchiveItem('track', rec.id, true);
+      });
       row.querySelector('[data-act="add-tour"]').addEventListener('click', ()=> addTrackToActiveTour(rec));
       row.querySelector('[data-act="draw"]').addEventListener('click', ()=> loadRecordInDraw(rec));
       row.querySelector('[data-act="paint"]').addEventListener('click', ()=> loadRecordInPaint(rec));
-      row.querySelector('[data-act="json"]').addEventListener('click', ()=>{
-        downloadJsonFile({ type:'se_track_record', version:'2.5.0', exportedAt:new Date().toISOString(), track: rec }, slugifyFile(rec.title) + '.json');
-        showToast(`Esportato JSON: ${rec.title}`);
-      });
       row.querySelector('[data-act="edit"]').addEventListener('click', ()=>{
         editingRowId = (editingRowId === rec.id) ? null : rec.id;
         renderArchiveList();
@@ -13632,9 +14226,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         if(!confirm(`Eliminare "${rec.title}" dall'archivio locale?`)) return;
         await dbDeleteTrack(rec.id);
         if(activeArchiveId === rec.id) activeArchiveId = null;
+        if(selectedItem?.kind === 'track' && selectedItem.id === rec.id) selectedItem = null;
         await refreshCache();
         renderArchivePage();
-        showToast("Traccia eliminata dall'archivio");
+        showToast("Tappa eliminata dall'archivio");
       });
 
       if(editingRowId === rec.id){
@@ -13667,13 +14262,507 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           await dbPutTrack(rec);
           editingRowId = null;
           await refreshCache();
-          renderArchivePage();
+          renderArchivePage(false);
           showToast("Metadati aggiornati");
         });
         row.appendChild(editBox);
       }
 
       elArchList.appendChild(row);
+    }
+  }
+
+  /* ---- Track Preview Panel (Right Column when a Tappa is selected) ---- */
+  function getSelectedTrack(){
+    if(!selectedItem || selectedItem.kind !== 'track') return null;
+    return cachedTracks.find(t=>t.id === selectedItem.id) || null;
+  }
+
+  function setTrackPreviewBasemap(key){
+    if(!trackPreviewMap) return;
+    const layer = makeSharedBaseLayer(key);
+    if(trackPreviewBaseLayer) trackPreviewMap.removeLayer(trackPreviewBaseLayer);
+    trackPreviewBaseLayer = layer;
+    layer.addTo(trackPreviewMap);
+    if(typeof layer.bringToBack === 'function') layer.bringToBack();
+    else if(typeof layer.eachLayer === 'function'){
+      layer.eachLayer(sub=>{ if(typeof sub.bringToBack === 'function') sub.bringToBack(); });
+    }
+  }
+
+  function ensureTrackPreviewMap(){
+    if(trackPreviewMap || !elTrackPrevMapEl) return;
+    trackPreviewMap = L.map(elTrackPrevMapEl, { zoomControl:true, attributionControl:false, wheelDebounceTime:10, wheelPxPerZoomLevel:38, zoomSnap:0.5, zoomDelta:1 });
+    setTrackPreviewBasemap(elTrackPrevBasemapSel?.value || 'GoogleTerrain');
+    trackPreviewMap.setView([43.5, 11.5], 6);
+  }
+
+  function clearTrackPreviewMapLayers(){
+    trackPreviewLayers.forEach(l=>{ try{ l.remove(); }catch(_){} });
+    trackPreviewLayers = [];
+  }
+
+  function renderTrackPreviewMap(rec, fit=true){
+    if(!elTrackPrevMapEl || elTrackPrevMapBox?.classList.contains('collapsed')) return;
+    ensureTrackPreviewMap();
+    if(!trackPreviewMap) return;
+    clearTrackPreviewMapLayers();
+    const pts = extractRawPointsFromRecord(rec);
+    if(pts.length < 2){
+      setTimeout(()=> trackPreviewMap?.invalidateSize(), 30);
+      return;
+    }
+
+    const latlngs = pts.map(p=>[p.lat, p.lon]);
+    const casing = L.polyline(latlngs, { color:'#ffffff', weight:7.5, opacity:0.95, lineCap:'round', lineJoin:'round', interactive:false }).addTo(trackPreviewMap);
+    const line = L.polyline(latlngs, { color:'#ff2d96', weight:4.2, opacity:1, lineCap:'round', lineJoin:'round', interactive:false }).addTo(trackPreviewMap);
+    trackPreviewLayers.push(casing, line);
+
+    const gravelSegs = [], cobbleSegs = [];
+    let curT = null, curArr = null;
+    const flushS = ()=>{
+      if(curArr && curArr.length >= 2){
+        if(curT === 'cobble') cobbleSegs.push(curArr);
+        else if(curT === 'gravel') gravelSegs.push(curArr);
+      }
+      curT = null; curArr = null;
+    };
+    for(let i = 0; i < pts.length - 1; i++){
+      const s = pts[i].surface;
+      if(s === 'gravel' || s === 'cobble'){
+        if(s !== curT){ flushS(); curT = s; curArr = [[pts[i].lat, pts[i].lon], [pts[i+1].lat, pts[i+1].lon]]; }
+        else curArr.push([pts[i+1].lat, pts[i+1].lon]);
+      } else flushS();
+    }
+    flushS();
+    if(gravelSegs.length){
+      trackPreviewLayers.push(L.polyline(gravelSegs, { color:'#f59e0b', weight:4.5, opacity:0.98, dashArray:'6 5', interactive:false }).addTo(trackPreviewMap));
+    }
+    if(cobbleSegs.length){
+      trackPreviewLayers.push(L.polyline(cobbleSegs, { color:'#a855f7', weight:4.8, opacity:0.98, dashArray:'5 4', interactive:false }).addTo(trackPreviewMap));
+    }
+
+    const startIcon = L.divIcon({ className:'', html:`<div class="wp-dot start">A</div>`, iconSize:[20,20], iconAnchor:[10,10] });
+    const endIcon = L.divIcon({ className:'', html:`<div class="wp-dot end">B</div>`, iconSize:[20,20], iconAnchor:[10,10] });
+    trackPreviewLayers.push(L.marker(latlngs[0], { icon:startIcon, interactive:false, zIndexOffset:700 }).addTo(trackPreviewMap));
+    trackPreviewLayers.push(L.marker(latlngs[latlngs.length - 1], { icon:endIcon, interactive:false, zIndexOffset:720 }).addTo(trackPreviewMap));
+
+    const pd = rec.paintData;
+    if(pd && Array.isArray(pd.points) && pd.points.length >= 2){
+      for(const c of (pd.climbs || [])){
+        const kom = parseKom(c.name);
+        const ep = pd.points[c.endIdx];
+        if(!kom || !ep) continue;
+        const icon = L.divIcon({ className:'se-kom', html:komIconSvg(kom.tier==='HC'?'HC':kom.tier), iconSize:[24,24], iconAnchor:[12,12] });
+        trackPreviewLayers.push(L.marker([ep.lat, ep.lon], { icon, interactive:false, zIndexOffset:500 }).addTo(trackPreviewMap));
+      }
+      for(const p of (pd.pois || [])){
+        const k = poiKind(p.name);
+        const pt = pd.points[p.idx];
+        if(!k || !pt) continue;
+        const icHtml = (k.type==='feed') ? feedIconSvg() : (k.type==='chrono' ? chronoIconSvg() : sprintIconSvg());
+        const icon = L.divIcon({ className:'se-sprint', html:icHtml, iconSize:[24,24], iconAnchor:[12,12] });
+        trackPreviewLayers.push(L.marker([pt.lat, pt.lon], { icon, interactive:false, zIndexOffset:480 }).addTo(trackPreviewMap));
+      }
+    }
+
+    setTimeout(()=>{
+      trackPreviewMap.invalidateSize({ animate:false });
+      if(fit){
+        const b = line.getBounds();
+        if(b.isValid()) trackPreviewMap.fitBounds(b.pad(0.08), { animate:false });
+      }
+    }, 40);
+  }
+
+  function buildTrackPreviewElevationSvg(rec){
+    const pts = extractRawPointsFromRecord(rec);
+    const W = 680, H = 132, padL = 40, padR = 14, padT = 14, padB = 22;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    if(pts.length < 2){
+      return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#94a3b8" font-size="12">Nessun profilo altimetrico disponibile</text></svg>`;
+    }
+    let dCum = 0;
+    const dists = new Array(pts.length);
+    const eles = new Array(pts.length);
+    let minE = Infinity, maxE = -Infinity;
+    for(let i = 0; i < pts.length; i++){
+      if(i > 0) dCum += haversine(pts[i-1].lat, pts[i-1].lon, pts[i].lat, pts[i].lon);
+      dists[i] = Number.isFinite(pts[i].d) && pts[pts.length-1].d > 0 ? pts[i].d : dCum;
+      const e = Number.isFinite(pts[i].eleS) ? pts[i].eleS : (Number.isFinite(pts[i].ele) ? pts[i].ele : 0);
+      eles[i] = e;
+      if(e < minE) minE = e;
+      if(e > maxE) maxE = e;
+    }
+    const dMax = Math.max(1, dists[pts.length - 1]);
+    const yMin = Math.floor((minE - 40) / 50) * 50;
+    const yMax = Math.max(yMin + 100, Math.ceil((maxE + 30) / 50) * 50);
+    const xOf = d => padL + (d / dMax) * pw;
+    const yOf = e => padT + ph - ((e - yMin) / Math.max(1, yMax - yMin)) * ph;
+
+    const step = Math.max(1, Math.floor(pts.length / 260));
+    const coords = [];
+    for(let i = 0; i < pts.length; i += step){
+      coords.push(`${xOf(dists[i]).toFixed(1)},${yOf(eles[i]).toFixed(1)}`);
+    }
+    if((pts.length - 1) % step !== 0){
+      coords.push(`${xOf(dists[pts.length - 1]).toFixed(1)},${yOf(eles[pts.length - 1]).toFixed(1)}`);
+    }
+    const yBase = padT + ph;
+    const areaD = `M ${xOf(0).toFixed(1)},${yBase} L ${coords.join(' L ')} L ${xOf(dMax).toFixed(1)},${yBase} Z`;
+    const lineD = `M ${coords.join(' L ')}`;
+
+    const pd = rec.paintData;
+    const fillCol = pd?.settings?.fill || '#fbf6ea';
+    const lineCol = pd?.settings?.line || '#ff2d96';
+    const climbCol = pd?.settings?.climbFill || pd?.settings?.climbLine || '#15a34a';
+    const clipId = 'tpClip_' + slugifyFile(rec.id);
+
+    let gridSvg = '';
+    const midY = Math.round((yMin + yMax) / 2);
+    for(const gy of [yMin, midY, yMax]){
+      const y = yOf(gy);
+      gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>`;
+      gridSvg += `<text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-family="Inter,sans-serif" font-size="9.5">${gy}m</text>`;
+    }
+    const kmTot = dMax / 1000;
+    const kmStep = kmTot <= 20 ? 5 : kmTot <= 60 ? 10 : kmTot <= 150 ? 25 : 50;
+    for(let km = 0; km <= kmTot; km += kmStep){
+      const x = xOf(km * 1000);
+      gridSvg += `<line x1="${x.toFixed(1)}" y1="${yBase}" x2="${x.toFixed(1)}" y2="${yBase + 4}" stroke="#94a3b8" stroke-width="1"/>`;
+      gridSvg += `<text x="${x.toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="#64748b" font-family="Inter,sans-serif" font-size="9.5">${km} km</text>`;
+    }
+
+    let overlaySvg = '';
+    if(pd && Array.isArray(pd.points) && pd.points.length >= 2){
+      for(const c of (pd.climbs || [])){
+        const a = pd.points[c.startIdx], b = pd.points[c.endIdx];
+        if(!a || !b) continue;
+        const xA = xOf(a.d), xB = xOf(b.d);
+        const isCob = c.surface === 'cobble';
+        overlaySvg += `<rect x="${xA.toFixed(1)}" y="${padT}" width="${Math.max(1.5, xB - xA).toFixed(1)}" height="${ph}" fill="${isCob ? '#9333ea' : climbCol}" fill-opacity="${isCob ? '0.28' : '0.24'}" clip-path="url(#${clipId})"/>`;
+      }
+      for(const g of (pd.gravels || [])){
+        const a = pd.points[g.startIdx], b = pd.points[g.endIdx];
+        if(!a || !b) continue;
+        const xA = xOf(a.d), xB = xOf(b.d);
+        const col = g.surface === 'cobble' ? '#9333ea' : '#f59e0b';
+        overlaySvg += `<rect x="${xA.toFixed(1)}" y="${padT}" width="${Math.max(1.5, xB - xA).toFixed(1)}" height="${ph}" fill="${col}" fill-opacity="0.28" clip-path="url(#${clipId})"/>`;
+      }
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+      <defs><clipPath id="${clipId}"><path d="${areaD}"/></clipPath></defs>
+      ${gridSvg}
+      <path d="${areaD}" fill="${fillCol}"/>
+      ${overlaySvg}
+      <path d="${lineD}" fill="none" stroke="${lineCol}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <line x1="${padL}" y1="${yBase}" x2="${W - padR}" y2="${yBase}" stroke="#475569" stroke-width="1.2"/>
+    </svg>`;
+  }
+
+  function renderTrackPreview(fitMap=true){
+    const rec = getSelectedTrack();
+    if(!rec){
+      if(elTrackPaneHeader) elTrackPaneHeader.style.display = 'none';
+      if(elTrackPreviewBody) elTrackPreviewBody.style.display = 'none';
+      if(elTrackExportBar) elTrackExportBar.style.display = 'none';
+      return;
+    }
+
+    if(elTrackPrevHeadTitle) elTrackPrevHeadTitle.textContent = rec.title || 'Tappa';
+    if(elTrackPrevHeadFlag) elTrackPrevHeadFlag.innerHTML = formatCountryTagHtml(rec);
+
+    if(elTrackPrevTargetTourSel){
+      if(cachedTours.length > 1){
+        elTrackPrevTargetTourSel.style.display = 'inline-block';
+        elTrackPrevTargetTourSel.innerHTML = '';
+        for(const t of cachedTours){
+          const o = document.createElement('option');
+          o.value = t.id;
+          o.textContent = t.name;
+          if(t.id === activeTourId) o.selected = true;
+          elTrackPrevTargetTourSel.appendChild(o);
+        }
+      } else {
+        elTrackPrevTargetTourSel.style.display = 'none';
+      }
+    }
+
+    if(document.activeElement !== elTrackPrevTitleInput) elTrackPrevTitleInput.value = rec.title || '';
+    if(document.activeElement !== elTrackPrevStartInput) elTrackPrevStartInput.value = (rec.startCity && rec.startCity !== '—') ? rec.startCity : '';
+    if(document.activeElement !== elTrackPrevEndInput) elTrackPrevEndInput.value = (rec.endCity && rec.endCity !== '—') ? rec.endCity : '';
+    if(document.activeElement !== elTrackPrevCountryInput) elTrackPrevCountryInput.value = rec.country || rec.countryCode || '';
+
+    const pts = extractRawPointsFromRecord(rec);
+    const hasPts = pts.length >= 2;
+    let minE = null, maxE = null;
+    if(hasPts){
+      minE = Infinity; maxE = -Infinity;
+      for(const p of pts){
+        const e = Number.isFinite(p.ele) ? p.ele : 0;
+        if(e < minE) minE = e;
+        if(e > maxE) maxE = e;
+      }
+    }
+    const stType = guessStageType(rec);
+    const stTypeLbl = STAGE_TYPES[stType]?.label || 'Tappa';
+    const climbStats = getClimbStatsForRecord(rec);
+    const pd = rec.paintData;
+    const nClimbs = pd?.climbs?.length || 0;
+    const nGravels = pd?.gravels?.length || 0;
+    const nPois = pd?.pois?.length || 0;
+    const nSculptFlagged = (pd?.climbs || []).filter(c=> c?.sculpt?.flagged).length;
+    const loopSpecs = pd?.loopSpecs || [];
+    const tierBits = ['HC','1','2','3','4'].filter(k=> climbStats.byTier[k] > 0).map(k=> `${climbStats.byTier[k]}×${k}`);
+
+    elTrackPrevKpiGrid.innerHTML = `
+      <div class="tour-kpi">
+        <span class="kpi-lbl">Distanza</span>
+        <span class="kpi-val">${Number(rec.distanceKm || 0).toFixed(1)} km</span>
+        <span class="kpi-sub">${loopSpecs.length ? `Circuito ×${loopSpecs[0].laps} · ` : ''}${stTypeLbl}</span>
+      </div>
+      <div class="tour-kpi">
+        <span class="kpi-lbl">Dislivello D+</span>
+        <span class="kpi-val">+${Number(rec.elevationGain || 0).toLocaleString('it-IT')} m</span>
+        <span class="kpi-sub">${maxE != null ? `Max ${Math.round(maxE)} m · Min ${Math.round(minE)} m` : '—'}</span>
+      </div>
+      <div class="tour-kpi">
+        <span class="kpi-lbl">Salite &amp; Settori</span>
+        <span class="kpi-val">${nClimbs} ${nClimbs === 1 ? 'salita' : 'salite'}</span>
+        <span class="kpi-sub">${tierBits.length ? tierBits.join(' · ') : (nGravels ? `${nGravels} sterrati / pavé` : 'Nessun GPM marcato')}</span>
+      </div>
+      <div class="tour-kpi">
+        <span class="kpi-lbl">Dettagli</span>
+        <span class="kpi-val">${nPois} POI${nSculptFlagged ? ` · ${nSculptFlagged} SC` : ''}</span>
+        <span class="kpi-sub">Agg. ${formatDateIt(rec.updatedAt)}</span>
+      </div>
+    `;
+
+    if(elTrackPrevElevMeta){
+      elTrackPrevElevMeta.textContent = `${rec.startCity || '—'} → ${rec.endCity || '—'} · clicca per aprire in PAINT`;
+    }
+    if(elTrackPrevElevSvgWrap){
+      elTrackPrevElevSvgWrap.innerHTML = buildTrackPreviewElevationSvg(rec);
+    }
+
+    const chips = [];
+    const linkedTours = cachedTours.filter(t=> (t.items || []).some(it=> it.kind === 'stage' && it.trackId === rec.id));
+    for(const lt of linkedTours){
+      chips.push(`<span class="track-prev-chip" data-jump-tour="${escapeHtml(lt.id)}" style="cursor:pointer;border-color:rgba(255,45,150,.45)">🏆 ${escapeHtml(lt.name)}</span>`);
+    }
+    for(const c of (pd?.climbs || [])){
+      const kom = parseKom(c.name);
+      const label = (kom ? kom.label : c.name) || 'Salita';
+      const catBadge = kom ? `<span class="tpc-cat ${kom.tier==='HC'?'hc':''}">${kom.tier}</span>` : (c.surface==='cobble' ? `<span class="tpc-cat pave">Pavé</span>` : '');
+      let info = '';
+      if(pd?.points?.[c.startIdx] && pd?.points?.[c.endIdx]){
+        const a = pd.points[c.startIdx], b = pd.points[c.endIdx];
+        const lkm = ((b.d - a.d) / 1000).toFixed(1);
+        const pct = (((b.ele - a.ele) / Math.max(1, b.d - a.d)) * 100).toFixed(1);
+        info = ` · ${lkm} km @ ${pct}%`;
+      }
+      chips.push(`<span class="track-prev-chip">${catBadge}${escapeHtml(label)}${info}</span>`);
+    }
+    for(const g of (pd?.gravels || [])){
+      const isCob = g.surface === 'cobble';
+      const lbl = g.name || (isCob ? 'Pavé' : 'Sterrato');
+      let info = '';
+      if(pd?.points?.[g.startIdx] && pd?.points?.[g.endIdx]){
+        info = ` · ${((pd.points[g.endIdx].d - pd.points[g.startIdx].d) / 1000).toFixed(1)} km`;
+      }
+      chips.push(`<span class="track-prev-chip"><span class="tpc-cat ${isCob?'pave':'gravel'}">${isCob?'Pavé':'Gravel'}</span>${escapeHtml(lbl)}${info}</span>`);
+    }
+    if(chips.length && elTrackPrevDetailsSec && elTrackPrevChips){
+      elTrackPrevDetailsSec.style.display = 'flex';
+      elTrackPrevChips.innerHTML = chips.join('');
+      elTrackPrevChips.querySelectorAll('[data-jump-tour]').forEach(ch=>{
+        ch.addEventListener('click', ()=> selectArchiveItem('tour', ch.dataset.jumpTour, true));
+      });
+    } else if(elTrackPrevDetailsSec){
+      elTrackPrevDetailsSec.style.display = 'none';
+    }
+
+    [elTrackExpPackBtn, elTrackExpMapPngBtn, elTrackExpPaintPngBtn, elTrackExpPaintSvgBtn, elTrackExpGpxBtn, elTrackExpJsonBtn].forEach(b=>{
+      if(b) b.disabled = !hasPts;
+    });
+
+    renderTrackPreviewMap(rec, fitMap);
+  }
+
+  /* ---- Direct Downloads from Track Preview (without clobbering active workspace!) ---- */
+  async function withTemporaryPaintRecord(rec, fn){
+    const hadPaint = state.points && state.points.length >= 2;
+    const paintBackup = hadPaint ? JSON.parse(JSON.stringify(projectState())) : null;
+    const prevActiveId = activeArchiveId;
+    const paintLayoutEl = document.getElementById('layout');
+    const paintWasHidden = paintLayoutEl && getComputedStyle(paintLayoutEl).display === 'none';
+    const prevPaintCss = paintLayoutEl ? paintLayoutEl.style.cssText : '';
+    try{
+      if(paintWasHidden && paintLayoutEl){
+        paintLayoutEl.style.cssText = 'display:flex !important;position:fixed;left:-99999px;top:0;width:1440px;height:900px;visibility:hidden;pointer-events:none;';
+      }
+      if(rec.paintData && Array.isArray(rec.paintData.points) && rec.paintData.points.length >= 2){
+        applyProject(JSON.parse(JSON.stringify(rec.paintData)), { skipMap:true, skipUi:true, skipUndo:true });
+        if(rec.startCity && rec.startCity !== '—' && (!startLabel.value || startLabel.value === 'START')) startLabel.value = rec.startCity;
+        if(rec.endCity && rec.endCity !== '—' && (!finishLabel.value || finishLabel.value === 'FINISH')) finishLabel.value = rec.endCity;
+        draw();
+      } else {
+        const pts = extractRawPointsFromRecord(rec);
+        loadPointsIntoPaint(pts, [], rec.title || 'traccia', { skipMap:true, skipUi:true, skipAutoLabel:true });
+        if(rec.startCity && rec.startCity !== '—') startLabel.value = rec.startCity;
+        if(rec.endCity && rec.endCity !== '—') finishLabel.value = rec.endCity;
+        draw();
+      }
+      return await fn();
+    }finally{
+      if(paintWasHidden && paintLayoutEl) paintLayoutEl.style.cssText = prevPaintCss;
+      if(paintBackup){
+        applyProject(paintBackup, { skipMap: activeEnv !== 'paint', skipUndo: true });
+      } else {
+        clearAll(true);
+      }
+      activeArchiveId = prevActiveId;
+    }
+  }
+
+  function exportSelectedTrackGpx(){
+    const rec = getSelectedTrack();
+    if(!rec) return;
+    const pts = extractRawPointsFromRecord(rec);
+    if(pts.length < 2){ showToast('Nessun punto valido per il GPX'); return; }
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gpx version="1.1" creator="Simple Elevation" xmlns="http://www.topografix.com/GPX/1/1">',
+      `  <metadata><name>${escapeXml(rec.title)}</name></metadata>`,
+      '  <trk>',
+      `    <name>${escapeXml(rec.title)}</name>`,
+      '    <trkseg>'
+    ];
+    for(const p of pts){
+      lines.push(`      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}"><ele>${(Number.isFinite(p.ele)?p.ele:0).toFixed(1)}</ele></trkpt>`);
+    }
+    lines.push('    </trkseg>', '  </trk>', '</gpx>');
+    const blob = new Blob([lines.join('\n')], { type:'application/gpx+xml' });
+    const url = URL.createObjectURL(blob);
+    download(`${slugifyFile(rec.title)}.gpx`, url);
+    setTimeout(()=> URL.revokeObjectURL(url), 3000);
+    showToast(`Esportato GPX: ${rec.title}`);
+  }
+
+  function exportSelectedTrackJson(){
+    const rec = getSelectedTrack();
+    if(!rec) return;
+    downloadJsonFile({ type:'se_track_record', version:'2.5.1', exportedAt:new Date().toISOString(), track: rec }, slugifyFile(rec.title) + '.json');
+    showToast(`Esportato JSON: ${rec.title}`);
+  }
+
+  async function exportSelectedTrackMapPng(){
+    const rec = getSelectedTrack();
+    if(!rec) return;
+    const btn = elTrackExpMapPngBtn;
+    const prevHtml = btn?.innerHTML || '';
+    if(btn){ btn.disabled = true; btn.textContent = 'Planimetria…'; }
+    try{
+      if(document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r, 1200))]);
+      const css = await buildEmbeddedFontCSS();
+      const synthTour = {
+        id: 'tmp_' + rec.id,
+        name: rec.title || 'Traccia',
+        subtitle: (rec.startCity && rec.endCity && rec.startCity !== '—' && rec.endCity !== '—') ? `${rec.startCity} → ${rec.endCity}` : '',
+        mapStyle: 'giro_sds',
+        items: [{ uid: 'st0', kind: 'stage', trackId: rec.id, stageType: 'auto' }]
+      };
+      const blob = await renderTourOverviewMapPngBlob(synthTour, 'giro_sds', css);
+      if(blob){
+        const url = URL.createObjectURL(blob);
+        download(`${slugifyFile(rec.title)}-planimetria.png`, url);
+        setTimeout(()=> URL.revokeObjectURL(url), 4000);
+        showToast(`Esportata planimetria PNG: ${rec.title}`);
+      }
+    }catch(err){
+      console.error(err);
+      alert('Esportazione planimetria PNG fallita.');
+    }finally{
+      if(btn){ btn.innerHTML = prevHtml; btn.disabled = false; }
+    }
+  }
+
+  async function exportSelectedTrackAltimetry(format='png'){
+    const rec = getSelectedTrack();
+    if(!rec) return;
+    const btn = format === 'svg' ? elTrackExpPaintSvgBtn : elTrackExpPaintPngBtn;
+    const prevHtml = btn?.innerHTML || '';
+    if(btn){ btn.disabled = true; btn.textContent = format.toUpperCase() + '…'; }
+    try{
+      if(document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r, 1200))]);
+      const css = await buildEmbeddedFontCSS();
+      await withTemporaryPaintRecord(rec, async ()=>{
+        if(format === 'svg'){
+          const svgStr = await renderCurrentPaintToSvgStr(css);
+          const blob = new Blob([svgStr], { type:'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          download(`${slugifyFile(rec.title)}-altimetria.svg`, url);
+          setTimeout(()=> URL.revokeObjectURL(url), 4000);
+        } else {
+          const blob = await renderCurrentPaintToPngBlob(css);
+          if(blob){
+            const url = URL.createObjectURL(blob);
+            download(`${slugifyFile(rec.title)}-altimetria.png`, url);
+            setTimeout(()=> URL.revokeObjectURL(url), 4000);
+          }
+        }
+      });
+      showToast(`Esportata altimetria ${format.toUpperCase()}: ${rec.title}`);
+    }catch(err){
+      console.error(err);
+      alert(`Esportazione altimetria ${format.toUpperCase()} fallita.`);
+    }finally{
+      if(btn){ btn.innerHTML = prevHtml; btn.disabled = false; }
+    }
+  }
+
+  async function exportSelectedTrackPackZip(){
+    const rec = getSelectedTrack();
+    if(!rec || typeof window.createZipBlob !== 'function') return;
+    const btn = elTrackExpPackBtn;
+    const prevHtml = btn?.innerHTML || '';
+    if(btn){ btn.disabled = true; btn.textContent = 'Pack…'; }
+    try{
+      if(document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r, 1200))]);
+      const css = await buildEmbeddedFontCSS();
+      const files = [];
+      let sculptCnt = 0;
+      const slug = slugifyFile(rec.title);
+      await withTemporaryPaintRecord(rec, async ()=>{
+        const pBlob = await renderCurrentPaintToPngBlob(css);
+        if(pBlob) files.push({ name: `${slug}-altimetria.png`, bytes: new Uint8Array(await pBlob.arrayBuffer()) });
+        if(window.SculptEnv?.renderFlaggedClimbsBatch){
+          const scFiles = await window.SculptEnv.renderFlaggedClimbsBatch('png', 'auto', css);
+          for(let i = 0; i < scFiles.length; i++){
+            files.push({ name: `sculpt/${String(i+1).padStart(2,'0')}-${scFiles[i].baseName}`, bytes: scFiles[i].bytes });
+            sculptCnt++;
+          }
+        }
+      });
+      const mapBlob = await renderTourOverviewMapPngBlob({
+        id: 'tmp_' + rec.id, name: rec.title,
+        subtitle: (rec.startCity && rec.endCity && rec.startCity !== '—' && rec.endCity !== '—') ? `${rec.startCity} → ${rec.endCity}` : '',
+        mapStyle: 'giro_sds',
+        items: [{ uid:'st0', kind:'stage', trackId:rec.id, stageType:'auto' }]
+      }, 'giro_sds', css);
+      if(mapBlob) files.push({ name: `${slug}-planimetria.png`, bytes: new Uint8Array(await mapBlob.arrayBuffer()) });
+
+      const zipBlob = window.createZipBlob(files);
+      const url = URL.createObjectURL(zipBlob);
+      download(`${slug}-pack-png.zip`, url);
+      setTimeout(()=> URL.revokeObjectURL(url), 5000);
+      showToast(`Pack PNG scaricato: altimetria + planimetria${sculptCnt ? ` + ${sculptCnt} SCULPT` : ''}`, 3600);
+    }catch(err){
+      console.error(err);
+      alert('Esportazione Pack PNG fallita.');
+    }finally{
+      if(btn){ btn.innerHTML = prevHtml; btn.disabled = false; }
     }
   }
 
@@ -14621,9 +15710,41 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
   }
 
+  function renderRightArchivePane(fitMap=true){
+    const showTrack = selectedItem?.kind === 'track' && !!getSelectedTrack();
+    const showTour = selectedItem?.kind === 'tour' && !!cachedTours.some(t=>t.id === selectedItem.id);
+
+    if(showTrack){
+      if(elTourPaneHeader) elTourPaneHeader.style.display = 'none';
+      if(elTourEmptyState) elTourEmptyState.style.display = 'none';
+      if(elTourEditorBody) elTourEditorBody.style.display = 'none';
+      if(elTourExportBar) elTourExportBar.style.display = 'none';
+      if(elTrackPaneHeader) elTrackPaneHeader.style.display = 'flex';
+      if(elTrackPreviewBody) elTrackPreviewBody.style.display = 'flex';
+      if(elTrackExportBar) elTrackExportBar.style.display = 'flex';
+      renderTrackPreview(fitMap);
+    } else if(showTour){
+      activeTourId = selectedItem.id;
+      if(elTrackPaneHeader) elTrackPaneHeader.style.display = 'none';
+      if(elTrackPreviewBody) elTrackPreviewBody.style.display = 'none';
+      if(elTrackExportBar) elTrackExportBar.style.display = 'none';
+      if(elTourPaneHeader) elTourPaneHeader.style.display = 'flex';
+      renderTourEditor(fitMap);
+    } else {
+      if(elTrackPaneHeader) elTrackPaneHeader.style.display = 'none';
+      if(elTrackPreviewBody) elTrackPreviewBody.style.display = 'none';
+      if(elTrackExportBar) elTrackExportBar.style.display = 'none';
+      if(elTourPaneHeader) elTourPaneHeader.style.display = 'flex';
+      renderTourSelector();
+      if(elTourEmptyState) elTourEmptyState.style.display = 'flex';
+      if(elTourEditorBody) elTourEditorBody.style.display = 'none';
+      if(elTourExportBar) elTourExportBar.style.display = 'none';
+    }
+  }
+
   function renderArchivePage(fitMap=true){
     renderArchiveList();
-    renderTourEditor(fitMap);
+    renderRightArchivePane(fitMap);
   }
 
   async function openArchiveModal(){
@@ -14635,6 +15756,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     renderArchivePage(true);
     setTimeout(()=>{
       if(tourMap) tourMap.invalidateSize();
+      if(trackPreviewMap) trackPreviewMap.invalidateSize();
     }, 60);
   }
 
@@ -14664,6 +15786,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       drag = null;
       document.body.style.cursor = '';
       if(tourMap) tourMap.invalidateSize();
+      if(trackPreviewMap) trackPreviewMap.invalidateSize();
     });
   })();
 
@@ -14729,6 +15852,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   if(elTourSelect){
     elTourSelect.addEventListener('change', ()=>{
       activeTourId = elTourSelect.value || null;
+      if(activeTourId) selectedItem = { kind:'tour', id: activeTourId };
       highlightedStageUid = null;
       renderArchivePage(true);
     });
@@ -14751,6 +15875,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       await dbPutTour(tour);
       await refreshCache();
       renderTourSelector();
+      renderArchiveList();
     }, 280);
   }
   if(elTourNameInput) elTourNameInput.addEventListener('input', scheduleTourMetaSave);
@@ -14840,6 +15965,79 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   if(elTourExportGpxBtn) elTourExportGpxBtn.addEventListener('click', exportActiveTourGpx);
   if(elTourExportJsonBtn) elTourExportJsonBtn.addEventListener('click', exportActiveTourJson);
   if(elTourCopyTableBtn) elTourCopyTableBtn.addEventListener('click', copyActiveTourTable);
+
+  // Track Preview right-pane event bindings
+  function scheduleTrackMetaSave(){
+    clearTimeout(trackMetaSaveTimer);
+    trackMetaSaveTimer = setTimeout(async ()=>{
+      const rec = getSelectedTrack();
+      if(!rec) return;
+      const nt = (elTrackPrevTitleInput?.value || '').trim() || rec.title;
+      const ns = (elTrackPrevStartInput?.value || '').trim() || '—';
+      const ne = (elTrackPrevEndInput?.value || '').trim() || '—';
+      const ncRaw = (elTrackPrevCountryInput?.value || '').trim();
+      const cMeta = normalizeCountryMeta('', ncRaw);
+      rec.title = nt; rec.startCity = ns; rec.endCity = ne;
+      rec.countryCode = cMeta.countryCode; rec.country = cMeta.country;
+      rec.updatedAt = new Date().toISOString();
+      if(rec.drawData) rec.drawData.name = nt;
+      if(rec.paintData) rec.paintData.meta = { ...(rec.paintData.meta||{}), name: nt };
+      await dbPutTrack(rec);
+      await refreshCache();
+      if(elTrackPrevHeadTitle) elTrackPrevHeadTitle.textContent = rec.title;
+      if(elTrackPrevHeadFlag) elTrackPrevHeadFlag.innerHTML = formatCountryTagHtml(rec);
+      if(elTrackPrevElevMeta) elTrackPrevElevMeta.textContent = `${rec.startCity || '—'} → ${rec.endCity || '—'} · clicca per aprire in PAINT`;
+      renderArchiveList();
+    }, 320);
+  }
+  [elTrackPrevTitleInput, elTrackPrevStartInput, elTrackPrevEndInput, elTrackPrevCountryInput].forEach(inp=>{
+    if(inp) inp.addEventListener('input', scheduleTrackMetaSave);
+  });
+  elTrackPrevOpenDrawBtn?.addEventListener('click', ()=>{ const r = getSelectedTrack(); if(r) loadRecordInDraw(r); });
+  elTrackPrevOpenPaintBtn?.addEventListener('click', ()=>{ const r = getSelectedTrack(); if(r) loadRecordInPaint(r); });
+  elTrackPrevElevBox?.addEventListener('click', ()=>{ const r = getSelectedTrack(); if(r) loadRecordInPaint(r); });
+  elTrackPrevAddToTourBtn?.addEventListener('click', ()=>{
+    const r = getSelectedTrack();
+    if(!r) return;
+    const tid = (elTrackPrevTargetTourSel && elTrackPrevTargetTourSel.style.display !== 'none') ? elTrackPrevTargetTourSel.value : null;
+    addTrackToActiveTour(r, tid || null);
+  });
+  elTrackPrevDelBtn?.addEventListener('click', async ()=>{
+    const rec = getSelectedTrack();
+    if(!rec || !confirm(`Eliminare "${rec.title}" dall'archivio locale?`)) return;
+    await dbDeleteTrack(rec.id);
+    if(activeArchiveId === rec.id) activeArchiveId = null;
+    selectedItem = null;
+    await refreshCache();
+    renderArchivePage();
+    showToast("Tappa eliminata dall'archivio");
+  });
+  elTrackPrevBasemapSel?.addEventListener('change', ()=> setTrackPreviewBasemap(elTrackPrevBasemapSel.value));
+  elTrackPrevMapExpandBtn?.addEventListener('click', ()=>{
+    if(!elTrackPrevMapBox) return;
+    elTrackPrevMapBox.classList.remove('collapsed');
+    if(elTrackPrevMapToggleBtn) elTrackPrevMapToggleBtn.textContent = '▾ Mappa';
+    const exp = elTrackPrevMapBox.classList.toggle('expanded');
+    elTrackPrevMapExpandBtn.textContent = exp ? '⤡' : '⤢';
+    const r = getSelectedTrack();
+    setTimeout(()=>{ if(r) renderTrackPreviewMap(r, true); }, 40);
+  });
+  elTrackPrevMapFitBtn?.addEventListener('click', ()=>{ const r = getSelectedTrack(); if(r) renderTrackPreviewMap(r, true); });
+  elTrackPrevMapToggleBtn?.addEventListener('click', ()=>{
+    if(!elTrackPrevMapBox) return;
+    const collapsed = elTrackPrevMapBox.classList.toggle('collapsed');
+    elTrackPrevMapToggleBtn.textContent = collapsed ? '▸ Mappa' : '▾ Mappa';
+    if(!collapsed){
+      const r = getSelectedTrack();
+      setTimeout(()=>{ if(r) renderTrackPreviewMap(r, true); }, 40);
+    }
+  });
+  elTrackExpPackBtn?.addEventListener('click', exportSelectedTrackPackZip);
+  elTrackExpMapPngBtn?.addEventListener('click', exportSelectedTrackMapPng);
+  elTrackExpPaintPngBtn?.addEventListener('click', ()=> exportSelectedTrackAltimetry('png'));
+  elTrackExpPaintSvgBtn?.addEventListener('click', ()=> exportSelectedTrackAltimetry('svg'));
+  elTrackExpGpxBtn?.addEventListener('click', exportSelectedTrackGpx);
+  elTrackExpJsonBtn?.addEventListener('click', exportSelectedTrackJson);
 
   elArchExportAll.addEventListener('click', ()=>{
     if(!cachedTracks.length && !cachedTours.length) return;
