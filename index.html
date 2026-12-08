@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.52 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.53 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -976,7 +976,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.52</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.53</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -2920,7 +2920,7 @@ function addClimbSel(startIdx,endIdx,autofillComune=false){
         if(changed){
           renderClimbList(); refreshMapOverlays(); draw();
         }
-      },'climb');
+      },'climb', endPt.ele);
     }
   }
 }
@@ -2935,8 +2935,8 @@ function addGravelSel(startIdx,endIdx){
   sortSegArr(state.gravels);
 }
 
-const GENERIC_ROAD_ONLY_RE = /^(?:strada\s+(?:comunale|vicinale|provinciale|statale|regionale|forestale|bianca|sterrata|poderale|rurale|agricola)|via\s+vicinale|sentiero|pista\s+forestale|track|path|road|unnamed)$/i;
-const ROAD_CODE_ONLY_RE = /^(?:[A-Z]{1,3}[\s\-]?\d+[A-Z]?|SP\s*\d+|SS\s*\d+|SR\s*\d+|D\s*\d+|N\s*\d+|E\s*\d+)$/i;
+const GENERIC_ROAD_ONLY_RE = /^(?:strada\s+(?:comunale|vicinale|provinciale|statale|regionale|forestale|bianca|sterrata|poderale|rurale|agricola)|via\s+(?:vicinale|provinciale|statale|nazionale|roma|garibaldi|mazzini|cavour|marconi|dante|matteotti|europa|italia|vittorio\s+emanuele|xxv\s+aprile|iv\s+novembre)|corso\s+(?:italia|roma|europa|garibaldi)|sentiero|pista\s+forestale|track|path|road|unnamed)$/i;
+const ROAD_CODE_ONLY_RE = /^(?:(?:SS|SP|SR|SC|SRT|SPEXSS|EX\s*SS|A|D|N|E|B|L|K|M|C|R|T|I|US|CA|CR)[\s\-]*\d+(?:[\s\/\-]*[A-Z0-9]{1,5})*|[A-Z]{1,3}[\s\-]?\d+[A-Z]?(?:\s*(?:dir|bis|ter|quater|var|racc|dir\/[A-Z0-9]+|\/[A-Z0-9]+))?)$/i;
 
 function isMeaningfulRoadName(raw){
   const s = cleanPlaceLabel(raw || '');
@@ -3512,33 +3512,167 @@ async function fetchPhotonFeatures(url, timeoutMs=2800){
   }
 }
 
-async function lookupPhotonPass(lat, lon){
-  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=15`;
-  const feats=await fetchPhotonFeatures(url, 3200);
+const PASS_KEYWORD_RE = /(?:^|\b)(?:passo|colle|col\b|forcella|forca|valico|giogo|bocca|sella|bocchetta|croce\s+domini|puerto|alto\s+d|collado|port\s+d|joch|pass\b|sattel|monte|cima|punta|pizzo|corno|rocca|bric|pic\b|puy\b|mont\b|cime|cr[eê]te|sommet|berg\b|horn\b|kopf\b|gipfel|santuario|rifugio|alpe\b|pian\s+d|piani\s+d|muro\s+d)/i;
+
+function pickBestOsmName(tags){
+  if(!tags) return '';
+  const cands = [tags['name:it'], tags.name, tags['name:en'], tags.int_name, tags['name:fr'], tags['name:de']];
+  for(const raw of cands){
+    const s = String(raw || '').trim();
+    if(s && !NON_LATIN_RE.test(s)) return s;
+  }
+  return String(tags.name || tags['name:it'] || tags['name:en'] || '').trim();
+}
+
+function scoreSummitCandidate(rawName, kind, distM, featEle, targetEle){
+  if(!rawName || !Number.isFinite(distM)) return Infinity;
+  const isPass = (kind === 'mountain_pass' || kind === 'saddle' || kind === 'col');
+  const isPeak = (kind === 'peak' || kind === 'volcano' || kind === 'ridge');
+  const hasPassKw = PASS_KEYWORD_RE.test(rawName);
+  const maxD = isPass ? 1150 : (isPeak ? (hasPassKw ? 1300 : 1000) : 700);
+  if(distM > maxD) return Infinity;
+
+  let mult = isPass ? 0.24 : (isPeak ? 0.62 : 0.95);
+  if(hasPassKw) mult *= 0.72;
+
+  let elePenalty = 0;
+  if(Number.isFinite(targetEle) && Number.isFinite(featEle)){
+    const dEle = Math.abs(featEle - targetEle);
+    if(isPass){
+      if(dEle > 320 && distM > 350) return Infinity;
+      elePenalty = dEle * 0.45;
+    } else if(isPeak){
+      if(dEle > 420 && distM > 400) return Infinity;
+      if(dEle <= 140) mult *= 0.72;
+      elePenalty = dEle * 0.65;
+    }
+  }
+  return distM * mult + elePenalty;
+}
+
+// Fast exact OSM pass / saddle / peak / local place lookup via Geofabrik Postpass (~160-250ms, works on file://!)
+async function lookupPostpassSummit(lat, lon, targetEle=null){
+  const dLat = 0.0115; // ~1.28 km
+  const dLon = 0.0115 / Math.max(0.25, Math.cos(lat * Math.PI / 180));
+  const sql = `SELECT tags->>'name' AS name, tags->>'name:it' AS name_it, tags->>'mountain_pass' AS mp, tags->>'natural' AS nat, tags->>'place' AS plc, tags->>'ele' AS ele, ST_Y(geom) AS lat, ST_X(geom) AS lon FROM postpass_point WHERE geom && ST_MakeEnvelope(${(lon-dLon).toFixed(5)},${(lat-dLat).toFixed(5)},${(lon+dLon).toFixed(5)},${(lat+dLat).toFixed(5)},4326) AND (tags->>'mountain_pass' IN ('yes','1','true') OR tags->>'natural' IN ('saddle','peak','ridge','volcano') OR tags->>'place' IN ('locality','hamlet','village')) AND tags ? 'name' LIMIT 30`;
+  const ctrl = new AbortController();
+  const t = setTimeout(()=> ctrl.abort(), 3200);
+  try{
+    const res = await fetch('https://postpass.geofabrik.de/api/0.2/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
+      body: 'data=' + encodeURIComponent(sql),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    if(!res.ok) return { ok:false, pass:'', places:[] };
+    const json = await res.json();
+    const feats = Array.isArray(json?.features) ? json.features : [];
+    let bestPass = '', bestPassScore = Infinity;
+    const places = [];
+    for(const f of feats){
+      const pr = f?.properties || {};
+      const coords = f?.geometry?.coordinates;
+      const fLat = Number.isFinite(Number(pr.lat)) ? Number(pr.lat) : Number(coords?.[1]);
+      const fLon = Number.isFinite(Number(pr.lon)) ? Number(pr.lon) : Number(coords?.[0]);
+      if(!Number.isFinite(fLat) || !Number.isFinite(fLon)) continue;
+      const rawName = String((pr.name_it && !NON_LATIN_RE.test(pr.name_it)) ? pr.name_it : (pr.name || '')).trim();
+      if(!rawName) continue;
+      const dist = haversine(lat, lon, fLat, fLon);
+      const eleNum = parseFloat(String(pr.ele || '').replace(',', '.'));
+      const featEle = Number.isFinite(eleNum) ? eleNum : null;
+      const isMp = pr.mp && pr.mp !== 'no';
+      const nat = String(pr.nat || '').toLowerCase();
+      const plc = String(pr.plc || '').toLowerCase();
+
+      if(isMp || nat === 'saddle' || nat === 'peak' || nat === 'ridge' || nat === 'volcano'){
+        const kind = isMp ? 'mountain_pass' : nat;
+        const sc = scoreSummitCandidate(rawName, kind, dist, featEle, targetEle);
+        if(sc < bestPassScore){
+          bestPassScore = sc;
+          bestPass = rawName;
+        }
+      }
+      if(plc && (plc === 'village' || plc === 'hamlet' || plc === 'locality')){
+        const clean = cleanPlaceLabel(rawName);
+        if(clean && !isSupraMunicipalGroup(clean)){
+          places.push({ name: clean, norm: normPlaceName(clean), type: plc, lat: fLat, lon: fLon, cityNorm: '', dist });
+        }
+      }
+    }
+    return { ok:true, pass: bestPass, passScore: bestPassScore, places };
+  }catch(_){
+    clearTimeout(t);
+    return { ok:false, pass:'', places:[] };
+  }
+}
+
+// Fast Overpass mirror fallback for mountain passes (ONLY invoked if Postpass fails!)
+async function lookupOverpassPassFallback(lat, lon, targetEle=null){
+  const q = `[out:json][timeout:6];(node(around:1100,${lat.toFixed(5)},${lon.toFixed(5)})["mountain_pass"]["name"];node(around:1100,${lat.toFixed(5)},${lon.toFixed(5)})["natural"~"^(saddle|peak|ridge|volcano)$"]["name"];);out body 18;`;
+  const bodyStr = 'data=' + encodeURIComponent(q);
+  for(const ep of PAINT_OVERPASS_MIRRORS.slice(0, 2)){
+    const ctrl = new AbortController();
+    const t = setTimeout(()=> ctrl.abort(), 3200);
+    try{
+      const res = await fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
+        body: bodyStr,
+        signal: ctrl.signal
+      });
+      clearTimeout(t);
+      if(!res.ok) continue;
+      const data = await res.json();
+      if(!data || !Array.isArray(data.elements)) continue;
+      let best = '', bestScore = Infinity;
+      for(const el of data.elements){
+        const tags = el.tags || {};
+        const nm = pickBestOsmName(tags);
+        if(!nm || !Number.isFinite(el.lat) || !Number.isFinite(el.lon)) continue;
+        const dist = haversine(lat, lon, el.lat, el.lon);
+        const eleNum = parseFloat(String(tags.ele || '').replace(',', '.'));
+        const kind = (tags.mountain_pass && tags.mountain_pass !== 'no') ? 'mountain_pass' : String(tags.natural || '').toLowerCase();
+        const sc = scoreSummitCandidate(nm, kind, dist, Number.isFinite(eleNum) ? eleNum : null, targetEle);
+        if(sc < bestScore){ bestScore = sc; best = nm; }
+      }
+      return best;
+    }catch(_){
+      clearTimeout(t);
+    }
+  }
+  return '';
+}
+
+async function lookupPhotonPass(lat, lon, targetEle=null){
+  // Query Photon with natural/mountain_pass tag filter so houses/roads don't crowd out the pass node!
+  const urlTagged = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=1.4&limit=12&osm_tag=natural&osm_tag=mountain_pass`;
+  const urlPlain  = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=15`;
+  let feats = await fetchPhotonFeatures(urlTagged, 2400);
+  if(!feats || !feats.length) feats = await fetchPhotonFeatures(urlPlain, 2400);
   if(!feats || !feats.length) return '';
-  let best=null, bestScore=Infinity;
+  let best = '', bestScore = Infinity;
   for(const f of feats){
-    const props=f?.properties||{};
-    const coords=f?.geometry?.coordinates;
-    const rawName=String(props.name||'').trim();
-    if(!rawName || !Array.isArray(coords) || coords.length<2) continue;
-    const fLon=Number(coords[0]), fLat=Number(coords[1]);
-    if(!Number.isFinite(fLat)||!Number.isFinite(fLon)) continue;
-    const oKey=String(props.osm_key||'').toLowerCase();
-    const oVal=String(props.osm_value||'').toLowerCase();
-    const isStrictPass = oKey==='mountain_pass' || oVal==='mountain_pass' || (oKey==='natural' && PASS_VALS.has(oVal));
+    const props = f?.properties || {};
+    const coords = f?.geometry?.coordinates;
+    const rawName = String(props.name || '').trim();
+    if(!rawName || !Array.isArray(coords) || coords.length < 2) continue;
+    const fLon = Number(coords[0]), fLat = Number(coords[1]);
+    if(!Number.isFinite(fLat) || !Number.isFinite(fLon)) continue;
+    const oKey = String(props.osm_key || '').toLowerCase();
+    const oVal = String(props.osm_value || '').toLowerCase();
+    const isStrictPass = oKey === 'mountain_pass' || oVal === 'mountain_pass' || (oKey === 'natural' && PASS_VALS.has(oVal));
     if(!isStrictPass) continue;
-    const dist=haversine(lat,lon,fLat,fLon);
-    const maxDist=(oKey==='mountain_pass'||oVal==='mountain_pass'||oVal==='saddle') ? 950 : 1100;
-    if(dist > maxDist) continue;
-    const mult=(oKey==='mountain_pass'||oVal==='mountain_pass'||oVal==='saddle')?0.45:1.0;
-    const sc=dist*mult;
-    if(sc < bestScore){ bestScore=sc; best=rawName; }
+    const dist = haversine(lat, lon, fLat, fLon);
+    const kind = (oKey === 'mountain_pass' || oVal === 'mountain_pass') ? 'mountain_pass' : oVal;
+    const sc = scoreSummitCandidate(rawName, kind, dist, null, targetEle);
+    if(sc < bestScore){ bestScore = sc; best = rawName; }
   }
   return best || '';
 }
 
-const SUPRA_MUNICIPAL_RE = /(?:^|\b)(?:comunit[aà]\b|magnifica\s+comunit[aà]\b|comun\s+general\b|unione\s+(?:(?:dei|di|tra\s+i)\s+comuni|comuni|montana|collinare|territoriale|comunale|val\w*|valli|del|della|delle|degli|pedemontana|bassa|alta|basso|alto|lombarda|appennino)\b|unit[eé]\s+des\s+communes\b|comprensorio\b|consorzio\s+(?:(?:dei|di)\s+comuni|bim|montano|intercomunale)\b|federazione\s+dei\s+comuni\b|associazione\s+(?:dei\s+comuni|intercomunale)\b|ente\s+di\s+decentramento\b|bezirksgemeinschaft\b|talgemeinschaft\b|verwaltungsgemeinschaft\b|gemeindeverband\b|samtgemeinde\b|verbandsgemeinde\b|communaut[eé]\s+(?:de\s+communes|d['’]agglom[eé]ration|urbaine)\b|mancomunidad\b|comarca\b|provincia\s+(?:di|autonoma)\b|citt[aà]\s+metropolitana\b|libero\s+consorzio\b)/i;
+// Always test SUPRA_MUNICIPAL_RE on ASCII-normalized (de-accented) text so JS \b works reliably on "Comunità", "Città", "Unité", "Communauté"!
+const SUPRA_MUNICIPAL_RE = /(?:^|\b)(?:comunita\b|magnifica\s+comunita\b|comun\s+general\b|unione\s+(?:(?:dei|di|tra\s+i)\s+comuni|comuni|montana|collinare|territoriale|comunale|val\w*|valli|del|della|delle|degli|pedemontana|bassa|alta|basso|alto|lombarda|appennino)\b|unite\s+des\s+communes\b|comprensorio\b|consorzio\s+(?:(?:dei|di)\s+comuni|bim|montano|intercomunale)\b|federazione\s+dei\s+comuni\b|associazione\s+(?:dei\s+comuni|intercomunale)\b|ente\s+di\s+decentramento\b|bezirksgemeinschaft\b|talgemeinschaft\b|verwaltungsgemeinschaft\b|gemeindeverband\b|samtgemeinde\b|verbandsgemeinde\b|communaute\s+(?:de\s+communes|d['’]agglomeration|urbaine)\b|mancomunidad\b|comarca\b|provincia\s+(?:di|autonoma)\b|citta\s+metropolitana\b|libero\s+consorzio\b)/i;
 
 function cleanPlaceLabel(raw){
   return String(raw || '').trim()
@@ -3549,13 +3683,14 @@ function cleanPlaceLabel(raw){
 function isSupraMunicipalGroup(raw){
   const s = cleanPlaceLabel(raw);
   if(!s) return true;
-  return SUPRA_MUNICIPAL_RE.test(s);
+  const ascii = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return SUPRA_MUNICIPAL_RE.test(ascii);
 }
 
 // Client-side CORS-friendly reverse geocoder (works from file://, zero API key, sub-250ms, no Referer blocks!)
 async function fetchBigDataCloudAdmin(lat, lon){
   const ctrl=new AbortController();
-  const timer=setTimeout(()=>ctrl.abort(), 3800);
+  const timer=setTimeout(()=>ctrl.abort(), 3200);
   try{
     const url=`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}&localityLanguage=it`;
     const res=await fetch(url, { signal: ctrl.signal, headers:{'Accept':'application/json'} });
@@ -3571,9 +3706,11 @@ async function fetchBigDataCloudAdmin(lat, lon){
       return '';
     };
     const infoAdmin=Array.isArray(d?.localityInfo?.administrative) ? d.localityInfo.administrative : [];
-    const munAdmin=infoAdmin.filter(x=>x && x.name && (x.adminLevel===8 || x.adminLevel===7)).map(x=>x.name);
+    // Prioritize exact Comune (adminLevel=8) BEFORE supra-local level 7 (Comunità Montana / Unione)!
+    const munLvl8=infoAdmin.filter(x=>x && x.name && x.adminLevel===8).map(x=>x.name);
+    const munLvl7=infoAdmin.filter(x=>x && x.name && x.adminLevel===7).map(x=>x.name);
     const subAdmin=infoAdmin.filter(x=>x && x.name && (x.adminLevel>=9 && x.adminLevel<=11)).map(x=>x.name);
-    const comune=pickValid([d.city, ...munAdmin, d.locality]);
+    const comune=pickValid([d.city, ...munLvl8, d.locality, ...munLvl7]);
     const cNorm=normPlaceName(comune);
     const locClean=cleanPlaceLabel(d.locality||'');
     let sub='', subKind='';
@@ -3596,9 +3733,8 @@ async function fetchBigDataCloudAdmin(lat, lon){
 
 async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
   const allowed = includeExtended ? PLACE_TYPES_EXT : PLACE_TYPES;
-  // Clean /reverse query without multi-osm_tag filters (which can return 400/empty on Photon)
   const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=18`;
-  const feats=await fetchPhotonFeatures(url, 3600);
+  const feats=await fetchPhotonFeatures(url, 2600);
   if(!feats || !feats.length) return [];
   const out=[];
   const seen=new Set();
@@ -3620,7 +3756,6 @@ async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
         out.push({ name, norm:nKey, type:oVal, lat:fLat, lon:fLon, cityNorm:normPlaceName(rawParent), dist });
       }
     }
-    // Also harvest Photon's city/locality/district metadata attached to nearby road/building features!
     for(const [candRaw, candType] of [[props.locality,'locality'],[props.district,'suburb'],[props.city,'town']]){
       const cand=cleanPlaceLabel(candRaw||'');
       if(!cand || isSupraMunicipalGroup(cand)) continue;
@@ -3634,16 +3769,17 @@ async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
   return out;
 }
 
+let __nominatimFailStreak = 0;
 async function fetchNominatimAdmin(lat, lon){
   const ctrl=new AbortController();
-  const timer=setTimeout(()=>ctrl.abort(), 3500);
+  const timeoutMs = __nominatimFailStreak >= 2 ? 1200 : 2600;
+  const timer=setTimeout(()=>ctrl.abort(), timeoutMs);
   try{
-    // zoom=18 checks exact OSM administrative polygon containment (admin_level=8 = Comune / İlçe),
-    // while capturing rural sub-localities (mahalle / yayla / frazione / village / neighbourhood / quarter / locality)
     const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1&namedetails=1&accept-language=it,en`;
     const res=await fetch(url,{signal:ctrl.signal, headers:{'Accept':'application/json'}});
     clearTimeout(timer);
-    if(!res.ok) return null;
+    if(!res.ok){ __nominatimFailStreak++; return null; }
+    __nominatimFailStreak = 0;
     const data=await res.json();
     const a=data.address||{};
     const pickLatin=(raw)=>{
@@ -3662,7 +3798,7 @@ async function fetchNominatimAdmin(lat, lon){
       }
       return '';
     };
-    const comune=pickValid([a.city, a.town, a.municipality, a.village, a.hamlet, a.suburb, a.locality]);
+    const comune=pickValid([a.city, a.town, a.village, a.municipality, a.hamlet, a.suburb, a.locality]);
     const cNorm=normPlaceName(comune);
     let sub='', subKind='';
     const subPairs=[
@@ -3681,38 +3817,64 @@ async function fetchNominatimAdmin(lat, lon){
       }
     }
     const rawRoad=cleanPlaceLabel(pickLatin(a.road||''));
-    const road=(rawRoad && !/^(?:[A-Z]{1,3}[\s\-]?\d+|SP\s*\d+|SS\s*\d+|SR\s*\d+|D\s*\d+|E\s*\d+)$/i.test(rawRoad)) ? rawRoad : '';
+    const road=(rawRoad && isMeaningfulRoadName(rawRoad)) ? rawRoad : '';
     const fallbackRegion=cleanPlaceLabel(pickLatin(a.county||a.province||a.state_district||a.region||a.state||a.country||''));
     const countryCode=String(a.country_code||'').trim().toUpperCase();
     const country=cleanPlaceLabel(pickLatin(a.country||''));
     return { comune, comuneNorm:cNorm, sub, subNorm:normPlaceName(sub), subKind, road, fallbackRegion, countryCode, country };
   }catch(_){
     clearTimeout(timer);
+    __nominatimFailStreak++;
     return null;
   }
 }
 
-async function nearestComune(lat, lon, mode='poi'){
+async function nearestComune(lat, lon, mode='poi', targetEle=null){
   const key=geoKey(lat,lon,mode);
   if(__geoCache.has(key) && __geoCache.get(key)) return __geoCache.get(key);
 
-  // 1. Climb summits: mountain pass / saddle / peak / ridge wins within ~1 km
-  if(mode==='climb'){
-    const passName=await lookupPhotonPass(lat, lon);
+  const useExt = (mode === 'climb' || mode === 'poi');
+  // Launch ALL lookups in parallel from t=0 (zero sequential waiting!)
+  const pBdc = fetchBigDataCloudAdmin(lat, lon);
+  const pNom = fetchNominatimAdmin(lat, lon);
+  const pPhotonPlaces = fetchPhotonPlaces(lat, lon, mode==='climb' ? 4.5 : 3.5, useExt);
+  const pPostpass = (mode === 'climb') ? lookupPostpassSummit(lat, lon, targetEle) : Promise.resolve(null);
+  const pPhotonPass = (mode === 'climb') ? lookupPhotonPass(lat, lon, targetEle) : Promise.resolve('');
+
+  // 1. Climb summits: mountain pass / saddle / peak / ridge ALWAYS wins (Postpass + Photon, Overpass only if Postpass fails)
+  if(mode === 'climb'){
+    const [ppRes, phPass] = await Promise.all([pPostpass, pPhotonPass]);
+    let passName = '';
+    if(ppRes && ppRes.pass) passName = ppRes.pass;
+    else if(phPass) passName = phPass;
+    else if(!ppRes || !ppRes.ok){
+      passName = await lookupOverpassPassFallback(lat, lon, targetEle);
+    }
     if(passName){
-      const out=transliterateToLatin(passName);
-      if(out) __geoCache.set(key,out);
-      return out;
+      const out = transliterateToLatin(cleanPlaceLabel(passName));
+      if(out && !isSupraMunicipalGroup(out)){
+        __geoCache.set(key, out);
+        return out;
+      }
     }
   }
 
-  // 2. Run Nominatim + BigDataCloud (works reliably on file://!) + Photon in parallel
-  const useExt = (mode === 'climb' || mode === 'poi');
-  let [nomAdmin, bdcAdmin, places]=await Promise.all([
-    fetchNominatimAdmin(lat, lon),
-    fetchBigDataCloudAdmin(lat, lon),
-    fetchPhotonPlaces(lat, lon, mode==='climb' ? 4.5 : 3.5, useExt)
-  ]);
+  // 2. Smart fast resolution: don't stall 2.6s waiting for a blocked Nominatim if BigDataCloud already answered!
+  const bdcAdmin = await pBdc;
+  const nomGraceMs = (bdcAdmin && bdcAdmin.comune) ? (__nominatimFailStreak >= 2 ? 220 : 850) : 2200;
+  const nomAdmin = await Promise.race([pNom, new Promise(r=> setTimeout(()=> r(null), nomGraceMs))]);
+  let places = await pPhotonPlaces;
+
+  if(mode === 'climb'){
+    const ppRes = await pPostpass;
+    if(ppRes && Array.isArray(ppRes.places) && ppRes.places.length){
+      const seen = new Set(places.map(x=> x.norm));
+      for(const pl of ppRes.places){
+        if(!seen.has(pl.norm)){ seen.add(pl.norm); places.push(pl); }
+      }
+    }
+  }
+
   const admin = (nomAdmin && nomAdmin.comune) ? nomAdmin : (bdcAdmin || nomAdmin);
 
   if((!admin || !admin.comune) && !places.length){
@@ -3731,7 +3893,6 @@ async function nearestComune(lat, lon, mode='poi'){
         continue;
       }
       if(pl.type==='city' || pl.type==='town') continue;
-      // For climbs, allow any genuinely close rural village/hamlet/locality/sub-place even in large metropolitan districts worldwide
       if(mode!=='climb' && pl.cityNorm && pl.cityNorm!==admin.comuneNorm) continue;
 
       const isRuralSub = (pl.type==='village' || pl.type==='hamlet' || pl.type==='locality' || pl.type==='isolated_dwelling');
@@ -3745,11 +3906,11 @@ async function nearestComune(lat, lon, mode='poi'){
       const maxD = mode==='endpoint'
         ? (pl.type==='village' ? 420 : 220)
         : (mode==='climb'
-            ? (isRuralSub ? 2200 : 1400)
+            ? (isRuralSub ? 1600 : 1000)
             : (pl.type==='village' ? 680 : 420));
       if(pl.dist > maxD) continue;
 
-      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.85 : (pl.type==='village' ? 0.72 : 0.60));
+      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.80 : (pl.type==='village' ? 0.72 : 0.60));
       if(dComune < Infinity && pl.dist >= dComune * ratio) continue;
 
       const typeMult = pl.type==='village' ? 0.82 : (pl.type==='hamlet' || pl.type==='locality' ? 0.90 : 1.0);
@@ -3758,19 +3919,17 @@ async function nearestComune(lat, lon, mode='poi'){
     }
 
     if(bestSub){
-      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.85 : (bestSub.type==='village' ? 0.72 : 0.60));
+      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.80 : (bestSub.type==='village' ? 0.72 : 0.60));
       if(dComune===Infinity || bestSub.dist < dComune * ratio){
         name=bestSub.name;
       }
     } else if(admin.sub && mode!=='endpoint'){
-      // Universal fallback: when away from the main municipality center, prefer the containing village/hamlet/locality/mahalle/suburb
       const farFromCenter = (dComune === Infinity || dComune > (mode==='climb' ? 900 : 1500));
       if(farFromCenter && (mode==='climb' || admin.subKind==='village' || admin.subKind==='hamlet' || admin.subKind==='locality' || admin.subKind==='isolated_dwelling')){
         name=admin.sub;
       }
-    } else if(mode==='climb' && admin.road && (dComune === Infinity || dComune > 1500)){
-      name=admin.road;
     }
+    // Never fall back to road names (e.g. "Via Roma", "SS42 dir/A") for regular climbs — keep the municipality/locality!
   } else if(places.length){
     const w={ city:0.65, town:0.75, village:0.88, hamlet:1.0, locality:1.05, suburb:1.1, neighbourhood:1.15 };
     places.sort((a,b)=>(a.dist*(w[a.type]||1))-(b.dist*(w[b.type]||1)));
@@ -3783,9 +3942,9 @@ async function nearestComune(lat, lon, mode='poi'){
   if(name) __geoCache.set(key,name);
   return name;
 }
-let __geoBusy=false; const __geoQueue=[]; const GEO_GAP=520;
-function queueComune(lat,lon,cb,mode='poi'){ const key=geoKey(lat,lon,mode); if(__geoCache.has(key) && __geoCache.get(key)){ try{ cb(__geoCache.get(key)); }catch(_){} return; } __geoQueue.push({lat,lon,cb,mode,attempt:0}); pumpGeo(); }
-function pumpGeo(){ if(__geoBusy||!__geoQueue.length) return; __geoBusy=true; const job=__geoQueue.shift(); nearestComune(job.lat,job.lon,job.mode||'poi').then(nm=>{ if(nm){ try{ job.cb(nm); }catch(_){} } else if((job.attempt||0)<1){ setTimeout(()=>{ __geoQueue.push({...job, attempt:(job.attempt||0)+1}); pumpGeo(); }, 1600); } else { try{ job.cb(''); }catch(_){} } }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{ setTimeout(()=>{ __geoBusy=false; pumpGeo(); }, GEO_GAP); }); }
+let __geoBusy=false; const __geoQueue=[]; const GEO_GAP=240;
+function queueComune(lat,lon,cb,mode='poi',targetEle=null){ const key=geoKey(lat,lon,mode); if(__geoCache.has(key) && __geoCache.get(key)){ try{ cb(__geoCache.get(key)); }catch(_){} return; } __geoQueue.push({lat,lon,cb,mode,targetEle,attempt:0}); pumpGeo(); }
+function pumpGeo(){ if(__geoBusy||!__geoQueue.length) return; __geoBusy=true; const job=__geoQueue.shift(); nearestComune(job.lat,job.lon,job.mode||'poi',job.targetEle??null).then(nm=>{ if(nm){ try{ job.cb(nm); }catch(_){} } else if((job.attempt||0)<1){ setTimeout(()=>{ __geoQueue.push({...job, attempt:(job.attempt||0)+1}); pumpGeo(); }, 1400); } else { try{ job.cb(''); }catch(_){} } }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{ setTimeout(()=>{ __geoBusy=false; pumpGeo(); }, GEO_GAP); }); }
 
 /* ---- PAINT Autofill Important POIs (Fast Chunked-BBox Overpass Race + Accurate Photon/Nominatim Fallback + Track Cache) ---- */
 const PAINT_OVERPASS_MIRRORS=[
@@ -14936,7 +15095,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       elTrackPrevElevMeta.textContent = `${rec.startCity || '—'} → ${rec.endCity || '—'} · clicca per aprire in PAINT`;
     }
     if(elTrackPrevElevSvgWrap){
-      elTrackPrevElevSvgWrap.innerHTML = buildTrackPreviewElevationSvg(rec);
+      elTrackPrevElevSvgWrap.innerHTML = renderDetailedTrackPreviewSvg(rec);
     }
 
     const chips = [];
@@ -14984,9 +15143,99 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
 
   /* ---- Direct Downloads from Track Preview (without clobbering active workspace!) ---- */
+  const trackPreviewSvgCache = new Map();
+
+  function namespacePreviewSvgHtml(rawSvgHtml, prefix){
+    const doc = new DOMParser().parseFromString(rawSvgHtml, 'image/svg+xml');
+    const root = doc.documentElement;
+    if(!root || root.nodeName.toLowerCase() !== 'svg') return rawSvgHtml;
+    root.removeAttribute('id');
+    root.setAttribute('style', 'display:block;width:100%;height:auto;pointer-events:none');
+    // Remove hover crosshair / guide overlays if present
+    root.querySelectorAll('#guideGroup, [data-guide-layer]').forEach(el=> el.remove());
+    // Namespace all internal IDs so preview SVG never collides with live PAINT #chart defs
+    const idMap = new Map();
+    root.querySelectorAll('[id]').forEach(el=>{
+      const oldId = el.getAttribute('id');
+      if(!oldId) return;
+      const newId = prefix + oldId;
+      idMap.set(oldId, newId);
+      el.setAttribute('id', newId);
+    });
+    if(idMap.size){
+      let out = new XMLSerializer().serializeToString(root);
+      for(const [oldId, newId] of idMap.entries()){
+        const esc = oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        out = out.replace(new RegExp(`url\\(#${esc}\\)`, 'g'), `url(#${newId})`);
+        out = out.replace(new RegExp(`(href=["'])#${esc}(["'])`, 'g'), `$1#${newId}$2`);
+      }
+      return out;
+    }
+    return new XMLSerializer().serializeToString(root);
+  }
+
+  function renderDetailedTrackPreviewSvg(rec){
+    const pts = extractRawPointsFromRecord(rec);
+    if(pts.length < 2) return buildTrackPreviewElevationSvg(rec);
+    const cacheKey = `${rec.id}|${rec.updatedAt||''}|${rec.startCity||''}|${rec.endCity||''}`;
+    if(trackPreviewSvgCache.has(cacheKey)) return trackPreviewSvgCache.get(cacheKey);
+
+    const hadPaint = state.points && state.points.length >= 2;
+    const paintBackup = hadPaint ? JSON.parse(JSON.stringify(projectState())) : null;
+    const prevViewStart = state.viewStart, prevViewEnd = state.viewEnd;
+    const prevUndo = undoStack.slice(), prevRedo = redoStack.slice();
+    const prevActiveId = activeArchiveId;
+    const paintLayoutEl = document.getElementById('layout');
+    const paintWasHidden = paintLayoutEl && getComputedStyle(paintLayoutEl).display === 'none';
+    const prevPaintCss = paintLayoutEl ? paintLayoutEl.style.cssText : '';
+    let rendered = '';
+    try{
+      if(paintWasHidden && paintLayoutEl){
+        paintLayoutEl.style.cssText = 'display:flex !important;position:fixed;left:-99999px;top:0;width:1440px;height:900px;visibility:hidden;pointer-events:none;';
+      }
+      if(rec.paintData && Array.isArray(rec.paintData.points) && rec.paintData.points.length >= 2){
+        applyProject(JSON.parse(JSON.stringify(rec.paintData)), { skipMap:true, skipUi:true, skipUndo:true });
+        if(rec.startCity && rec.startCity !== '—' && (!startLabel.value || startLabel.value === 'START')) startLabel.value = rec.startCity;
+        if(rec.endCity && rec.endCity !== '—' && (!finishLabel.value || finishLabel.value === 'FINISH')) finishLabel.value = rec.endCity;
+        draw();
+      } else {
+        loadPointsIntoPaint(pts, [], rec.title || 'traccia', { skipMap:true, skipUi:true, skipAutoLabel:true });
+        if(rec.startCity && rec.startCity !== '—') startLabel.value = rec.startCity;
+        if(rec.endCity && rec.endCity !== '—') finishLabel.value = rec.endCity;
+        draw();
+      }
+      rendered = namespacePreviewSvgHtml(svg.outerHTML, 'tp_' + slugifyFile(rec.id).slice(0, 12) + '_');
+    }catch(_){
+      rendered = buildTrackPreviewElevationSvg(rec);
+    }finally{
+      if(paintWasHidden && paintLayoutEl) paintLayoutEl.style.cssText = prevPaintCss;
+      if(paintBackup){
+        applyProject(paintBackup, { skipMap: activeEnv !== 'paint', skipUndo: true });
+        state.viewStart = prevViewStart;
+        state.viewEnd = prevViewEnd;
+      } else {
+        clearAll(true);
+      }
+      undoStack.length = 0; prevUndo.forEach(x=> undoStack.push(x));
+      redoStack.length = 0; prevRedo.forEach(x=> redoStack.push(x));
+      updateUndoButtons();
+      activeArchiveId = prevActiveId;
+    }
+    if(rendered){
+      if(trackPreviewSvgCache.size > 40){
+        const firstKey = trackPreviewSvgCache.keys().next().value;
+        trackPreviewSvgCache.delete(firstKey);
+      }
+      trackPreviewSvgCache.set(cacheKey, rendered);
+    }
+    return rendered || buildTrackPreviewElevationSvg(rec);
+  }
+
   async function withTemporaryPaintRecord(rec, fn){
     const hadPaint = state.points && state.points.length >= 2;
     const paintBackup = hadPaint ? JSON.parse(JSON.stringify(projectState())) : null;
+    const prevViewStart = state.viewStart, prevViewEnd = state.viewEnd;
+    const prevUndo = undoStack.slice(), prevRedo = redoStack.slice();
     const prevActiveId = activeArchiveId;
     const paintLayoutEl = document.getElementById('layout');
     const paintWasHidden = paintLayoutEl && getComputedStyle(paintLayoutEl).display === 'none';
@@ -15012,9 +15261,14 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       if(paintWasHidden && paintLayoutEl) paintLayoutEl.style.cssText = prevPaintCss;
       if(paintBackup){
         applyProject(paintBackup, { skipMap: activeEnv !== 'paint', skipUndo: true });
+        state.viewStart = prevViewStart;
+        state.viewEnd = prevViewEnd;
       } else {
         clearAll(true);
       }
+      undoStack.length = 0; prevUndo.forEach(x=> undoStack.push(x));
+      redoStack.length = 0; prevRedo.forEach(x=> redoStack.push(x));
+      updateUndoButtons();
       activeArchiveId = prevActiveId;
     }
   }
