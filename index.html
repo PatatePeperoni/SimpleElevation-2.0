@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.55 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.56 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -976,7 +976,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.55</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.56</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -3116,9 +3116,9 @@ async function lookupOverpassRoadName(lat, lon){
 
 async function waitForNominatimSlot(){
   let waited = 0;
-  while(__geoBusy && waited < 4500){
-    await new Promise(r=> setTimeout(r, 180));
-    waited += 180;
+  while(__geoActiveCount >= GEO_MAX_CONCURRENT && waited < 1800){
+    await new Promise(r=> setTimeout(r, 100));
+    waited += 100;
   }
 }
 
@@ -3164,14 +3164,9 @@ async function lookupGravelSectorName(lat, lon, altLat=null, altLon=null){
   // Tier 3 (nearestComune with Photon + BigDataCloud + Nominatim — guaranteed locality fallback!)
   if(!out){
     await waitForNominatimSlot();
-    __geoBusy = true;
-    try{
-      out = await nearestComune(lat, lon, 'climb');
-      if(!out && Number.isFinite(altLat) && Number.isFinite(altLon)){
-        out = await nearestComune(altLat, altLon, 'climb');
-      }
-    }finally{
-      setTimeout(()=>{ __geoBusy = false; pumpGeo(); }, 450);
+    out = await nearestComune(lat, lon, 'climb');
+    if(!out && Number.isFinite(altLat) && Number.isFinite(altLon)){
+      out = await nearestComune(altLat, altLon, 'climb');
     }
   }
 
@@ -3686,28 +3681,28 @@ function pickBestSummitFromOverpass(elements, lat, lon, targetEle){
   return best;
 }
 
-// Fast staggered race: Geofabrik Postpass (WITH geom for valid GeoJSON, ~160ms!) + Overpass mirrors backup (aborted on first valid hit!)
+// Cancellable fast staggered race: Geofabrik Postpass (~160ms!) + 2 Overpass mirrors backup (aborted immediately on first hit or cancel!)
 function lookupOsmSummitFastRace(lat, lon, targetEle=null){
   const dLat = 0.0125; // ~1.39 km
   const dLon = 0.0125 / Math.max(0.25, Math.cos(lat * Math.PI / 180));
   const sql = `SELECT tags->>'name' AS name, tags->>'name:it' AS name_it, tags->>'name:en' AS name_en, tags->>'name:fr' AS name_fr, tags->>'mountain_pass' AS mp, tags->>'natural' AS nat, tags->>'ele' AS ele, geom FROM postpass_point WHERE geom && ST_MakeEnvelope(${(lon-dLon).toFixed(5)},${(lat-dLat).toFixed(5)},${(lon+dLon).toFixed(5)},${(lat+dLat).toFixed(5)},4326) AND ((tags ? 'mountain_pass' AND tags->>'mountain_pass' <> 'no') OR tags->>'natural' IN ('saddle','peak','ridge','volcano')) AND tags ? 'name' LIMIT 60`;
   const ppBody = 'data=' + encodeURIComponent(sql);
-  const ovpQ = `[out:json][timeout:6];(node(around:1350,${lat.toFixed(5)},${lon.toFixed(5)})["mountain_pass"]["name"];node(around:1350,${lat.toFixed(5)},${lon.toFixed(5)})["natural"~"^(saddle|peak|ridge|volcano)$"]["name"];);out body;`;
+  const ovpQ = `[out:json][timeout:4];(node(around:1350,${lat.toFixed(5)},${lon.toFixed(5)})["mountain_pass"]["name"];node(around:1350,${lat.toFixed(5)},${lon.toFixed(5)})["natural"~"^(saddle|peak|ridge|volcano)$"]["name"];);out body;`;
   const ovpBody = 'data=' + encodeURIComponent(ovpQ);
 
   const tasks = [
-    { kind: 'postpass', ep: 'https://postpass.geofabrik.de/api/0.2/interpreter', body: ppBody, delay: 0, timeout: 3400 },
-    { kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[0], body: ovpBody, delay: 750, timeout: 4500 },
-    { kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[1], body: ovpBody, delay: 1350, timeout: 4500 },
-    { kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[2], body: ovpBody, delay: 2050, timeout: 4500 }
+    { idx: 0, kind: 'postpass', ep: 'https://postpass.geofabrik.de/api/0.2/interpreter', body: ppBody, delay: 0, timeout: 2200, started: false },
+    { idx: 1, kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[0], body: ovpBody, delay: 400, timeout: 2400, started: false },
+    { idx: 2, kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[1], body: ovpBody, delay: 900, timeout: 2100, started: false }
   ];
 
-  return new Promise((resolve)=>{
-    let settled = false;
-    let pending = tasks.length;
-    const ctrls = [];
-    const timers = [];
+  let settled = false;
+  let pending = tasks.length;
+  const ctrls = [];
+  const timers = [];
+  let finishRef = ()=>{};
 
+  const promise = new Promise((resolve)=>{
     const finish = (val)=>{
       if(settled) return;
       settled = true;
@@ -3715,9 +3710,11 @@ function lookupOsmSummitFastRace(lat, lon, targetEle=null){
       ctrls.forEach(c=>{ try{ c.abort(); }catch(_){} });
       resolve(val);
     };
+    finishRef = finish;
 
     const launch = (task)=>{
-      if(settled) return;
+      if(settled || task.started) return;
+      task.started = true;
       const ctrl = new AbortController();
       ctrls.push(ctrl);
       const tReq = setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, task.timeout);
@@ -3747,6 +3744,8 @@ function lookupOsmSummitFastRace(lat, lon, targetEle=null){
       }).catch(()=>{
         clearTimeout(tReq);
         pending--;
+        // Instant failover: if Postpass failed early, launch Overpass mirror 0 immediately instead of waiting!
+        if(!settled && task.idx === 0 && !tasks[1].started) launch(tasks[1]);
         if(pending <= 0) finish({ ok: false, best: null });
       });
     };
@@ -3756,14 +3755,16 @@ function lookupOsmSummitFastRace(lat, lon, targetEle=null){
       else timers.push(setTimeout(()=> launch(task), task.delay));
     });
   });
+
+  return { promise, cancel: ()=> finishRef({ ok: false, best: null, cancelled: true }) };
 }
 
 // Restored proven specific-tag Photon pass/saddle/peak query (NO bare osm_tag=natural wood/tree pollution!)
 async function lookupPhotonPassDetailed(lat, lon, targetEle=null){
   const base = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=1.4&limit=15`;
   const taggedUrl = base + '&osm_tag=mountain_pass&osm_tag=natural:saddle&osm_tag=natural:peak&osm_tag=natural:ridge&osm_tag=natural:volcano';
-  let feats = await fetchPhotonFeatures(taggedUrl, 2600);
-  if(feats === null) feats = await fetchPhotonFeatures(base, 2400);
+  let feats = await fetchPhotonFeatures(taggedUrl, 1900);
+  if(feats === null) feats = await fetchPhotonFeatures(base, 1400);
   if(!feats || !feats.length) return null;
   let best = null;
   for(const f of feats){
@@ -3859,8 +3860,8 @@ async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
   const tagQs = includeExtended
     ? '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet&osm_tag=place:suburb&osm_tag=place:neighbourhood&osm_tag=place:quarter&osm_tag=place:locality&osm_tag=place:isolated_dwelling'
     : '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet';
-  let feats=await fetchPhotonFeatures(base + tagQs, 2800);
-  if(feats===null || !feats.length) feats=await fetchPhotonFeatures(base, 2600);
+  let feats=await fetchPhotonFeatures(base + tagQs, 1900);
+  if(feats===null) feats=await fetchPhotonFeatures(base, 1500);
   if(!feats || !feats.length) return [];
   const out=[];
   const seen=new Set();
@@ -3900,7 +3901,7 @@ async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
 let __nominatimFailStreak = 0;
 async function fetchNominatimAdmin(lat, lon){
   const ctrl=new AbortController();
-  const timeoutMs = __nominatimFailStreak >= 2 ? 1200 : 2600;
+  const timeoutMs = __nominatimFailStreak >= 2 ? 900 : 1900;
   const timer=setTimeout(()=>ctrl.abort(), timeoutMs);
   try{
     const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=18&addressdetails=1&namedetails=1&accept-language=it,en`;
@@ -3957,27 +3958,86 @@ async function fetchNominatimAdmin(lat, lon){
   }
 }
 
+function pickWinningSummit(osmHit, phHit){
+  if(osmHit && phHit){
+    if(osmHit.isPass && !phHit.isPass) return osmHit;
+    if(phHit.isPass && !osmHit.isPass) return phHit;
+    return (osmHit.score <= phHit.score * 1.35 + 80) ? osmHit : phHit;
+  }
+  return osmHit || phHit || null;
+}
+
+async function resolveClimbSummitFast(lat, lon, targetEle){
+  const osmRace = lookupOsmSummitFastRace(lat, lon, targetEle);
+  const pPhoton = lookupPhotonPassDetailed(lat, lon, targetEle);
+
+  return new Promise((resolve)=>{
+    let settled = false;
+    let osmDone = false, phDone = false;
+    let osmHit = null, phHit = null;
+    let graceTimer = null;
+
+    const finish = (chosen)=>{
+      if(settled) return;
+      settled = true;
+      if(graceTimer) clearTimeout(graceTimer);
+      if(!osmDone) osmRace.cancel();
+      resolve(chosen);
+    };
+
+    const evaluate = ()=>{
+      if(settled) return;
+      if(osmDone && phDone){
+        finish(pickWinningSummit(osmHit, phHit));
+        return;
+      }
+      if(osmDone && osmHit && osmHit.isPass){
+        finish(osmHit);
+        return;
+      }
+      if(phDone && phHit && phHit.isPass && !graceTimer){
+        graceTimer = setTimeout(()=> finish(pickWinningSummit(osmHit, phHit)), 350);
+        return;
+      }
+      if((phDone && phHit && !phHit.isPass) && !graceTimer){
+        graceTimer = setTimeout(()=> finish(pickWinningSummit(osmHit, phHit)), 650);
+        return;
+      }
+      if((osmDone && osmHit && !osmHit.isPass) && !graceTimer){
+        graceTimer = setTimeout(()=> finish(pickWinningSummit(osmHit, phHit)), 350);
+      }
+    };
+
+    osmRace.promise.then(res=>{
+      osmDone = true;
+      osmHit = res?.best || null;
+      evaluate();
+    }).catch(()=>{
+      osmDone = true;
+      evaluate();
+    });
+
+    pPhoton.then(hit=>{
+      phDone = true;
+      phHit = hit || null;
+      evaluate();
+    }).catch(()=>{
+      phDone = true;
+      evaluate();
+    });
+  });
+}
+
 async function nearestComune(lat, lon, mode='poi', targetEle=null){
   const key=geoKey(lat,lon,mode);
   if(__geoCache.has(key) && __geoCache.get(key)) return __geoCache.get(key);
 
-  // 1. Climb summits: run Postpass(+Overpass backup race) AND specific-tag Photon Pass in parallel.
-  //    Return IMMEDIATELY on any pass/saddle/peak hit (zero wasted Nominatim/PhotonPlaces calls & zero rate-limiting!).
+  // Start BigDataCloud (~150ms, zero rate limit) immediately in parallel for all modes
+  const pBdc = fetchBigDataCloudAdmin(lat, lon);
+
+  // 1. Climb summits: early-return race between Postpass/Overpass & Photon Pass (~0.3-1.0s!)
   if(mode === 'climb'){
-    const [osmRes, phHit] = await Promise.all([
-      lookupOsmSummitFastRace(lat, lon, targetEle),
-      lookupPhotonPassDetailed(lat, lon, targetEle)
-    ]);
-    const osmHit = osmRes?.best || null;
-    let chosen = null;
-    if(osmHit && phHit){
-      // Always prefer a true mountain_pass/saddle over a peak; if both same tier, prefer OSM (exact name:it + ele)
-      if(osmHit.isPass && !phHit.isPass) chosen = osmHit;
-      else if(phHit.isPass && !osmHit.isPass) chosen = phHit;
-      else chosen = (osmHit.score <= phHit.score * 1.35 + 80) ? osmHit : phHit;
-    } else {
-      chosen = osmHit || phHit;
-    }
+    const chosen = await resolveClimbSummitFast(lat, lon, targetEle);
     if(chosen && chosen.name){
       const out = transliterateToLatin(cleanPlaceLabel(chosen.name));
       if(out && !isSupraMunicipalGroup(out)){
@@ -3989,12 +4049,11 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
 
   // 2. Settlement / Municipality lookup (for non-pass climbs like Alpe d'Huez, POIs, Start/Finish)
   const useExt = (mode === 'climb' || mode === 'poi');
-  const pBdc = fetchBigDataCloudAdmin(lat, lon);
   const pNom = fetchNominatimAdmin(lat, lon);
   const pPhotonPlaces = fetchPhotonPlaces(lat, lon, mode==='climb' ? 3.5 : 2.5, useExt);
 
   const bdcAdmin = await pBdc;
-  const nomGraceMs = (bdcAdmin && bdcAdmin.comune) ? (__nominatimFailStreak >= 2 ? 220 : 850) : 2200;
+  const nomGraceMs = (bdcAdmin && bdcAdmin.comune) ? (__nominatimFailStreak >= 2 ? 180 : 550) : 1700;
   const nomAdmin = await Promise.race([pNom, new Promise(r=> setTimeout(()=> r(null), nomGraceMs))]);
   let places = await pPhotonPlaces;
 
@@ -4065,9 +4124,30 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
   if(name) __geoCache.set(key,name);
   return name;
 }
-let __geoBusy=false; const __geoQueue=[]; const GEO_GAP=160;
-function queueComune(lat,lon,cb,mode='poi',targetEle=null){ const key=geoKey(lat,lon,mode); if(__geoCache.has(key) && __geoCache.get(key)){ try{ cb(__geoCache.get(key)); }catch(_){} return; } __geoQueue.push({lat,lon,cb,mode,targetEle,attempt:0}); pumpGeo(); }
-function pumpGeo(){ if(__geoBusy||!__geoQueue.length) return; __geoBusy=true; const job=__geoQueue.shift(); nearestComune(job.lat,job.lon,job.mode||'poi',job.targetEle??null).then(nm=>{ if(nm){ try{ job.cb(nm); }catch(_){} } else if((job.attempt||0)<1){ setTimeout(()=>{ __geoQueue.push({...job, attempt:(job.attempt||0)+1}); pumpGeo(); }, 1200); } else { try{ job.cb(''); }catch(_){} } }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{ setTimeout(()=>{ __geoBusy=false; pumpGeo(); }, GEO_GAP); }); }
+let __geoActiveCount=0; const GEO_MAX_CONCURRENT=4; const __geoQueue=[]; const GEO_GAP=40;
+function queueComune(lat,lon,cb,mode='poi',targetEle=null){
+  const key=geoKey(lat,lon,mode);
+  if(__geoCache.has(key) && __geoCache.get(key)){ try{ cb(__geoCache.get(key)); }catch(_){} return; }
+  const job={lat,lon,cb,mode,targetEle,attempt:0};
+  // Prioritize climbs so they never wait behind background Start/Finish/POI lookups!
+  if(mode==='climb') __geoQueue.unshift(job);
+  else __geoQueue.push(job);
+  pumpGeo();
+}
+function pumpGeo(){
+  while(__geoActiveCount < GEO_MAX_CONCURRENT && __geoQueue.length){
+    const job=__geoQueue.shift();
+    __geoActiveCount++;
+    nearestComune(job.lat,job.lon,job.mode||'poi',job.targetEle??null).then(nm=>{
+      if(nm){ try{ job.cb(nm); }catch(_){} }
+      else if((job.attempt||0)<1){
+        setTimeout(()=>{ __geoQueue.push({...job, attempt:(job.attempt||0)+1}); pumpGeo(); }, 450);
+      } else { try{ job.cb(''); }catch(_){} }
+    }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{
+      setTimeout(()=>{ __geoActiveCount=Math.max(0, __geoActiveCount-1); pumpGeo(); }, GEO_GAP);
+    });
+  }
+}
 
 /* ---- PAINT Autofill Important POIs (Fast Chunked-BBox Overpass Race + Accurate Photon/Nominatim Fallback + Track Cache) ---- */
 const PAINT_OVERPASS_MIRRORS=[
@@ -10598,6 +10678,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       }
     }
     dState.track = pts;
+    dState.elevViewStart = 0;
+    dState.elevViewEnd = null;
     dState.hoverIdx = null;
     dState.hoverSector = null;
     dState.selection = null;
@@ -11112,17 +11194,16 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const ph = h - pad.t - pad.b;
     const dMax = Math.max(1, dState.track[dState.track.length-1].d);
 
-    // Resolve visible [vStart, vEnd] window for mouse-wheel zooming on DRAW elevation
-    if(drawElevCache.trRef !== dState.track){
-      if(dState.elevViewEnd == null || dState.elevViewEnd > dMax * 1.05 || dState.elevViewStart >= dMax){
-        dState.elevViewStart = 0;
-        dState.elevViewEnd = dMax;
-      }
+    // Resolve visible [vStart, vEnd] window for mouse-wheel zooming on DRAW elevation.
+    // elevViewEnd === null means "auto full track" so adding/editing segments ALWAYS shows the entire route!
+    if(dState.elevViewEnd != null && (dState.elevViewEnd > dMax * 1.01 || dState.elevViewStart >= dMax)){
+      dState.elevViewStart = 0;
+      dState.elevViewEnd = null;
     }
-    let vStart = Math.max(0, Number.isFinite(dState.elevViewStart) ? dState.elevViewStart : 0);
-    let vEnd = Number.isFinite(dState.elevViewEnd) ? Math.min(dMax, dState.elevViewEnd) : dMax;
+    let vStart = (dState.elevViewEnd != null && Number.isFinite(dState.elevViewStart)) ? Math.max(0, dState.elevViewStart) : 0;
+    let vEnd = (dState.elevViewEnd != null && Number.isFinite(dState.elevViewEnd)) ? Math.min(dMax, dState.elevViewEnd) : dMax;
     const minViewSpan = Math.min(dMax, 350);
-    if(vEnd - vStart < minViewSpan){ vStart = 0; vEnd = dMax; }
+    if(vEnd - vStart < minViewSpan){ vStart = 0; vEnd = dMax; dState.elevViewStart = 0; dState.elevViewEnd = null; }
     const vSpan = Math.max(1, vEnd - vStart);
     const zoomFactor = dMax / vSpan;
     if(elElevZoomReset){
@@ -11568,7 +11649,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   function resetDrawElevZoom(){
     dState.elevViewStart = 0;
-    dState.elevViewEnd = dState.track.length >= 2 ? dState.track[dState.track.length - 1].d : null;
+    dState.elevViewEnd = null;
     drawElevCanvas();
   }
   elElevZoomReset?.addEventListener('click', resetDrawElevZoom);
@@ -11615,7 +11696,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const nextSpan = Math.max(minSpan, Math.min(dMax, vSpan * zoomScale));
     if(nextSpan >= dMax - 1){
       dState.elevViewStart = 0;
-      dState.elevViewEnd = dMax;
+      dState.elevViewEnd = null;
     } else {
       let ns = anchorD - frac * nextSpan;
       let ne = ns + nextSpan;
