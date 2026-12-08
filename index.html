@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.53 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.55 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -976,7 +976,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.53</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.55</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -1254,6 +1254,7 @@
       <div class="draw-elev-right">
         <span id="drawSurfacePill" class="draw-surf-pill" title="Ripartizione fondo stradale rilevato sulla traccia"></span>
         <button id="drawTransferGravelBtn" type="button" class="draw-gravel-xfer" title="Trasferisci automaticamente i settori sterrati rilevati in PAINT come Gravel con nome automatico"></button>
+        <button id="drawElevZoomReset" type="button" class="sv-mini accent" style="display:none" title="Ripristina zoom altimetria 100% (o doppio clic sul profilo)">1.0× ✕</button>
         <button id="drawElevToggle" class="sv-mini" title="Mostra/nascondi profilo">▾ Profilo</button>
       </div>
     </div>
@@ -2477,7 +2478,66 @@ function setButtonsEnabled(b){ [addClimbBtn,clearClimbsBtn,addPoiBtn,clearPoisBt
 const parseNum=v=>{ const s=String(v==null?'':v).trim().replace(',', '.'); const n=parseFloat(s); return Number.isFinite(n)? n : 0; };
 function qAll(doc, local){ let arr=Array.from(doc.getElementsByTagName(local)); if(arr.length===0 && doc.getElementsByTagNameNS){ try{ arr=Array.from(doc.getElementsByTagNameNS('*', local)); }catch(_){} } return arr; }
 function haversine(lat1, lon1, lat2, lon2){ const R=6371000; const toRad=x=>x*Math.PI/180; const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1); const a=Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2; return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)); }
-function movingAverage(arr, windowMeters, distances){ if(!windowMeters||windowMeters<=0) return arr.slice(); const out=new Array(arr.length).fill(0), half=windowMeters/2; let i0=0; for(let i=0;i<arr.length;i++){ const c=distances[i]; while(distances[i0]<c-half && i0<i) i0++; let i1=i0; while(i1<arr.length && distances[i1]<=c+half) i1++; const s=arr.slice(i0,i1); out[i]=s.reduce((a,b)=>a+b,0)/Math.max(1,s.length);} return out; }
+function movingAverage(arr, windowMeters, distances){
+  const n = arr.length;
+  if(!windowMeters || windowMeters <= 0 || n < 3) return arr.slice();
+  const dMax = distances[n - 1] || 0;
+  if(dMax <= 1) return arr.slice();
+  // Resample onto a uniform distance grid so uneven GPX/BRouter point density never distorts smoothing,
+  // then apply a smooth distance-domain Gaussian kernel for a genuinely smooth profile!
+  const step = Math.max(10, Math.min(25, dMax / 2500));
+  const m = Math.max(3, Math.ceil(dMax / step) + 1);
+  const uD = new Float64Array(m);
+  const uE = new Float64Array(m);
+  let j = 0;
+  for(let k = 0; k < m; k++){
+    const d = Math.min(dMax, k * step);
+    uD[k] = d;
+    while(j < n - 2 && distances[j + 1] < d) j++;
+    const d0 = distances[j], d1 = distances[j + 1];
+    const t = d1 > d0 + 1e-6 ? Math.max(0, Math.min(1, (d - d0) / (d1 - d0))) : 0;
+    uE[k] = arr[j] + (arr[j + 1] - arr[j]) * t;
+  }
+  const sigma = Math.max(step, windowMeters * 0.45);
+  const halfN = Math.max(1, Math.min(m - 1, Math.ceil((3.0 * sigma) / step)));
+  const inv2s2 = 0.5 / (sigma * sigma);
+  const kernel = new Float64Array(halfN + 1);
+  for(let o = 0; o <= halfN; o++){
+    const dx = o * step;
+    kernel[o] = Math.exp(-dx * dx * inv2s2);
+  }
+  const uSm = new Float64Array(m);
+  for(let k = 0; k < m; k++){
+    const lo = Math.max(0, k - halfN);
+    const hi = Math.min(m - 1, k + halfN);
+    let wSum = 0, vSum = 0;
+    for(let p = lo; p <= hi; p++){
+      const w = kernel[Math.abs(p - k)];
+      wSum += w;
+      vSum += w * uE[p];
+    }
+    uSm[k] = vSum / Math.max(1e-9, wSum);
+  }
+  const out = new Array(n);
+  let uk = 0;
+  for(let i = 0; i < n; i++){
+    const d = distances[i];
+    while(uk < m - 2 && uD[uk + 1] < d) uk++;
+    const d0 = uD[uk], d1 = uD[uk + 1];
+    const t = d1 > d0 + 1e-6 ? Math.max(0, Math.min(1, (d - d0) / (d1 - d0))) : 0;
+    out[i] = uSm[uk] + (uSm[uk + 1] - uSm[uk]) * t;
+  }
+  return out;
+}
+function recomputePaintSmoothing(){
+  if(!state.points.length) return;
+  const w = Math.max(0, parseFloat(smoothInput.value || 0) || 0);
+  const sm = movingAverage(state.points.map(p=>p.ele), w, state.points.map(p=>p.d));
+  state.points.forEach((p, i)=>{ p.eleS = Number.isFinite(sm[i]) ? sm[i] : p.ele; });
+  const [mn, mx] = minMax(state.points.map(p=>p.eleS));
+  state.minEle = mn; state.maxEle = mx;
+  state.profileElevations = [];
+}
 function createEl(tag, attrs){ const el=document.createElementNS(NS,tag); for(const k in attrs) el.setAttribute(k, attrs[k]); return el; }
 function pathFrom(points, close, margin, h){ if(!points.length) return ''; const d=['M',points[0].x,points[0].y].join(' '); const seg=points.slice(1).map(p=>'L '+p.x+' '+p.y).join(' '); let res=d+' '+seg; if(close&&margin){ res += ` L ${margin.l + (1280 - margin.l - margin.r)} ${margin.t + h} L ${margin.l} ${margin.t + h} Z`; } return res; }
 const TEMPLATE_DEFAULTS={
@@ -2781,6 +2841,15 @@ function blurActiveFormField(){
   if(ae && /^(input|textarea|select)$/i.test(ae.tagName)) ae.blur();
 }
 
+function isClimbSubstantiallyCobbled(cobbleM, totalM){
+  if(!(totalM > 0) || cobbleM < 150) return false;
+  const ratio = cobbleM / totalM;
+  // Require cobblestones to be a real defining share of the climb:
+  // - >= 35% of the climb (and at least 150m), OR
+  // - Flemish berg style (<= 2.8 km climb with >= 300m and >= 22% cobbles).
+  return (ratio >= 0.35) || (totalM <= 2800 && cobbleM >= 300 && ratio >= 0.22);
+}
+
 function detectDominantSurfaceOnRange(startIdx, endIdx){
   if(!state.points[startIdx] || !state.points[endIdx] || endIdx <= startIdx) return '';
   let tot=0, cob=0, grv=0;
@@ -2791,8 +2860,8 @@ function detectDominantSurfaceOnRange(startIdx, endIdx){
     else if(state.points[i].surface==='gravel') grv+=dl;
   }
   if(tot <= 0) return '';
-  if(cob >= 150 || (cob / tot) >= 0.25) return 'cobble';
-  if(grv / tot >= 0.35) return 'gravel';
+  if(isClimbSubstantiallyCobbled(cob, tot)) return 'cobble';
+  if(grv >= 200 && (grv / tot) >= 0.35) return 'gravel';
   return '';
 }
 
@@ -2978,7 +3047,7 @@ async function lookupPhotonRoad(lat, lon){
 
 async function lookupPostpassRoadName(lat, lon){
   const dLat = 0.00075, dLon = 0.0011;
-  const sql = `SELECT tags->>'name' AS name, tags->>'surface' AS surface FROM postpass_line WHERE geom && ST_MakeEnvelope(${(lon-dLon).toFixed(5)},${(lat-dLat).toFixed(5)},${(lon+dLon).toFixed(5)},${(lat+dLat).toFixed(5)},4326) AND tags ? 'highway' AND tags ? 'name' LIMIT 8`;
+  const sql = `SELECT tags->>'name' AS name, tags->>'surface' AS surface, geom FROM postpass_line WHERE geom && ST_MakeEnvelope(${(lon-dLon).toFixed(5)},${(lat-dLat).toFixed(5)},${(lon+dLon).toFixed(5)},${(lat+dLat).toFixed(5)},4326) AND tags ? 'highway' AND tags ? 'name' LIMIT 8`;
   const ctrl = new AbortController();
   const t = setTimeout(()=> ctrl.abort(), 3800);
   try{
@@ -3513,15 +3582,32 @@ async function fetchPhotonFeatures(url, timeoutMs=2800){
 }
 
 const PASS_KEYWORD_RE = /(?:^|\b)(?:passo|colle|col\b|forcella|forca|valico|giogo|bocca|sella|bocchetta|croce\s+domini|puerto|alto\s+d|collado|port\s+d|joch|pass\b|sattel|monte|cima|punta|pizzo|corno|rocca|bric|pic\b|puy\b|mont\b|cime|cr[eê]te|sommet|berg\b|horn\b|kopf\b|gipfel|santuario|rifugio|alpe\b|pian\s+d|piani\s+d|muro\s+d)/i;
+const IT_PASS_SIDE_RE = /(?:^|\b)(?:passo|forcella|forca|colle|monte|valico|giogo|sella|bocca|cima|pizzo|monte|alpe)\b/i;
+const FOREIGN_PASS_SIDE_RE = /(?:^|\b)(?:pass|joch|sattel|berg|spitze|kopf|horn|prelaz|sedlo)\b/i;
+
+function normalizeBilingualPassName(raw){
+  const s = String(raw || '').trim();
+  if(!s) return '';
+  // Clean bilingual Alpine labels like "Hofmahdjoch - Passo Castrin" or "Mendelpass / Passo della Mendola"
+  const parts = s.split(/\s+[-–—/]\s+/);
+  if(parts.length === 2){
+    const a = parts[0].trim(), b = parts[1].trim();
+    const aIt = IT_PASS_SIDE_RE.test(a), bIt = IT_PASS_SIDE_RE.test(b);
+    const aFor = FOREIGN_PASS_SIDE_RE.test(a), bFor = FOREIGN_PASS_SIDE_RE.test(b);
+    if(aIt && !bIt && bFor) return a;
+    if(bIt && !aIt && aFor) return b;
+  }
+  return s;
+}
 
 function pickBestOsmName(tags){
   if(!tags) return '';
   const cands = [tags['name:it'], tags.name, tags['name:en'], tags.int_name, tags['name:fr'], tags['name:de']];
   for(const raw of cands){
-    const s = String(raw || '').trim();
+    const s = normalizeBilingualPassName(raw);
     if(s && !NON_LATIN_RE.test(s)) return s;
   }
-  return String(tags.name || tags['name:it'] || tags['name:en'] || '').trim();
+  return normalizeBilingualPassName(tags.name || tags['name:it'] || tags['name:en'] || '');
 }
 
 function scoreSummitCandidate(rawName, kind, distM, featEle, targetEle){
@@ -3529,133 +3615,161 @@ function scoreSummitCandidate(rawName, kind, distM, featEle, targetEle){
   const isPass = (kind === 'mountain_pass' || kind === 'saddle' || kind === 'col');
   const isPeak = (kind === 'peak' || kind === 'volcano' || kind === 'ridge');
   const hasPassKw = PASS_KEYWORD_RE.test(rawName);
-  const maxD = isPass ? 1150 : (isPeak ? (hasPassKw ? 1300 : 1000) : 700);
+  const maxD = isPass ? 1250 : (isPeak ? 1350 : 750);
   if(distM > maxD) return Infinity;
 
-  let mult = isPass ? 0.24 : (isPeak ? 0.62 : 0.95);
-  if(hasPassKw) mult *= 0.72;
+  let mult = isPass ? 0.22 : (isPeak ? 0.72 : 1.0);
+  if(hasPassKw) mult *= 0.80;
 
   let elePenalty = 0;
   if(Number.isFinite(targetEle) && Number.isFinite(featEle)){
     const dEle = Math.abs(featEle - targetEle);
+    // Soft tie-breaking by elevation difference (never hard-rejects famous peaks slightly above the road summit!)
     if(isPass){
-      if(dEle > 320 && distM > 350) return Infinity;
-      elePenalty = dEle * 0.45;
+      if(dEle > 550 && distM > 450) return Infinity;
+      elePenalty = Math.min(260, dEle * 0.35);
     } else if(isPeak){
-      if(dEle > 420 && distM > 400) return Infinity;
-      if(dEle <= 140) mult *= 0.72;
-      elePenalty = dEle * 0.65;
+      if(dEle <= 150) mult *= 0.78;
+      elePenalty = Math.min(300, dEle * 0.28);
     }
   }
   return distM * mult + elePenalty;
 }
 
-// Fast exact OSM pass / saddle / peak / local place lookup via Geofabrik Postpass (~160-250ms, works on file://!)
-async function lookupPostpassSummit(lat, lon, targetEle=null){
-  const dLat = 0.0115; // ~1.28 km
-  const dLon = 0.0115 / Math.max(0.25, Math.cos(lat * Math.PI / 180));
-  const sql = `SELECT tags->>'name' AS name, tags->>'name:it' AS name_it, tags->>'mountain_pass' AS mp, tags->>'natural' AS nat, tags->>'place' AS plc, tags->>'ele' AS ele, ST_Y(geom) AS lat, ST_X(geom) AS lon FROM postpass_point WHERE geom && ST_MakeEnvelope(${(lon-dLon).toFixed(5)},${(lat-dLat).toFixed(5)},${(lon+dLon).toFixed(5)},${(lat+dLat).toFixed(5)},4326) AND (tags->>'mountain_pass' IN ('yes','1','true') OR tags->>'natural' IN ('saddle','peak','ridge','volcano') OR tags->>'place' IN ('locality','hamlet','village')) AND tags ? 'name' LIMIT 30`;
-  const ctrl = new AbortController();
-  const t = setTimeout(()=> ctrl.abort(), 3200);
-  try{
-    const res = await fetch('https://postpass.geofabrik.de/api/0.2/interpreter', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
-      body: 'data=' + encodeURIComponent(sql),
-      signal: ctrl.signal
-    });
-    clearTimeout(t);
-    if(!res.ok) return { ok:false, pass:'', places:[] };
-    const json = await res.json();
-    const feats = Array.isArray(json?.features) ? json.features : [];
-    let bestPass = '', bestPassScore = Infinity;
-    const places = [];
-    for(const f of feats){
-      const pr = f?.properties || {};
-      const coords = f?.geometry?.coordinates;
-      const fLat = Number.isFinite(Number(pr.lat)) ? Number(pr.lat) : Number(coords?.[1]);
-      const fLon = Number.isFinite(Number(pr.lon)) ? Number(pr.lon) : Number(coords?.[0]);
-      if(!Number.isFinite(fLat) || !Number.isFinite(fLon)) continue;
-      const rawName = String((pr.name_it && !NON_LATIN_RE.test(pr.name_it)) ? pr.name_it : (pr.name || '')).trim();
-      if(!rawName) continue;
-      const dist = haversine(lat, lon, fLat, fLon);
-      const eleNum = parseFloat(String(pr.ele || '').replace(',', '.'));
-      const featEle = Number.isFinite(eleNum) ? eleNum : null;
-      const isMp = pr.mp && pr.mp !== 'no';
-      const nat = String(pr.nat || '').toLowerCase();
-      const plc = String(pr.plc || '').toLowerCase();
-
-      if(isMp || nat === 'saddle' || nat === 'peak' || nat === 'ridge' || nat === 'volcano'){
-        const kind = isMp ? 'mountain_pass' : nat;
-        const sc = scoreSummitCandidate(rawName, kind, dist, featEle, targetEle);
-        if(sc < bestPassScore){
-          bestPassScore = sc;
-          bestPass = rawName;
-        }
-      }
-      if(plc && (plc === 'village' || plc === 'hamlet' || plc === 'locality')){
-        const clean = cleanPlaceLabel(rawName);
-        if(clean && !isSupraMunicipalGroup(clean)){
-          places.push({ name: clean, norm: normPlaceName(clean), type: plc, lat: fLat, lon: fLon, cityNorm: '', dist });
-        }
-      }
+function pickBestSummitFromFeatures(feats, lat, lon, targetEle){
+  let best = null;
+  for(const f of feats){
+    const pr = f?.properties || {};
+    const coords = f?.geometry?.coordinates;
+    if(!Array.isArray(coords) || coords.length < 2) continue;
+    const fLon = Number(coords[0]), fLat = Number(coords[1]);
+    if(!Number.isFinite(fLat) || !Number.isFinite(fLon)) continue;
+    const rawName = normalizeBilingualPassName(
+      (pr.name_it && !NON_LATIN_RE.test(pr.name_it)) ? pr.name_it :
+      (pr.name && !NON_LATIN_RE.test(pr.name)) ? pr.name :
+      (pr.name_en || pr.name_fr || pr.name || '')
+    );
+    if(!rawName) continue;
+    const dist = haversine(lat, lon, fLat, fLon);
+    const eleNum = parseFloat(String(pr.ele || '').replace(',', '.'));
+    const featEle = Number.isFinite(eleNum) ? eleNum : null;
+    const isMp = !!(pr.mp && String(pr.mp).toLowerCase() !== 'no');
+    const nat = String(pr.nat || '').toLowerCase();
+    if(!isMp && !PASS_VALS.has(nat)) continue;
+    const kind = isMp ? 'mountain_pass' : nat;
+    const score = scoreSummitCandidate(rawName, kind, dist, featEle, targetEle);
+    if(!best || score < best.score){
+      best = { name: rawName, kind, isPass: (kind==='mountain_pass'||kind==='saddle'), score, dist };
     }
-    return { ok:true, pass: bestPass, passScore: bestPassScore, places };
-  }catch(_){
-    clearTimeout(t);
-    return { ok:false, pass:'', places:[] };
   }
+  return best;
 }
 
-// Fast Overpass mirror fallback for mountain passes (ONLY invoked if Postpass fails!)
-async function lookupOverpassPassFallback(lat, lon, targetEle=null){
-  const q = `[out:json][timeout:6];(node(around:1100,${lat.toFixed(5)},${lon.toFixed(5)})["mountain_pass"]["name"];node(around:1100,${lat.toFixed(5)},${lon.toFixed(5)})["natural"~"^(saddle|peak|ridge|volcano)$"]["name"];);out body 18;`;
-  const bodyStr = 'data=' + encodeURIComponent(q);
-  for(const ep of PAINT_OVERPASS_MIRRORS.slice(0, 2)){
-    const ctrl = new AbortController();
-    const t = setTimeout(()=> ctrl.abort(), 3200);
-    try{
-      const res = await fetch(ep, {
+function pickBestSummitFromOverpass(elements, lat, lon, targetEle){
+  let best = null;
+  for(const el of elements){
+    const tags = el?.tags || {};
+    const nm = pickBestOsmName(tags);
+    if(!nm || !Number.isFinite(el.lat) || !Number.isFinite(el.lon)) continue;
+    const dist = haversine(lat, lon, el.lat, el.lon);
+    const eleNum = parseFloat(String(tags.ele || '').replace(',', '.'));
+    const featEle = Number.isFinite(eleNum) ? eleNum : null;
+    const isMp = !!(tags.mountain_pass && String(tags.mountain_pass).toLowerCase() !== 'no');
+    const nat = String(tags.natural || '').toLowerCase();
+    if(!isMp && !PASS_VALS.has(nat)) continue;
+    const kind = isMp ? 'mountain_pass' : nat;
+    const score = scoreSummitCandidate(nm, kind, dist, featEle, targetEle);
+    if(!best || score < best.score){
+      best = { name: nm, kind, isPass: (kind==='mountain_pass'||kind==='saddle'), score, dist };
+    }
+  }
+  return best;
+}
+
+// Fast staggered race: Geofabrik Postpass (WITH geom for valid GeoJSON, ~160ms!) + Overpass mirrors backup (aborted on first valid hit!)
+function lookupOsmSummitFastRace(lat, lon, targetEle=null){
+  const dLat = 0.0125; // ~1.39 km
+  const dLon = 0.0125 / Math.max(0.25, Math.cos(lat * Math.PI / 180));
+  const sql = `SELECT tags->>'name' AS name, tags->>'name:it' AS name_it, tags->>'name:en' AS name_en, tags->>'name:fr' AS name_fr, tags->>'mountain_pass' AS mp, tags->>'natural' AS nat, tags->>'ele' AS ele, geom FROM postpass_point WHERE geom && ST_MakeEnvelope(${(lon-dLon).toFixed(5)},${(lat-dLat).toFixed(5)},${(lon+dLon).toFixed(5)},${(lat+dLat).toFixed(5)},4326) AND ((tags ? 'mountain_pass' AND tags->>'mountain_pass' <> 'no') OR tags->>'natural' IN ('saddle','peak','ridge','volcano')) AND tags ? 'name' LIMIT 60`;
+  const ppBody = 'data=' + encodeURIComponent(sql);
+  const ovpQ = `[out:json][timeout:6];(node(around:1350,${lat.toFixed(5)},${lon.toFixed(5)})["mountain_pass"]["name"];node(around:1350,${lat.toFixed(5)},${lon.toFixed(5)})["natural"~"^(saddle|peak|ridge|volcano)$"]["name"];);out body;`;
+  const ovpBody = 'data=' + encodeURIComponent(ovpQ);
+
+  const tasks = [
+    { kind: 'postpass', ep: 'https://postpass.geofabrik.de/api/0.2/interpreter', body: ppBody, delay: 0, timeout: 3400 },
+    { kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[0], body: ovpBody, delay: 750, timeout: 4500 },
+    { kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[1], body: ovpBody, delay: 1350, timeout: 4500 },
+    { kind: 'overpass', ep: PAINT_OVERPASS_MIRRORS[2], body: ovpBody, delay: 2050, timeout: 4500 }
+  ];
+
+  return new Promise((resolve)=>{
+    let settled = false;
+    let pending = tasks.length;
+    const ctrls = [];
+    const timers = [];
+
+    const finish = (val)=>{
+      if(settled) return;
+      settled = true;
+      timers.forEach(t=> clearTimeout(t));
+      ctrls.forEach(c=>{ try{ c.abort(); }catch(_){} });
+      resolve(val);
+    };
+
+    const launch = (task)=>{
+      if(settled) return;
+      const ctrl = new AbortController();
+      ctrls.push(ctrl);
+      const tReq = setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, task.timeout);
+      timers.push(tReq);
+      fetch(task.ep, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'Accept': 'application/json' },
-        body: bodyStr,
+        body: task.body,
         signal: ctrl.signal
+      }).then(res=>{
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(json=>{
+        clearTimeout(tReq);
+        if(task.kind === 'postpass'){
+          if(!json || !Array.isArray(json.features)) throw new Error('invalid postpass geojson');
+          const best = pickBestSummitFromFeatures(json.features, lat, lon, targetEle);
+          finish({ ok: true, best });
+        } else {
+          if(!json || !Array.isArray(json.elements)) throw new Error('invalid overpass');
+          if(json.remark && (json.elements.length === 0 || /timeout|error|busy|rate/i.test(String(json.remark)))){
+            throw new Error(json.remark);
+          }
+          const best = pickBestSummitFromOverpass(json.elements, lat, lon, targetEle);
+          finish({ ok: true, best });
+        }
+      }).catch(()=>{
+        clearTimeout(tReq);
+        pending--;
+        if(pending <= 0) finish({ ok: false, best: null });
       });
-      clearTimeout(t);
-      if(!res.ok) continue;
-      const data = await res.json();
-      if(!data || !Array.isArray(data.elements)) continue;
-      let best = '', bestScore = Infinity;
-      for(const el of data.elements){
-        const tags = el.tags || {};
-        const nm = pickBestOsmName(tags);
-        if(!nm || !Number.isFinite(el.lat) || !Number.isFinite(el.lon)) continue;
-        const dist = haversine(lat, lon, el.lat, el.lon);
-        const eleNum = parseFloat(String(tags.ele || '').replace(',', '.'));
-        const kind = (tags.mountain_pass && tags.mountain_pass !== 'no') ? 'mountain_pass' : String(tags.natural || '').toLowerCase();
-        const sc = scoreSummitCandidate(nm, kind, dist, Number.isFinite(eleNum) ? eleNum : null, targetEle);
-        if(sc < bestScore){ bestScore = sc; best = nm; }
-      }
-      return best;
-    }catch(_){
-      clearTimeout(t);
-    }
-  }
-  return '';
+    };
+
+    tasks.forEach(task=>{
+      if(task.delay === 0) launch(task);
+      else timers.push(setTimeout(()=> launch(task), task.delay));
+    });
+  });
 }
 
-async function lookupPhotonPass(lat, lon, targetEle=null){
-  // Query Photon with natural/mountain_pass tag filter so houses/roads don't crowd out the pass node!
-  const urlTagged = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=1.4&limit=12&osm_tag=natural&osm_tag=mountain_pass`;
-  const urlPlain  = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=15`;
-  let feats = await fetchPhotonFeatures(urlTagged, 2400);
-  if(!feats || !feats.length) feats = await fetchPhotonFeatures(urlPlain, 2400);
-  if(!feats || !feats.length) return '';
-  let best = '', bestScore = Infinity;
+// Restored proven specific-tag Photon pass/saddle/peak query (NO bare osm_tag=natural wood/tree pollution!)
+async function lookupPhotonPassDetailed(lat, lon, targetEle=null){
+  const base = `https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=1.4&limit=15`;
+  const taggedUrl = base + '&osm_tag=mountain_pass&osm_tag=natural:saddle&osm_tag=natural:peak&osm_tag=natural:ridge&osm_tag=natural:volcano';
+  let feats = await fetchPhotonFeatures(taggedUrl, 2600);
+  if(feats === null) feats = await fetchPhotonFeatures(base, 2400);
+  if(!feats || !feats.length) return null;
+  let best = null;
   for(const f of feats){
     const props = f?.properties || {};
     const coords = f?.geometry?.coordinates;
-    const rawName = String(props.name || '').trim();
+    const rawName = normalizeBilingualPassName(props.name || '');
     if(!rawName || !Array.isArray(coords) || coords.length < 2) continue;
     const fLon = Number(coords[0]), fLat = Number(coords[1]);
     if(!Number.isFinite(fLat) || !Number.isFinite(fLon)) continue;
@@ -3665,10 +3779,17 @@ async function lookupPhotonPass(lat, lon, targetEle=null){
     if(!isStrictPass) continue;
     const dist = haversine(lat, lon, fLat, fLon);
     const kind = (oKey === 'mountain_pass' || oVal === 'mountain_pass') ? 'mountain_pass' : oVal;
-    const sc = scoreSummitCandidate(rawName, kind, dist, null, targetEle);
-    if(sc < bestScore){ bestScore = sc; best = rawName; }
+    const score = scoreSummitCandidate(rawName, kind, dist, null, targetEle);
+    if(!best || score < best.score){
+      best = { name: rawName, kind, isPass: (kind==='mountain_pass'||kind==='saddle'), score, dist };
+    }
   }
-  return best || '';
+  return best;
+}
+
+async function lookupPhotonPass(lat, lon, targetEle=null){
+  const hit = await lookupPhotonPassDetailed(lat, lon, targetEle);
+  return hit ? hit.name : '';
 }
 
 // Always test SUPRA_MUNICIPAL_RE on ASCII-normalized (de-accented) text so JS \b works reliably on "Comunità", "Città", "Unité", "Communauté"!
@@ -3731,10 +3852,15 @@ async function fetchBigDataCloudAdmin(lat, lon){
   }
 }
 
+// Restored v2.49 specific place:* tag filtering so settlements like L'Alpe d'Huez aren't crowded out by buildings/roads!
 async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
   const allowed = includeExtended ? PLACE_TYPES_EXT : PLACE_TYPES;
-  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=18`;
-  const feats=await fetchPhotonFeatures(url, 2600);
+  const base=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=${radiusKm}&limit=20`;
+  const tagQs = includeExtended
+    ? '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet&osm_tag=place:suburb&osm_tag=place:neighbourhood&osm_tag=place:quarter&osm_tag=place:locality&osm_tag=place:isolated_dwelling'
+    : '&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet';
+  let feats=await fetchPhotonFeatures(base + tagQs, 2800);
+  if(feats===null || !feats.length) feats=await fetchPhotonFeatures(base, 2600);
   if(!feats || !feats.length) return [];
   const out=[];
   const seen=new Set();
@@ -3756,14 +3882,16 @@ async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
         out.push({ name, norm:nKey, type:oVal, lat:fLat, lon:fLon, cityNorm:normPlaceName(rawParent), dist });
       }
     }
-    for(const [candRaw, candType] of [[props.locality,'locality'],[props.district,'suburb'],[props.city,'town']]){
-      const cand=cleanPlaceLabel(candRaw||'');
-      if(!cand || isSupraMunicipalGroup(cand)) continue;
-      if(!includeExtended && candType!=='town') continue;
-      const nKey=normPlaceName(cand);
-      if(seen.has(nKey)) continue;
-      seen.add(nKey);
-      out.push({ name:cand, norm:nKey, type:candType, lat:fLat, lon:fLon, cityNorm:normPlaceName(rawParent), dist:dist + (candType==='town'?250:120) });
+    if(oKey !== 'place'){
+      for(const [candRaw, candType] of [[props.locality,'locality'],[props.district,'suburb'],[props.city,'town']]){
+        const cand=cleanPlaceLabel(candRaw||'');
+        if(!cand || isSupraMunicipalGroup(cand)) continue;
+        if(!includeExtended && candType!=='town') continue;
+        const nKey=normPlaceName(cand);
+        if(seen.has(nKey)) continue;
+        seen.add(nKey);
+        out.push({ name:cand, norm:nKey, type:candType, lat:fLat, lon:fLon, cityNorm:normPlaceName(rawParent), dist:dist + (candType==='town'?250:120) });
+      }
     }
   }
   return out;
@@ -3833,25 +3961,25 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
   const key=geoKey(lat,lon,mode);
   if(__geoCache.has(key) && __geoCache.get(key)) return __geoCache.get(key);
 
-  const useExt = (mode === 'climb' || mode === 'poi');
-  // Launch ALL lookups in parallel from t=0 (zero sequential waiting!)
-  const pBdc = fetchBigDataCloudAdmin(lat, lon);
-  const pNom = fetchNominatimAdmin(lat, lon);
-  const pPhotonPlaces = fetchPhotonPlaces(lat, lon, mode==='climb' ? 4.5 : 3.5, useExt);
-  const pPostpass = (mode === 'climb') ? lookupPostpassSummit(lat, lon, targetEle) : Promise.resolve(null);
-  const pPhotonPass = (mode === 'climb') ? lookupPhotonPass(lat, lon, targetEle) : Promise.resolve('');
-
-  // 1. Climb summits: mountain pass / saddle / peak / ridge ALWAYS wins (Postpass + Photon, Overpass only if Postpass fails)
+  // 1. Climb summits: run Postpass(+Overpass backup race) AND specific-tag Photon Pass in parallel.
+  //    Return IMMEDIATELY on any pass/saddle/peak hit (zero wasted Nominatim/PhotonPlaces calls & zero rate-limiting!).
   if(mode === 'climb'){
-    const [ppRes, phPass] = await Promise.all([pPostpass, pPhotonPass]);
-    let passName = '';
-    if(ppRes && ppRes.pass) passName = ppRes.pass;
-    else if(phPass) passName = phPass;
-    else if(!ppRes || !ppRes.ok){
-      passName = await lookupOverpassPassFallback(lat, lon, targetEle);
+    const [osmRes, phHit] = await Promise.all([
+      lookupOsmSummitFastRace(lat, lon, targetEle),
+      lookupPhotonPassDetailed(lat, lon, targetEle)
+    ]);
+    const osmHit = osmRes?.best || null;
+    let chosen = null;
+    if(osmHit && phHit){
+      // Always prefer a true mountain_pass/saddle over a peak; if both same tier, prefer OSM (exact name:it + ele)
+      if(osmHit.isPass && !phHit.isPass) chosen = osmHit;
+      else if(phHit.isPass && !osmHit.isPass) chosen = phHit;
+      else chosen = (osmHit.score <= phHit.score * 1.35 + 80) ? osmHit : phHit;
+    } else {
+      chosen = osmHit || phHit;
     }
-    if(passName){
-      const out = transliterateToLatin(cleanPlaceLabel(passName));
+    if(chosen && chosen.name){
+      const out = transliterateToLatin(cleanPlaceLabel(chosen.name));
       if(out && !isSupraMunicipalGroup(out)){
         __geoCache.set(key, out);
         return out;
@@ -3859,26 +3987,21 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
     }
   }
 
-  // 2. Smart fast resolution: don't stall 2.6s waiting for a blocked Nominatim if BigDataCloud already answered!
+  // 2. Settlement / Municipality lookup (for non-pass climbs like Alpe d'Huez, POIs, Start/Finish)
+  const useExt = (mode === 'climb' || mode === 'poi');
+  const pBdc = fetchBigDataCloudAdmin(lat, lon);
+  const pNom = fetchNominatimAdmin(lat, lon);
+  const pPhotonPlaces = fetchPhotonPlaces(lat, lon, mode==='climb' ? 3.5 : 2.5, useExt);
+
   const bdcAdmin = await pBdc;
   const nomGraceMs = (bdcAdmin && bdcAdmin.comune) ? (__nominatimFailStreak >= 2 ? 220 : 850) : 2200;
   const nomAdmin = await Promise.race([pNom, new Promise(r=> setTimeout(()=> r(null), nomGraceMs))]);
   let places = await pPhotonPlaces;
 
-  if(mode === 'climb'){
-    const ppRes = await pPostpass;
-    if(ppRes && Array.isArray(ppRes.places) && ppRes.places.length){
-      const seen = new Set(places.map(x=> x.norm));
-      for(const pl of ppRes.places){
-        if(!seen.has(pl.norm)){ seen.add(pl.norm); places.push(pl); }
-      }
-    }
-  }
-
   const admin = (nomAdmin && nomAdmin.comune) ? nomAdmin : (bdcAdmin || nomAdmin);
 
   if((!admin || !admin.comune) && !places.length){
-    places = await fetchPhotonPlaces(lat, lon, 12, true);
+    places = await fetchPhotonPlaces(lat, lon, 10, true);
   }
 
   let name='';
@@ -3892,10 +4015,10 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
         if(pl.dist < dComune) dComune=pl.dist;
         continue;
       }
-      if(pl.type==='city' || pl.type==='town') continue;
+      if(pl.type==='city' || (mode!=='climb' && pl.type==='town')) continue;
       if(mode!=='climb' && pl.cityNorm && pl.cityNorm!==admin.comuneNorm) continue;
 
-      const isRuralSub = (pl.type==='village' || pl.type==='hamlet' || pl.type==='locality' || pl.type==='isolated_dwelling');
+      const isRuralSub = (pl.type==='village' || pl.type==='hamlet' || pl.type==='locality' || pl.type==='isolated_dwelling' || (mode==='climb' && pl.type==='town'));
       const confirmedInComune =
         (mode==='climb') ||
         (pl.cityNorm && pl.cityNorm===admin.comuneNorm) ||
@@ -3906,20 +4029,20 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
       const maxD = mode==='endpoint'
         ? (pl.type==='village' ? 420 : 220)
         : (mode==='climb'
-            ? (isRuralSub ? 1600 : 1000)
+            ? (isRuralSub ? 2200 : 1400)
             : (pl.type==='village' ? 680 : 420));
       if(pl.dist > maxD) continue;
 
-      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.80 : (pl.type==='village' ? 0.72 : 0.60));
+      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.85 : (pl.type==='village' ? 0.72 : 0.60));
       if(dComune < Infinity && pl.dist >= dComune * ratio) continue;
 
-      const typeMult = pl.type==='village' ? 0.82 : (pl.type==='hamlet' || pl.type==='locality' ? 0.90 : 1.0);
+      const typeMult = (pl.type==='village' || pl.type==='town') ? 0.82 : (pl.type==='hamlet' || pl.type==='locality' ? 0.90 : 1.0);
       const sc=pl.dist * typeMult;
       if(sc < bestSubScore){ bestSubScore=sc; bestSub=pl; }
     }
 
     if(bestSub){
-      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.80 : (bestSub.type==='village' ? 0.72 : 0.60));
+      const ratio = mode==='endpoint' ? 0.45 : (mode==='climb' ? 0.85 : (bestSub.type==='village' ? 0.72 : 0.60));
       if(dComune===Infinity || bestSub.dist < dComune * ratio){
         name=bestSub.name;
       }
@@ -3929,7 +4052,7 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
         name=admin.sub;
       }
     }
-    // Never fall back to road names (e.g. "Via Roma", "SS42 dir/A") for regular climbs — keep the municipality/locality!
+    // Never fall back to road names (e.g. "Via Roma", "SS42 dir/A") for regular climbs!
   } else if(places.length){
     const w={ city:0.65, town:0.75, village:0.88, hamlet:1.0, locality:1.05, suburb:1.1, neighbourhood:1.15 };
     places.sort((a,b)=>(a.dist*(w[a.type]||1))-(b.dist*(w[b.type]||1)));
@@ -3942,9 +4065,9 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
   if(name) __geoCache.set(key,name);
   return name;
 }
-let __geoBusy=false; const __geoQueue=[]; const GEO_GAP=240;
+let __geoBusy=false; const __geoQueue=[]; const GEO_GAP=160;
 function queueComune(lat,lon,cb,mode='poi',targetEle=null){ const key=geoKey(lat,lon,mode); if(__geoCache.has(key) && __geoCache.get(key)){ try{ cb(__geoCache.get(key)); }catch(_){} return; } __geoQueue.push({lat,lon,cb,mode,targetEle,attempt:0}); pumpGeo(); }
-function pumpGeo(){ if(__geoBusy||!__geoQueue.length) return; __geoBusy=true; const job=__geoQueue.shift(); nearestComune(job.lat,job.lon,job.mode||'poi',job.targetEle??null).then(nm=>{ if(nm){ try{ job.cb(nm); }catch(_){} } else if((job.attempt||0)<1){ setTimeout(()=>{ __geoQueue.push({...job, attempt:(job.attempt||0)+1}); pumpGeo(); }, 1400); } else { try{ job.cb(''); }catch(_){} } }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{ setTimeout(()=>{ __geoBusy=false; pumpGeo(); }, GEO_GAP); }); }
+function pumpGeo(){ if(__geoBusy||!__geoQueue.length) return; __geoBusy=true; const job=__geoQueue.shift(); nearestComune(job.lat,job.lon,job.mode||'poi',job.targetEle??null).then(nm=>{ if(nm){ try{ job.cb(nm); }catch(_){} } else if((job.attempt||0)<1){ setTimeout(()=>{ __geoQueue.push({...job, attempt:(job.attempt||0)+1}); pumpGeo(); }, 1200); } else { try{ job.cb(''); }catch(_){} } }).catch(()=>{ try{ job.cb(''); }catch(_){} }).finally(()=>{ setTimeout(()=>{ __geoBusy=false; pumpGeo(); }, GEO_GAP); }); }
 
 /* ---- PAINT Autofill Important POIs (Fast Chunked-BBox Overpass Race + Accurate Photon/Nominatim Fallback + Track Cache) ---- */
 const PAINT_OVERPASS_MIRRORS=[
@@ -5763,7 +5886,56 @@ function resolveVerticalLabelCollisions(margin,h){
     activeItems=kept;
   }
 
-  const packedX=packBoundedColumns(activeItems, leftLimit, rightLimit, gap);
+  // 2D-aware collision packing: only shift labels horizontally when their 2D bounding boxes
+  // ACTUALLY overlap in BOTH X and Y (so labels staggered diagonally up a climb stay straight with zero doglegs!).
+  const yOverlap2D = (a, b, padY=5)=> (a.box.y < b.box.y + b.box.h + padY) && (a.box.y + a.box.h + padY > b.box.y);
+
+  const packedX = new Map();
+  for(const it of activeItems){
+    if(it.locked){
+      packedX.set(it, it.colBox.x);
+    } else {
+      const clamped = Math.max(leftLimit, Math.min(rightLimit - it.colBox.w, it.colBox.x));
+      packedX.set(it, clamped);
+    }
+  }
+  for(let pass = 0; pass < 3; pass++){
+    const visited = new Set();
+    let movedAny = false;
+    for(let i = 0; i < activeItems.length; i++){
+      if(visited.has(i)) continue;
+      const comp = [i];
+      visited.add(i);
+      for(let q = 0; q < comp.length; q++){
+        const uIdx = comp[q];
+        const u = activeItems[uIdx];
+        const uX = packedX.get(u);
+        for(let vIdx = 0; vIdx < activeItems.length; vIdx++){
+          if(visited.has(vIdx)) continue;
+          const v = activeItems[vIdx];
+          if(!yOverlap2D(u, v, 5)) continue;
+          const vX = packedX.get(v);
+          if((uX < vX + v.colBox.w + gap - 0.1) && (uX + u.colBox.w + gap - 0.1 > vX)){
+            visited.add(vIdx);
+            comp.push(vIdx);
+          }
+        }
+      }
+      if(comp.length <= 1) continue;
+      const subItems = comp.map(idx=> activeItems[idx]).sort((a,b)=> a.originalX - b.originalX);
+      const subPacked = packBoundedColumns(subItems, leftLimit, rightLimit, gap);
+      for(const it of subItems){
+        if(it.locked) continue;
+        const nx = subPacked.get(it);
+        if(Number.isFinite(nx) && Math.abs(nx - packedX.get(it)) > 0.25){
+          packedX.set(it, nx);
+          movedAny = true;
+        }
+      }
+    }
+    if(!movedAny) break;
+  }
+
   const endpointBoxes=[];
   svg.querySelectorAll('[data-endpoint-label]').forEach(ep=>{
     const sub=[...ep.querySelectorAll('[data-endpoint-obstacle]')];
@@ -7051,7 +7223,7 @@ gpxInput.addEventListener('change', async e=>{ try{ const file=e.target.files[0]
 yStepSel.addEventListener('change', ()=>{ state.yStep=parseInt(yStepSel.value,10)||100; state.points.length&&draw(); });
 baselinePadInput.addEventListener('input', ()=>{ const v=parseFloat(baselinePadInput.value); state.baselinePad=Number.isFinite(v)?Math.max(0,v):100; state.points.length&&draw(); });
 vExagInput.addEventListener('input', ()=>{ let v=parseFloat(vExagInput.value); if(!Number.isFinite(v)) v=0.5; v=Math.min(1, Math.max(0.1, v)); state.vExag=v; vExagOut.textContent='× '+state.vExag.toFixed(2); state.points.length&&draw(); });
-smoothInput.addEventListener('input', ()=>{ if(!state.points.length) return; const w=parseFloat(smoothInput.value||0); const sm=movingAverage(state.points.map(p=>p.ele), w, state.points.map(p=>p.d)); state.points.forEach((p,i)=>p.eleS=Number.isFinite(sm[i])?sm[i]:p.ele); const [mn,mx]=minMax(state.points.map(p=>p.eleS)); state.minEle=mn; state.maxEle=mx; draw(); });
+smoothInput.addEventListener('input', ()=>{ if(!state.points.length) return; recomputePaintSmoothing(); draw(); });
 document.querySelectorAll('#templateBar .tpl-btn').forEach(btn=>btn.addEventListener('click',()=>applyTemplate(btn.dataset.tpl,true)));
 fillColorInput.addEventListener('input', ()=>{ state.fillColor=fillColorInput.value; state.points.length&&draw(); });
 lineColorInput.addEventListener('input', ()=>{ state.lineColor=lineColorInput.value; state.points.length&&draw(); });
@@ -8300,7 +8472,7 @@ const PRESET_KEY='se_presets_v1';
 function readPresets(){ try{ return JSON.parse(localStorage.getItem(PRESET_KEY)||'{}'); }catch(_){ return {}; } }
 function writePresets(obj){ try{ localStorage.setItem(PRESET_KEY, JSON.stringify(obj)); }catch(_){} }
 function presetFromState(){ return { template: state.template||'classic', vExag: state.vExag, yStep: parseInt(yStepSel.value,10)||100, baselinePad: Math.max(0, parseFloat(baselinePadInput.value)||0), smoothing: parseFloat(smoothInput.value)||0, tick: parseInt(tickInput.value,10)||10, fillColor: fillColorInput.value, lineColor: lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbColor: climbColorInput.value, climbFillColor: climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOffset: parseFloat(startOffInput.value)||0, finishOffset: parseFloat(finishOffInput.value)||0 }; }
-function applyPreset(p){ if(!p) return; state.template=normalizeTemplateKey(p.template); syncTemplateButtons(); vExagInput.value=p.vExag; state.vExag=p.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.yStep); state.yStep=p.yStep; const bp=Number.isFinite(p.baselinePad)?Math.max(0,p.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=p.smoothing; tickInput.value=p.tick; fillColorInput.value=p.fillColor; lineColorInput.value=p.lineColor; climbColorInput.value=p.climbColor; climbFillColorInput.value=p.climbFillColor || '#15a34a'; climbOverlayModeSel.value=((p.climbOverlayMode==='avggrade'||p.climbOverlayMode==='solid')?p.climbOverlayMode:'solid'); startOffInput.value=p.startOffset; finishOffInput.value=p.finishOffset; state.fillColor=p.fillColor; state.lineColor=p.lineColor; state.noProfileFill=!!p.noProfileFill; state.noProfileLine=!!p.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=p.climbColor; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=p.startOffset; state.finishOffset=p.finishOffset; draw(); }
+function applyPreset(p){ if(!p) return; state.template=normalizeTemplateKey(p.template); syncTemplateButtons(); vExagInput.value=p.vExag; state.vExag=p.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.yStep); state.yStep=p.yStep; const bp=Number.isFinite(p.baselinePad)?Math.max(0,p.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=p.smoothing; tickInput.value=p.tick; fillColorInput.value=p.fillColor; lineColorInput.value=p.lineColor; climbColorInput.value=p.climbColor; climbFillColorInput.value=p.climbFillColor || '#15a34a'; climbOverlayModeSel.value=((p.climbOverlayMode==='avggrade'||p.climbOverlayMode==='solid')?p.climbOverlayMode:'solid'); startOffInput.value=p.startOffset; finishOffInput.value=p.finishOffset; state.fillColor=p.fillColor; state.lineColor=p.lineColor; state.noProfileFill=!!p.noProfileFill; state.noProfileLine=!!p.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=p.climbColor; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=p.startOffset; state.finishOffset=p.finishOffset; recomputePaintSmoothing(); draw(); }
 function refreshPresetList(){ const all=readPresets(); const names=Object.keys(all).sort(); presetSelect.innerHTML=''; names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; presetSelect.appendChild(o); }); }
 savePresetBtn.addEventListener('click',()=>{ const name=(presetNameInput.value||'Preset').trim(); if(!name) return; const all=readPresets(); all[name]=presetFromState(); writePresets(all); refreshPresetList(); if(!Array.from(presetSelect.options).some(o=>o.value===name)){ const o=document.createElement('option'); o.value=name; o.textContent=name; presetSelect.appendChild(o); } presetSelect.value=name; });
 loadPresetBtn.addEventListener('click',()=>{ const name=presetSelect.value; const all=readPresets(); applyPreset(all[name]); });
@@ -8309,7 +8481,7 @@ refreshPresetList();
 
 /* JSON I/O */
 function projectState(){ return { meta:{version:'2.5.1', name: state.projectName}, points:state.points, loopSpecs:state.loopSpecs||[], climbs:state.climbs, pois:state.pois, gravels:state.gravels, tunnels:state.tunnels, labels:{start:startLabel.value, finish:finishLabel.value}, settings:{ template:state.template||'classic', vExag:state.vExag, yStep:parseInt(yStepSel.value,10), baselinePad:Math.max(0, Number.isFinite(state.baselinePad)?state.baselinePad:100), smooth:parseFloat(smoothInput.value)||0, tick:parseInt(tickInput.value,10)||10, fill:fillColorInput.value, line:lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbLine:climbColorInput.value, climbFill:climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOff:parseFloat(startOffInput.value)||0, finishOff:parseFloat(finishOffInput.value)||0, showKom:true, showSprint:true } }; }
-function applyProject(p, opts={}){ if(!p||!p.points) return; state.points=p.points; state.loopSpecs=Array.isArray(p.loopSpecs)?JSON.parse(JSON.stringify(p.loopSpecs)):[]; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=(p.settings && Number.isFinite(p.settings.smooth))?p.settings.smooth:0; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; { const [mn,mx]=minMax(state.points.map(p=>p.eleS)); state.minEle=mn; state.maxEle=mx; } state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); state.metricElevations=[]; setButtonsEnabled(true); if(!opts.skipUndo) resetUndo(); if(!opts.skipMap) buildMap(); if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); } draw(); }
+function applyProject(p, opts={}){ if(!p||!p.points) return; state.points=p.points; state.loopSpecs=Array.isArray(p.loopSpecs)?JSON.parse(JSON.stringify(p.loopSpecs)):[]; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=(p.settings && Number.isFinite(p.settings.smooth))?p.settings.smooth:0; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; recomputePaintSmoothing(); state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); state.metricElevations=[]; setButtonsEnabled(true); if(!opts.skipUndo) resetUndo(); if(!opts.skipMap) buildMap(); if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); } draw(); }
 exportJsonBtn.addEventListener('click',()=>{
   if(!state.points.length){
     syncDrawToPaintIfNeeded({ force:true, silent:true });
@@ -8439,7 +8611,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     busyCount: 0,
     hoverIdx: null,
     hoverSector: null,
-    selection: null,      // { a, b } indices into dState.track
+    selection: null,
+    elevViewStart: 0,
+    elevViewEnd: null,      // { a, b } indices into dState.track
     prependMode: false,   // true = traccia a ritroso prima della partenza (A)
     pegmanPickMode: false,
     pegman: { lat:null, lon:null, heading:0, active:false }
@@ -8491,6 +8665,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   const elElevBar = document.getElementById('drawElevBar');
   const elElevToggle = document.getElementById('drawElevToggle');
+  const elElevZoomReset = document.getElementById('drawElevZoomReset');
   const elCanvas = document.getElementById('drawElevCanvas');
   const ctx = elCanvas.getContext('2d');
   const elStatDist = document.getElementById('statDist');
@@ -10143,7 +10318,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       while(midI < r.b && tr[midI].d < midD) midI++;
       const gain = (tr[r.b].ele || 0) - (tr[r.a].ele || 0);
       const avgGrade = lenM > 1 ? (gain / lenM) * 100 : 0;
-      const isCobbleWall = (r.surface === 'cobble') && (avgGrade >= 3.0 && gain >= 15);
+      const isCobbleWall = (r.surface === 'cobble') && (lenM >= 150 && avgGrade >= 3.0 && gain >= 15);
       const num = r.surface === 'cobble' ? (++cCount) : (++gCount);
       const sec = {
         id: `${r.surface}_${r.a}_${r.b}`,
@@ -10937,6 +11112,28 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const ph = h - pad.t - pad.b;
     const dMax = Math.max(1, dState.track[dState.track.length-1].d);
 
+    // Resolve visible [vStart, vEnd] window for mouse-wheel zooming on DRAW elevation
+    if(drawElevCache.trRef !== dState.track){
+      if(dState.elevViewEnd == null || dState.elevViewEnd > dMax * 1.05 || dState.elevViewStart >= dMax){
+        dState.elevViewStart = 0;
+        dState.elevViewEnd = dMax;
+      }
+    }
+    let vStart = Math.max(0, Number.isFinite(dState.elevViewStart) ? dState.elevViewStart : 0);
+    let vEnd = Number.isFinite(dState.elevViewEnd) ? Math.min(dMax, dState.elevViewEnd) : dMax;
+    const minViewSpan = Math.min(dMax, 350);
+    if(vEnd - vStart < minViewSpan){ vStart = 0; vEnd = dMax; }
+    const vSpan = Math.max(1, vEnd - vStart);
+    const zoomFactor = dMax / vSpan;
+    if(elElevZoomReset){
+      if(zoomFactor > 1.04){
+        elElevZoomReset.style.display = 'inline-flex';
+        elElevZoomReset.textContent = `${zoomFactor.toFixed(1)}× ✕`;
+      } else {
+        elElevZoomReset.style.display = 'none';
+      }
+    }
+
     // Top 9-step slope color legend bar (1% → 20%+)
     const legX = 12, legW = Math.max(180, w - 24), legY = 4, legH = 7;
     const segW = legW / DRAW_SLOPE_STEPS.length;
@@ -10959,7 +11156,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     const tr = dState.track;
     const trN = tr.length;
-    const smWin = Math.max(60, Math.min(220, dMax / Math.max(80, pw * 0.45)));
+    const smWin = Math.max(45, Math.min(220, vSpan / Math.max(80, pw * 0.45)));
     if(drawElevCache.trRef !== tr || Math.abs((drawElevCache.smWin || 0) - smWin) > 10){
       const trDists = new Float64Array(trN);
       const trEles = new Float64Array(trN);
@@ -10983,12 +11180,24 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       drawElevCache = { trRef: tr, smWin, trDists, trEles, smEles, rawMin: rMin, rawMax: rMax, surfRuns };
     }
     const { trDists, smEles, rawMin, rawMax, surfRuns } = drawElevCache;
-    const rawSpan = Math.max(15, rawMax - rawMin);
-    const padE = Math.max(4, rawSpan * 0.08);
-    const minE = Math.floor((rawMin - padE) / 10) * 10;
-    const maxE = Math.max(minE + 20, Math.ceil((rawMax + padE) / 10) * 10);
 
-    const xOf = d => pad.l + (d / dMax) * pw;
+    let visMin = rawMin, visMax = rawMax;
+    if(zoomFactor > 1.04){
+      visMin = Infinity; visMax = -Infinity;
+      for(let i = 0; i < trN; i++){
+        if(trDists[i] < vStart - 100 || trDists[i] > vEnd + 100) continue;
+        const e = tr[i].ele;
+        if(e < visMin) visMin = e;
+        if(e > visMax) visMax = e;
+      }
+      if(!Number.isFinite(visMin)){ visMin = rawMin; visMax = rawMax; }
+    }
+    const rawSpan = Math.max(15, visMax - visMin);
+    const padE = Math.max(4, rawSpan * 0.08);
+    const minE = Math.floor((visMin - padE) / 10) * 10;
+    const maxE = Math.max(minE + 20, Math.ceil((visMax + padE) / 10) * 10);
+
+    const xOf = d => pad.l + ((d - vStart) / vSpan) * pw;
     const yOf = e => pad.t + ph - ((e - minE) / (maxE - minE)) * ph;
 
     // Horizontal & vertical subtle dashed grid
@@ -11004,16 +11213,26 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       ctx.fillText(Math.round(e) + 'm', pad.l - 6, y + 3.5);
     }
 
-    // Distance ticks + vertical grid lines
+    // Distance ticks + vertical grid lines (adaptive to zoom!)
     ctx.textAlign = 'center';
-    const kmTotal = dMax / 1000;
-    const stepKm = kmTotal <= 10 ? 2 : kmTotal <= 30 ? 5 : kmTotal <= 80 ? 10 : kmTotal <= 160 ? 20 : 25;
-    for(let km=0; km<=kmTotal; km+=stepKm){
+    const kmSpan = vSpan / 1000;
+    const stepKm = kmSpan <= 1 ? 0.2 : kmSpan <= 2.5 ? 0.5 : kmSpan <= 6 ? 1 : kmSpan <= 14 ? 2 : kmSpan <= 35 ? 5 : kmSpan <= 85 ? 10 : kmSpan <= 170 ? 20 : 25;
+    const firstKm = Math.ceil((vStart / 1000) / stepKm - 1e-6) * stepKm;
+    const lastKm = vEnd / 1000;
+    for(let km = firstKm; km <= lastKm + 1e-6; km += stepKm){
       const x = xOf(km * 1000);
+      if(x < pad.l - 1 || x > pad.l + pw + 1) continue;
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-      ctx.fillText(km + ' km', x, h - 6);
+      const lbl = stepKm < 1 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`;
+      ctx.fillText(lbl, x, h - 6);
     }
     ctx.restore();
+
+    // Clip profile area strictly to [pad.l, pad.l + pw] so zoomed geometry never bleeds outside
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, pw, ph);
+    ctx.clip();
 
     ctx.save();
     ctx.beginPath();
@@ -11027,7 +11246,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     ctx.fillStyle = DRAW_FLAT_FILL;
     ctx.fillRect(pad.l, pad.t, pw, ph);
 
-    // Paint vertical gradient strips across the chart width
+    // Paint vertical gradient strips across the visible zoomed chart width
     const pxCols = Math.max(1, Math.ceil(pw));
     const eleAtSm = (dTarget, hintIdx)=>{
       let j = hintIdx;
@@ -11037,11 +11256,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       const f = d1 > d0 + 1e-6 ? Math.max(0, Math.min(1, (dTarget - d0) / (d1 - d0))) : 0;
       return { val: smEles[j] + (smEles[j + 1] - smEles[j]) * f, idx: j };
     };
-    const halfSpanD = Math.max(45, (dMax / pxCols) * 0.85);
+    const halfSpanD = Math.max(35, (vSpan / pxCols) * 0.85);
     let hintA = 0, hintB = 0;
     let runCol = null, runStartX = pad.l;
     for(let col = 0; col < pxCols; col++){
-      const dMid = ((col + 0.5) / pxCols) * dMax;
+      const dMid = vStart + ((col + 0.5) / pxCols) * vSpan;
       const dA = Math.max(0, dMid - halfSpanD);
       const dB = Math.min(dMax, dMid + halfSpanD);
       const rA = eleAtSm(dA, hintA); hintA = rA.idx;
@@ -11066,7 +11285,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     // Subtle diagonal amber hatch / cobble brick hatch inside the clipped curve (cached)
     for(const sr of surfRuns){
       if(sr.s !== 'gravel' && sr.s !== 'cobble') continue;
-      const xA = xOf(tr[sr.a].d), xB = xOf(tr[sr.b].d);
+      if(tr[sr.b].d < vStart || tr[sr.a].d > vEnd) continue;
+      const xA = Math.max(pad.l, xOf(tr[sr.a].d)), xB = Math.min(pad.l + pw, xOf(tr[sr.b].d));
       if(xB - xA < 1.5) continue;
       ctx.save();
       ctx.beginPath();
@@ -11104,9 +11324,12 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     // Crisp profile outline + dashed amber gravel / violet cobble accent on top
     ctx.beginPath();
+    let startedLine = false;
     for(let i = 0; i < trN; i++){
+      if(tr[i].d < vStart - 500 && i + 1 < trN && tr[i+1].d < vStart) continue;
       const x = xOf(tr[i].d), y = yOf(tr[i].ele);
-      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      if(!startedLine){ ctx.moveTo(x,y); startedLine = true; } else ctx.lineTo(x,y);
+      if(tr[i].d > vEnd + 500) break;
     }
     ctx.strokeStyle = dark ? '#f8fafc' : '#111827';
     ctx.lineWidth = 1.65;
@@ -11115,6 +11338,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     for(const sr of surfRuns){
       if(sr.s !== 'gravel' && sr.s !== 'cobble') continue;
+      if(tr[sr.b].d < vStart || tr[sr.a].d > vEnd) continue;
       ctx.save();
       ctx.beginPath();
       for(let i = sr.a; i <= sr.b; i++){
@@ -11129,6 +11353,53 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       ctx.restore();
     }
 
+    // Dragged range selection highlight (clipped inside plot area!)
+    const sel = computeSelectionMetrics();
+    let selPill = null;
+    if(sel && dState.selection){
+      const { a, b } = dState.selection;
+      const xA = xOf(dState.track[a].d), xB = xOf(dState.track[b].d);
+      const visXA = Math.max(pad.l, xA), visXB = Math.min(pad.l + pw, xB);
+      if(visXB > visXA){
+        ctx.fillStyle = 'rgba(255, 45, 150, 0.14)';
+        ctx.fillRect(visXA, pad.t, Math.max(1, visXB - visXA), ph);
+      }
+      ctx.beginPath();
+      for(let i=a; i<=b; i++){
+        const x = xOf(dState.track[i].d), y = yOf(dState.track[i].ele);
+        if(i===a) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle = '#ff2d96';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ff2d96';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(xA, pad.t); ctx.lineTo(xA, pad.t + ph);
+      ctx.moveTo(xB, pad.t); ctx.lineTo(xB, pad.t + ph);
+      ctx.stroke();
+
+      selPill = { sel, xA: Math.max(pad.l, Math.min(pad.l + pw, xA)), xB: Math.max(pad.l, Math.min(pad.l + pw, xB)) };
+    }
+
+    // Hover guide inside clipped plot area
+    if(dState.hoverIdx != null && dState.track[dState.hoverIdx]){
+      const p = dState.track[dState.hoverIdx];
+      const x = xOf(p.d), y = yOf(p.ele);
+      if(x >= pad.l - 1 && x <= pad.l + pw + 1){
+        ctx.save();
+        ctx.setLineDash([4,3]);
+        ctx.strokeStyle = '#ff2d96'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2);
+        ctx.fillStyle = '#ff2d96'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
+    ctx.restore(); // end plot clip
+
     // Dedicated Interactive Surface Bar directly below the baseline (click any Gravel/Pavé sector to export individually!)
     const surfBarY = pad.t + ph + 3;
     const surfBarH = 8;
@@ -11142,7 +11413,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     ctx.fillStyle = dark ? 'rgba(148,163,184,0.18)' : 'rgba(148,163,184,0.24)';
     ctx.fillRect(pad.l, surfBarY, pw, surfBarH);
     for(const sr of surfRuns){
-      const xA = xOf(tr[sr.a].d), xB = xOf(tr[sr.b].d);
+      if(tr[sr.b].d < vStart || tr[sr.a].d > vEnd) continue;
+      const xA = Math.max(pad.l, xOf(tr[sr.a].d)), xB = Math.min(pad.l + pw, xOf(tr[sr.b].d));
       const sw = Math.max(1.5, xB - xA);
       if(sr.s === 'paved'){
         ctx.fillStyle = dark ? '#475569' : '#94a3b8';
@@ -11173,7 +11445,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     // Draw clickable sector frames, already-in-PAINT green indicators, and hover highlight
     for(const sec of (surfSum.sectors || [])){
-      const xA = xOf(sec.dStart), xB = xOf(sec.dEnd);
+      if(sec.dEnd < vStart || sec.dStart > vEnd) continue;
+      const xA = Math.max(pad.l, xOf(sec.dStart)), xB = Math.min(pad.l + pw, xOf(sec.dEnd));
       const sw = Math.max(4, xB - xA);
       const cxA = (xB - xA) < 4 ? (xA + xB) * 0.5 - 2 : xA;
       hitSectors.push({ sec, xA: cxA, xB: cxA + sw });
@@ -11195,49 +11468,6 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       }
     }
     lastSurfBarGeom = { y: surfBarY, h: surfBarH, xL: pad.l, xR: pad.l + pw, sectors: hitSectors };
-
-    // Dragged range selection highlight (background + highlighted profile + vertical bounds)
-    const sel = computeSelectionMetrics();
-    let selPill = null;
-    if(sel && dState.selection){
-      const { a, b } = dState.selection;
-      const xA = xOf(dState.track[a].d), xB = xOf(dState.track[b].d);
-
-      ctx.fillStyle = 'rgba(255, 45, 150, 0.14)';
-      ctx.fillRect(xA, pad.t, Math.max(1, xB - xA), ph);
-
-      ctx.beginPath();
-      for(let i=a; i<=b; i++){
-        const x = xOf(dState.track[i].d), y = yOf(dState.track[i].ele);
-        if(i===a) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-      }
-      ctx.strokeStyle = '#ff2d96';
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
-
-      ctx.strokeStyle = '#ff2d96';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(xA, pad.t); ctx.lineTo(xA, pad.t + ph);
-      ctx.moveTo(xB, pad.t); ctx.lineTo(xB, pad.t + ph);
-      ctx.stroke();
-
-      selPill = { sel, xA, xB };
-    }
-
-    // Hover guide (drawn BEFORE selection tooltip so tooltip always stays in the foreground)
-    if(dState.hoverIdx != null && dState.track[dState.hoverIdx]){
-      const p = dState.track[dState.hoverIdx];
-      const x = xOf(p.d), y = yOf(p.ele);
-      ctx.save();
-      ctx.setLineDash([4,3]);
-      ctx.strokeStyle = '#ff2d96'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-      ctx.restore();
-      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2);
-      ctx.fillStyle = '#ff2d96'; ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-    }
 
     // Top floating pill for hovered clickable sector OR dragged range selection
     if(!selPill && dState.hoverSector){
@@ -11328,12 +11558,28 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     updateReadout();
   }
 
+  function getDrawElevViewRange(){
+    const dMax = dState.track.length >= 2 ? Math.max(1, dState.track[dState.track.length - 1].d) : 1;
+    let vS = Math.max(0, Number.isFinite(dState.elevViewStart) ? dState.elevViewStart : 0);
+    let vE = Number.isFinite(dState.elevViewEnd) ? Math.min(dMax, dState.elevViewEnd) : dMax;
+    if(vE - vS < Math.min(dMax, 350)){ vS = 0; vE = dMax; }
+    return { vStart: vS, vEnd: vE, vSpan: Math.max(1, vE - vS), dMax };
+  }
+
+  function resetDrawElevZoom(){
+    dState.elevViewStart = 0;
+    dState.elevViewEnd = dState.track.length >= 2 ? dState.track[dState.track.length - 1].d : null;
+    drawElevCanvas();
+  }
+  elElevZoomReset?.addEventListener('click', resetDrawElevZoom);
+
   function idxFromElevEvent(e){
     if(dState.track.length < 2) return null;
     const rect = elCanvas.getBoundingClientRect();
     const padL = 46, padR = 16;
     const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
-    const targetD = frac * dState.track[dState.track.length-1].d;
+    const { vStart, vSpan } = getDrawElevViewRange();
+    const targetD = vStart + frac * vSpan;
     let lo = 0, hi = dState.track.length - 1;
     while(lo < hi){
       const mid = (lo + hi) >> 1;
@@ -11341,6 +11587,51 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
     return lo;
   }
+
+  // Mouse wheel zoom (centered on cursor) + Shift/horizontal pan + double-click reset on DRAW elevation!
+  elCanvas.addEventListener('wheel', (e)=>{
+    if(dState.track.length < 2) return;
+    e.preventDefault();
+    const rect = elCanvas.getBoundingClientRect();
+    const padL = 46, padR = 16;
+    const pw = Math.max(1, rect.width - padL - padR);
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / pw));
+    const { vStart, vEnd, vSpan, dMax } = getDrawElevViewRange();
+
+    if((Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.15 && Math.abs(e.deltaX) > 1) || (e.shiftKey && Math.abs(e.deltaY) > 0)){
+      if(vSpan >= dMax - 1) return;
+      const deltaPx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const shiftD = (deltaPx / pw) * vSpan * 0.9;
+      let ns = Math.max(0, Math.min(dMax - vSpan, vStart + shiftD));
+      dState.elevViewStart = ns;
+      dState.elevViewEnd = ns + vSpan;
+      drawElevCanvas();
+      return;
+    }
+
+    const anchorD = vStart + frac * vSpan;
+    const zoomScale = Math.exp((e.deltaY > 0 ? 1 : -1) * Math.min(0.45, Math.max(0.14, Math.abs(e.deltaY) / 260)));
+    const minSpan = Math.min(dMax, 350);
+    const nextSpan = Math.max(minSpan, Math.min(dMax, vSpan * zoomScale));
+    if(nextSpan >= dMax - 1){
+      dState.elevViewStart = 0;
+      dState.elevViewEnd = dMax;
+    } else {
+      let ns = anchorD - frac * nextSpan;
+      let ne = ns + nextSpan;
+      if(ns < 0){ ns = 0; ne = nextSpan; }
+      if(ne > dMax){ ne = dMax; ns = dMax - nextSpan; }
+      dState.elevViewStart = ns;
+      dState.elevViewEnd = ne;
+    }
+    drawElevCanvas();
+  }, { passive: false });
+
+  elCanvas.addEventListener('dblclick', (e)=>{
+    if(dState.track.length < 2) return;
+    e.preventDefault();
+    resetDrawElevZoom();
+  });
 
   function hitTestSurfaceBar(e){
     if(!lastSurfBarGeom || !lastSurfBarGeom.sectors.length) return null;
@@ -12531,6 +12822,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       dState.segments = [];
       dState.track = [];
       dState.selection = null;
+      dState.elevViewStart = 0;
+      dState.elevViewEnd = null;
       dState.undoStack.length = 0;
       dState.redoStack.length = 0;
       elRouteName.value = '';
@@ -17266,8 +17559,18 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
 
     const mergedGravel = mergeSpans(gravelSpans);
-    const mergedCobble = mergeSpans(cobbleSpans);
-    return { pts, L, d0, startEle, endEle, gain, avgGrade, eleAt, visualEleAt, latLonAt, grade200At, maxGrade, maxD, gravelSpans: mergedGravel, cobbleSpans: mergedCobble };
+    let mergedCobble = mergeSpans(cobbleSpans);
+    const cobbleTotalM = mergedCobble.reduce((acc, sp)=> acc + Math.max(0, sp.b - sp.a), 0);
+    const isCobbleWall = (ovMode === 'cobble') || (ovMode === 'auto' && (c.surface === 'cobble' || isClimbSubstantiallyCobbled(cobbleTotalM, L)));
+    // On long asphalt climbs (> 4 km) that are not pavé walls, ignore incidental tiny village cobble strips (< 180m) unless explicitly marked as a PAINT sector
+    if(ovMode === 'auto' && !isCobbleWall && L > 4000){
+      mergedCobble = mergedCobble.filter(sp=>{
+        const len = sp.b - sp.a;
+        if(len >= 180) return true;
+        return (state.gravels || []).some(gr=> gr.surface === 'cobble' && state.points[gr.startIdx] && state.points[gr.endIdx] && (state.points[gr.endIdx].d - d0) >= sp.a && (state.points[gr.startIdx].d - d0) <= sp.b);
+      });
+    }
+    return { pts, L, d0, startEle, endEle, gain, avgGrade, eleAt, visualEleAt, latLonAt, grade200At, maxGrade, maxD, gravelSpans: mergedGravel, cobbleSpans: mergedCobble, cobbleTotalM, isCobbleWall };
   }
 
   function hexToRgbObj(hex){
@@ -17501,8 +17804,8 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       title.textContent = dispName;
       top.appendChild(title);
 
-      const hasPtCobble = (sc.surfaceOverride === 'auto' && state.points[c.startIdx] && state.points[c.endIdx] && state.points.slice(c.startIdx, c.endIdx).some(pt=>pt.surface === 'cobble'));
-      if((sc.surfaceOverride === 'cobble') || (sc.surfaceOverride === 'auto' && (c.surface === 'cobble' || hasPtCobble))){
+      const hasSubCobble = (sc.surfaceOverride === 'auto' && state.points[c.startIdx] && state.points[c.endIdx] && detectDominantSurfaceOnRange(c.startIdx, c.endIdx) === 'cobble');
+      if((sc.surfaceOverride === 'cobble') || (sc.surfaceOverride === 'auto' && (c.surface === 'cobble' || hasSubCobble))){
         const pp = document.createElement('span');
         pp.className = 'sculpt-cat-pill cat-pave';
         pp.textContent = 'PAVÉ';
@@ -18210,7 +18513,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       t.textContent = ln;
       gBox.appendChild(t);
     });
-    if(model.cobbleSpans && model.cobbleSpans.length){
+    if(model.isCobbleWall){
       gBox.appendChild(createEl('rect', {
         x:(bx + 11).toFixed(1), y:(by - 12).toFixed(1), width:(boxW - 22).toFixed(1), height:'16', rx:'5',
         fill:'#475569', stroke:'#1e293b', 'stroke-width':'1.1'
