@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.56 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.58 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -976,7 +976,7 @@
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.56</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.58</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -1180,7 +1180,7 @@
           <rect x="3.8" y="3.1" width="5.2" height="3.8" rx="0.9" fill="currentColor"/>
         </svg>
       </button>
-      <button id="svCoverageBtn" type="button" class="map-orb-btn sv-orb" aria-pressed="false" aria-label="Reticolo Street View" title="Mostra/nascondi reticolo Google Street View (blu)">
+      <button id="svCoverageBtn" type="button" class="map-orb-btn sv-orb" aria-pressed="false" aria-label="Reticolo Street View" title="Mostra/nascondi reticolo Google Street View (blu) · Shortcut: Spazio">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 19 L9.5 5"/>
           <path d="M19 19 L14.5 5"/>
@@ -1618,6 +1618,7 @@
             <button type="button" class="tpl-btn active" data-stpl="giro"><span class="tpl-swatch" style="background:linear-gradient(135deg,#e6007e 50%,#fcfbe6 50%)"></span>Giro</button>
             <button type="button" class="tpl-btn" data-stpl="tour"><span class="tpl-swatch" style="background:linear-gradient(135deg,#ffdd00 50%,#e30613 50% 78%,#111827 78%)"></span>Tour</button>
             <button type="button" class="tpl-btn" data-stpl="alpes3d"><span class="tpl-swatch" style="background:linear-gradient(135deg,#c9e229 28%,#ef4444 28% 62%,#1d5e96 62%)"></span>Alpes3d</button>
+            <button type="button" class="tpl-btn" data-stpl="vuelta"><span class="tpl-swatch" style="background:linear-gradient(135deg,#e53924 52%,#c65a96 52%)"></span>Vuelta</button>
           </div>
           <div class="sculpt-ctrl-grid" style="margin-top:8px">
             <div>
@@ -1894,6 +1895,7 @@
               <option value="giro">Giro</option>
               <option value="tour">Tour</option>
               <option value="alpes3d">Alpes3d</option>
+              <option value="vuelta">La Vuelta</option>
             </select>
           </div>
           <div>
@@ -2961,6 +2963,24 @@ function findCobbleMidpointInRange(startIdx, endIdx){
   return pts[midIdx] ? { lat:pts[midIdx].lat, lon:pts[midIdx].lon } : null;
 }
 
+function isClimbSummitFinish(c){
+  if(!c || !state.points.length || !state.points[c.endIdx]) return false;
+  const dMax = state.points[state.points.length - 1].d;
+  const endD = state.points[c.endIdx].d;
+  return (dMax - endD) <= Math.max(500, dMax * 0.015);
+}
+function syncSummitFinishLabel(c){
+  if(!isClimbSummitFinish(c)) return false;
+  const kom = parseKom(c.name);
+  const clean = ((kom ? kom.label : c.name) || '').trim();
+  if(!clean) return false;
+  if(finishLabel && finishLabel.value.trim() !== clean){
+    finishLabel.value = clean;
+    return true;
+  }
+  return false;
+}
+
 function addClimbSel(startIdx,endIdx,autofillComune=false){
   pushUndo();
   const wpName=autofillComune?autoPoiName(endIdx):'';
@@ -2969,6 +2989,7 @@ function addClimbSel(startIdx,endIdx,autofillComune=false){
   const domSurf=detectDominantSurfaceOnRange(startIdx, endIdx);
   const climbSurf=(domSurf==='cobble') ? 'cobble' : '';
   occ.forEach(o=>{ const it={startIdx:o.startIdx,endIdx:o.endIdx,name:wpName||'',offsetY:8,group:gid,surface:climbSurf,geo:makeSegGeo(o.startIdx,o.endIdx)}; ensureItemUid(it); state.climbs.push(it); created.push(it); if(o.startIdx===startIdx) focusObj=it; });
+  created.forEach(it=> syncSummitFinishLabel(it));
   // In Cmd+C autofill mode, keep keyboard focus on the chart/body so consecutive Cmd+C / C / P shortcuts work immediately
   if(focusObj && !autofillComune) focusObj.__focus=true;
   if(autofillComune) blurActiveFormField();
@@ -2985,6 +3006,7 @@ function addClimbSel(startIdx,endIdx,autofillComune=false){
         created.forEach(it=>{
           const live=state.climbs.find(x=>x===it || (it._uid && x._uid===it._uid)) || it;
           if(!live.name){ live.name=nm; changed=true; }
+          syncSummitFinishLabel(live);
         });
         if(changed){
           renderClimbList(); refreshMapOverlays(); draw();
@@ -3213,6 +3235,7 @@ function queueSectorAutoName(itemOrList, lat, lon, isClimb=false, altLat=null, a
       const baseLow = nm.toLowerCase();
       const dupCount = liveArr.filter(g=> g !== live && g.name && g.name.toLowerCase().replace(/\s+\(\d+\)$/, '') === baseLow).length;
       live.name = dupCount > 0 ? `${nm} (${dupCount + 1})` : nm;
+      if(isClimb) syncSummitFinishLabel(live);
       changed = true;
     }
     if(changed){
@@ -4149,7 +4172,7 @@ function pumpGeo(){
   }
 }
 
-/* ---- PAINT Autofill Important POIs (Fast Chunked-BBox Overpass Race + Accurate Photon/Nominatim Fallback + Track Cache) ---- */
+/* ---- PAINT Autofill Important POIs (Chunked Postpass + Overpass Race + Full-Route Photon/BigDataCloud Fallback + Track Cache) ---- */
 const PAINT_OVERPASS_MIRRORS=[
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass-api.de/api/interpreter',
@@ -4172,16 +4195,27 @@ function currentTrackAutofillKey(){
   return `${pts.length}:${Math.round(b.d)}:${a.lat.toFixed(4)},${a.lon.toFixed(4)}:${m.lat.toFixed(4)},${m.lon.toFixed(4)}:${b.lat.toFixed(4)},${b.lon.toFixed(4)}`;
 }
 
-// Build 1–12 tight corridor bounding boxes along the route so Overpass uses its fast spatial index
+function pickEvenlySpaced(arr, maxN){
+  if(!Array.isArray(arr) || arr.length <= maxN) return (arr||[]).slice();
+  if(maxN <= 1) return [arr[arr.length >> 1]];
+  const out=[];
+  for(let k=0; k<maxN; k++){
+    const idx=Math.round((k * (arr.length - 1)) / (maxN - 1));
+    out.push(arr[idx]);
+  }
+  return out;
+}
+
+// Build 1–12 tight corridor bounding boxes along the route so Postpass/Overpass use their fast spatial index
 function buildRouteCorridorBboxes(){
   const pts=state.points;
   if(pts.length < 2) return [];
   const dMax=pts[pts.length-1].d;
-  const numChunks=Math.max(1, Math.min(12, Math.ceil(dMax / 22000)));
+  const numChunks=Math.max(1, Math.min(12, Math.ceil(dMax / 20000)));
   const chunkLen=dMax / numChunks;
-  const padLat=0.036; // ~4 km
+  const padLat=0.040; // ~4.4 km
   const midLat=pts[pts.length>>1].lat;
-  const padLon=0.036 / Math.max(0.25, Math.cos(midLat * Math.PI / 180));
+  const padLon=0.040 / Math.max(0.25, Math.cos(midLat * Math.PI / 180));
   const rawBoxes=[];
   let ci=0;
   for(let k=0; k<numChunks; k++){
@@ -4205,17 +4239,82 @@ function buildRouteCorridorBboxes(){
   return kept;
 }
 
-// Race Overpass mirrors concurrently with staggered starts (first valid JSON wins, aborts the rest, hard cap ~8.5s)
-function fetchOverpassRoutePlacesFast(){
+function parsePostpassPlaceFeatures(features){
+  const out=[];
+  for(const f of (features||[])){
+    const pr=f?.properties||{};
+    const coords=f?.geometry?.coordinates;
+    if(!Array.isArray(coords) || coords.length<2) continue;
+    const lon=Number(coords[0]), lat=Number(coords[1]);
+    if(!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const type=String(pr.place||'').toLowerCase();
+    if(!PLACE_TYPES_EXT.has(type)) continue;
+    const nm=pickOsmLatinName({ name:pr.name, 'name:it':pr.name_it, 'name:en':pr.name_en, int_name:pr.int_name });
+    if(!nm) continue;
+    const popRaw=String(pr.pop||'').replace(/[^\d]/g,'');
+    const pop=popRaw ? parseInt(popRaw, 10) : 0;
+    let notable=0;
+    if(pr.cap || pr.adm==='2' || pr.adm==='4' || pr.adm==='6') notable += 160;
+    if(pr.wiki || pr.wdata) notable += 110;
+    out.push({ name:nm, type, lat, lon, pop:Number.isFinite(pop)?pop:0, notable });
+  }
+  return out;
+}
+
+function parseOverpassPlaceElements(elements){
+  const out=[];
+  for(const el of (elements||[])){
+    const tags=el.tags||{};
+    const type=String(tags.place||'').toLowerCase();
+    if(!PLACE_TYPES_EXT.has(type)) continue;
+    const nm=pickOsmLatinName(tags);
+    if(!nm) continue;
+    const lat=Number(el.lat), lon=Number(el.lon);
+    if(!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const popRaw=String(tags.population||'').replace(/[^\d]/g,'');
+    const pop=popRaw ? parseInt(popRaw, 10) : 0;
+    let notable=0;
+    if(tags.capital || tags.admin_level==='2' || tags.admin_level==='4' || tags.admin_level==='6') notable += 160;
+    if(tags.wikipedia || tags.wikidata) notable += 110;
+    out.push({ name:nm, type, lat, lon, pop:Number.isFinite(pop)?pop:0, notable });
+  }
+  return out;
+}
+
+// Chunked Postpass query (split into parallel 3-box groups so LIMIT can NEVER starve the 2nd half of the route!)
+async function fetchPostpassRoutePlaces(boxes, signal){
+  const GROUPS=[];
+  for(let i=0; i<boxes.length; i+=3) GROUPS.push(boxes.slice(i, i+3));
+  const results=await Promise.all(GROUPS.map(async grp=>{
+    const envSql=grp.map(b=>`geom && ST_MakeEnvelope(${b.w.toFixed(4)},${b.s.toFixed(4)},${b.e.toFixed(4)},${b.n.toFixed(4)},4326)`).join(' OR ');
+    const sql=`SELECT tags->>'name' AS name, tags->>'name:it' AS name_it, tags->>'name:en' AS name_en, tags->>'int_name' AS int_name, tags->>'place' AS place, tags->>'population' AS pop, tags->>'capital' AS cap, tags->>'admin_level' AS adm, tags->>'wikipedia' AS wiki, tags->>'wikidata' AS wdata, geom FROM postpass_point WHERE (${envSql}) AND tags->>'place' IN ('city','town','village','hamlet','suburb','quarter','neighbourhood','locality','isolated_dwelling') AND tags ? 'name' LIMIT 700`;
+    const res=await fetch('https://postpass.geofabrik.de/api/0.2/interpreter',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','Accept':'application/json'},
+      body:'data='+encodeURIComponent(sql),
+      signal
+    });
+    if(!res.ok) throw new Error('Postpass HTTP '+res.status);
+    const json=await res.json();
+    if(!json || !Array.isArray(json.features)) throw new Error('bad postpass geojson');
+    return parsePostpassPlaceFeatures(json.features);
+  }));
+  const merged=[];
+  for(const arr of results) for(const it of arr) merged.push(it);
+  return merged;
+}
+
+// Race Geofabrik Postpass (~250ms, split per route chunk) + Overpass mirrors backup (first valid full-route pool wins!)
+function fetchOsmRoutePlacesFast(){
   const boxes=buildRouteCorridorBboxes();
   if(!boxes.length) return Promise.resolve(null);
-  const lines=boxes.map(b=>`node["place"~"^(city|town|village|hamlet|suburb|locality)$"](${b.s.toFixed(4)},${b.w.toFixed(4)},${b.n.toFixed(4)},${b.e.toFixed(4)});`).join('');
-  const q=`[out:json][timeout:12];(${lines});out body;`;
-  const bodyStr='data='+encodeURIComponent(q);
+  const lines=boxes.map(b=>`node["place"~"^(city|town|village|hamlet|suburb|quarter|neighbourhood|locality|isolated_dwelling)$"](${b.s.toFixed(4)},${b.w.toFixed(4)},${b.n.toFixed(4)},${b.e.toFixed(4)});`).join('');
+  const q=`[out:json][timeout:10];(${lines});out body;`;
+  const ovpBody='data='+encodeURIComponent(q);
 
   return new Promise(resolve=>{
     let settled=false;
-    let pending=PAINT_OVERPASS_MIRRORS.length;
+    let pending=1 + PAINT_OVERPASS_MIRRORS.length;
     const ctrls=[];
     const timers=[];
 
@@ -4227,42 +4326,77 @@ function fetchOverpassRoutePlacesFast(){
       resolve(result);
     };
 
-    timers.push(setTimeout(()=>finish(null), 8500));
+    timers.push(setTimeout(()=>finish(null), 7800));
 
-    const launchMirror=(ep)=>{
+    // Launch Postpass immediately (0ms)
+    const ppCtrl=new AbortController();
+    ctrls.push(ppCtrl);
+    const tPp=setTimeout(()=>{ try{ ppCtrl.abort(); }catch(_){} }, 4800);
+    timers.push(tPp);
+
+    let ovpLaunched=false;
+    const launchOverpassMirror=(ep)=>{
       if(settled) return;
       const ctrl=new AbortController();
       ctrls.push(ctrl);
-      const tReq=setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 7200);
+      const tReq=setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 6200);
       timers.push(tReq);
       fetch(ep,{
         method:'POST',
         headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8','Accept':'application/json'},
-        body:bodyStr,
+        body:ovpBody,
         signal:ctrl.signal
       }).then(res=>{
         if(!res.ok) throw new Error('HTTP '+res.status);
         return res.json();
       }).then(data=>{
-        if(Array.isArray(data?.elements)) finish(data.elements);
-        else throw new Error('bad payload');
+        clearTimeout(tReq);
+        if(!Array.isArray(data?.elements)) throw new Error('bad payload');
+        if(data.remark && (data.elements.length === 0 || /timeout|error|busy|rate/i.test(String(data.remark)))){
+          throw new Error(data.remark);
+        }
+        finish({ source:'overpass', places:parseOverpassPlaceElements(data.elements) });
       }).catch(()=>{
+        clearTimeout(tReq);
         pending--;
         if(pending <= 0) finish(null);
       });
     };
 
-    const delays=[0, 0, 1000, 2000];
-    PAINT_OVERPASS_MIRRORS.forEach((ep, idx)=>{
-      if(delays[idx]===0) launchMirror(ep);
-      else timers.push(setTimeout(()=>launchMirror(ep), delays[idx]));
+    const startOverpassBackups=()=>{
+      if(ovpLaunched || settled) return;
+      ovpLaunched=true;
+      const delays=[0, 450, 1100, 1800];
+      PAINT_OVERPASS_MIRRORS.forEach((ep, idx)=>{
+        if(delays[idx]===0) launchOverpassMirror(ep);
+        else timers.push(setTimeout(()=>launchOverpassMirror(ep), delays[idx]));
+      });
+    };
+
+    fetchPostpassRoutePlaces(boxes, ppCtrl.signal).then(places=>{
+      clearTimeout(tPp);
+      if(places && places.length){
+        finish({ source:'postpass', places });
+      } else {
+        pending--;
+        startOverpassBackups();
+        if(pending <= 0) finish(null);
+      }
+    }).catch(()=>{
+      clearTimeout(tPp);
+      pending--;
+      startOverpassBackups();
+      if(pending <= 0) finish(null);
     });
+
+    // Staggered Overpass backup if Postpass takes > 900ms
+    timers.push(setTimeout(startOverpassBackups, 900));
   });
 }
 
 async function fetchPhotonSamplePlaces(lat, lon){
-  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=4.5&limit=18&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet&osm_tag=place:suburb&osm_tag=place:locality`;
-  let feats=await fetchPhotonFeatures(url, 3200);
+  const url=`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&radius=4.5&limit=15&osm_tag=place:city&osm_tag=place:town&osm_tag=place:village&osm_tag=place:hamlet&osm_tag=place:suburb&osm_tag=place:locality`;
+  const feats=await fetchPhotonFeatures(url, 2400);
   const out=[];
   if(feats && feats.length){
     for(const f of feats){
@@ -4278,33 +4412,12 @@ async function fetchPhotonSamplePlaces(lat, lon){
       out.push({ name, type:oVal, lat:fLat, lon:fLon, pop:0, notable:0 });
     }
   }
+  // If Photon returned empty or rate-limited (null), fall back immediately to zero-rate-limit BigDataCloud!
   if(!out.length){
-    const plain=await fetchPhotonFeatures(`https://photon.komoot.io/reverse?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&limit=6`, 2600);
-    if(plain && plain.length){
-      for(const f of plain){
-        const props=f?.properties||{};
-        const coords=f?.geometry?.coordinates;
-        const fLon=Array.isArray(coords)?Number(coords[0]):lon;
-        const fLat=Array.isArray(coords)?Number(coords[1]):lat;
-        const oKey=String(props.osm_key||'').toLowerCase();
-        const oVal=String(props.osm_value||'').toLowerCase();
-        if(oKey==='place' && PLACE_TYPES_EXT.has(oVal)){
-          const nm=cleanPlaceLabel(props.name||'');
-          if(nm && !isSupraMunicipalGroup(nm)) out.push({ name:nm, type:oVal, lat:fLat, lon:fLon, pop:0, notable:0 });
-        } else {
-          const cand=[
-            { v:props.city, t:'town' },
-            { v:props.town, t:'town' },
-            { v:props.village, t:'village' },
-            { v:props.locality, t:'locality' },
-            { v:props.district, t:'suburb' }
-          ].find(x=>x.v && !isSupraMunicipalGroup(x.v));
-          if(cand){
-            out.push({ name:cleanPlaceLabel(cand.v), type:cand.t, lat, lon, pop:0, notable:0 });
-            break;
-          }
-        }
-      }
+    const bdc=await fetchBigDataCloudAdmin(lat, lon);
+    const pickNm=bdc ? (bdc.sub || bdc.comune) : '';
+    if(pickNm && !isSupraMunicipalGroup(pickNm)){
+      out.push({ name:pickNm, type: bdc.sub ? 'village' : 'town', lat, lon, pop:0, notable:0 });
     }
   }
   return out;
@@ -4319,7 +4432,7 @@ async function fetchPhotonAtDistances(distList, statusPrefix='Ricerca località'
     queries.push(pts[idx]);
   }
   const gathered=[];
-  const BATCH=3;
+  const BATCH=2;
   let done=0;
   for(let i=0; i<queries.length; i+=BATCH){
     const chunk=queries.slice(i, i+BATCH);
@@ -4330,7 +4443,7 @@ async function fetchPhotonAtDistances(distList, statusPrefix='Ricerca località'
       for(const pl of arr) gathered.push(pl);
     }
     if(i + BATCH < queries.length){
-      await new Promise(r=>setTimeout(r, 95));
+      await new Promise(r=>setTimeout(r, 150));
     }
   }
   return gathered;
@@ -4369,34 +4482,17 @@ function pickOsmLatinName(tags){
 async function fetchTrackRawPlacePool(targetN){
   const key=currentTrackAutofillKey();
   if(key && __autofillTrackCache.key===key && Array.isArray(__autofillTrackCache.places) && __autofillTrackCache.places.length){
-    return __autofillTrackCache.places;
+    return { places: __autofillTrackCache.places.slice(), fromOsm: true };
   }
 
-  const pool=[];
-  setPoiAutofillStatus('Ricerca località importanti lungo la traccia…');
-  const rawEls=await fetchOverpassRoutePlacesFast();
-  if(rawEls && rawEls.length){
-    for(const el of rawEls){
-      const tags=el.tags||{};
-      const type=String(tags.place||'').toLowerCase();
-      if(!PLACE_TYPES_EXT.has(type)) continue;
-      const nm=pickOsmLatinName(tags);
-      if(!nm) continue;
-      const lat=Number(el.lat), lon=Number(el.lon);
-      if(!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-      const popRaw=String(tags.population||'').replace(/[^\d]/g,'');
-      const pop=popRaw ? parseInt(popRaw, 10) : 0;
-      let notable=0;
-      if(tags.capital || tags.admin_level==='2' || tags.admin_level==='4' || tags.admin_level==='6') notable += 160;
-      if(tags.wikipedia || tags.wikidata) notable += 110;
-      pool.push({ name:nm, type, lat, lon, pop:Number.isFinite(pop)?pop:0, notable });
-    }
-  }
+  setPoiAutofillStatus('Ricerca località lungo l’intera traccia…');
+  const osmRes=await fetchOsmRoutePlacesFast();
+  const pool=(osmRes && Array.isArray(osmRes.places)) ? osmRes.places : [];
 
   if(key && pool.length){
-    __autofillTrackCache={ key, places:pool };
+    __autofillTrackCache={ key, places:pool.slice() };
   }
-  return pool;
+  return { places: pool, fromOsm: pool.length > 0 };
 }
 
 async function autofillImportantPois(){
@@ -4447,10 +4543,11 @@ async function autofillImportantPois(){
       return false;
     };
 
-    const rawPool=(await fetchTrackRawPlacePool(targetN)).slice();
-    const CORR_STRICT ={ city:2800, town:2000, village:1300, hamlet:700, suburb:850, quarter:650, neighbourhood:550, locality:700, isolated_dwelling:450 };
-    const CORR_RELAXED={ city:5000, town:3500, village:2200, hamlet:1200, suburb:1400, quarter:1000, neighbourhood:850, locality:1200, isolated_dwelling:800 };
-    const PLACE_BASE  ={ city:1180, town:760,  village:390,  hamlet:160, suburb:125, quarter:95, neighbourhood:85, locality:105, isolated_dwelling:70 };
+    const fetched=await fetchTrackRawPlacePool(targetN);
+    const rawPool=fetched.places.slice();
+    const CORR_STRICT ={ city:2800, town:2000, village:1400, hamlet:800,  suburb:900,  quarter:700,  neighbourhood:600, locality:800,  isolated_dwelling:550 };
+    const CORR_RELAXED={ city:5500, town:4000, village:2800, hamlet:1800, suburb:1600, quarter:1200, neighbourhood:1000, locality:1600, isolated_dwelling:1100 };
+    const PLACE_BASE  ={ city:1180, town:760,  village:390,  hamlet:185,  suburb:130,  quarter:95,   neighbourhood:85,   locality:115,  isolated_dwelling:75 };
 
     const buildFiltered=(poolArr, corridorMap, includeExtTypes=false)=>{
       const byNorm=new Map();
@@ -4485,31 +4582,28 @@ async function autofillImportantPois(){
       return [...byNorm.values()];
     };
 
+    // Always include strict, relaxed, and extended tiers (with score penalties) so dense sections NEVER starve sparse mountain halves!
     const mergeCandidates=()=>{
       const strict=buildFiltered(rawPool, CORR_STRICT, false);
       const map=new Map(strict.map(c=>[c.norm, c]));
-      if(map.size < targetN * 2){
-        for(const c of buildFiltered(rawPool, CORR_RELAXED, false)){
-          if(!map.has(c.norm)) map.set(c.norm, { ...c, score: c.score - 210 });
-        }
+      for(const c of buildFiltered(rawPool, CORR_RELAXED, false)){
+        if(!map.has(c.norm)) map.set(c.norm, { ...c, score: c.score - 220 });
       }
-      if(map.size < targetN * 1.5){
-        for(const c of buildFiltered(rawPool, CORR_RELAXED, true)){
-          if(!map.has(c.norm)) map.set(c.norm, { ...c, score: c.score - 260 });
-        }
+      for(const c of buildFiltered(rawPool, CORR_RELAXED, true)){
+        if(!map.has(c.norm)) map.set(c.norm, { ...c, score: c.score - 300 });
       }
       return [...map.values()];
     };
 
     let candidates=mergeCandidates();
 
-    // Check which equal-distance slots along the route have NO candidates at all!
+    // Check which equal-distance slots along the ENTIRE route have NO candidates!
     const slotW=usableSpan / targetN;
     const findEmptySlotMidpoints=(candList)=>{
       const mids=[];
       for(let s=0; s<targetN; s++){
         const lo=startExcl + s * slotW;
-        const hi=lo + slotW;
+        const hi=(s === targetN - 1) ? (dMax - endExcl + 1) : (lo + slotW);
         const hasAny=candList.some(c=> c.d >= lo && c.d < hi);
         if(!hasAny){
           const mid=lo + slotW * 0.5;
@@ -4520,42 +4614,53 @@ async function autofillImportantPois(){
       return mids;
     };
 
-    // Targeted Photon fallback on empty slots (fixes both Overpass failures AND sparse middle/end sections!)
+    // Tier 2: Targeted Photon + BigDataCloud fallback EVENLY SPACED across ALL empty slots (never sliced from km 0!)
     let emptyMids=findEmptySlotMidpoints(candidates);
-    if(candidates.length < targetN || emptyMids.length >= Math.max(2, Math.ceil(targetN * 0.30))){
-      const probeDists = candidates.length < Math.ceil(targetN * 0.5)
-        ? Array.from({length: Math.min(20, Math.max(targetN + 2, 12))}, (_, k)=> startExcl + usableSpan * (k + 0.5) / Math.min(20, Math.max(targetN + 2, 12)))
-        : emptyMids.slice(0, 14);
+    if(candidates.length < targetN || emptyMids.length >= 2){
+      const probeDists = pickEvenlySpaced(emptyMids, Math.min(targetN, 18));
       if(probeDists.length){
         const fb=await fetchPhotonAtDistances(probeDists, 'Completamento località mancanti');
         if(fb.length){
           for(const item of fb) rawPool.push(item);
-          const key=currentTrackAutofillKey();
-          if(key) __autofillTrackCache={ key, places:rawPool };
           candidates=mergeCandidates();
         }
       }
     }
 
-    // Last-resort Nominatim safety net on still-empty slots when we have fewer than targetN candidates
+    // Tier 3: Fast parallel BigDataCloud (+ Nominatim backup) on ANY still-empty slots across the FULL route
     emptyMids=findEmptySlotMidpoints(candidates);
-    if(candidates.length < targetN && emptyMids.length){
-      const nomProbes=emptyMids.slice(0, Math.min(8, targetN - candidates.length + 2));
-      setPoiAutofillStatus(`Recupero località residue (Nominatim ${nomProbes.length})…`);
-      for(let k=0; k<nomProbes.length; k++){
-        const idx=nearestIndexByD(nomProbes[k]);
-        if(isInsideClimb(idx)) continue;
-        const p=pts[idx];
-        const adm=await fetchNominatimAdmin(p.lat, p.lon);
-        const pickNm=adm ? (adm.sub || adm.comune) : '';
-        if(pickNm){
-          rawPool.push({ name:pickNm, type: adm.sub ? 'village' : 'town', lat:p.lat, lon:p.lon, pop:0, notable:0 });
-        }
-        if(k + 1 < nomProbes.length) await new Promise(r=>setTimeout(r, 340));
+    if(emptyMids.length){
+      const bdcProbes=pickEvenlySpaced(emptyMids, Math.min(targetN, emptyMids.length));
+      setPoiAutofillStatus(`Recupero località lungo tutta la tappa (${bdcProbes.length})…`);
+      const BDC_BATCH=4;
+      for(let i=0; i<bdcProbes.length; i+=BDC_BATCH){
+        const slice=bdcProbes.slice(i, i+BDC_BATCH);
+        const resList=await Promise.all(slice.map(async dProbe=>{
+          const idx=nearestIndexByD(dProbe);
+          if(isInsideClimb(idx)) return null;
+          const p=pts[idx];
+          let adm=await fetchBigDataCloudAdmin(p.lat, p.lon);
+          let pickNm=adm ? (adm.sub || adm.comune) : '';
+          if(!pickNm || excludedNames.has(normPlaceName(pickNm))){
+            const nom=await fetchNominatimAdmin(p.lat, p.lon);
+            if(nom){
+              const nPick=nom.sub || nom.comune;
+              if(nPick && !excludedNames.has(normPlaceName(nPick))){ adm=nom; pickNm=nPick; }
+            }
+          }
+          if(!pickNm || isSupraMunicipalGroup(pickNm)) return null;
+          return { name:pickNm, type: (adm && adm.sub) ? 'village' : 'town', lat:p.lat, lon:p.lon, pop:0, notable:0 };
+        }));
+        for(const item of resList){ if(item) rawPool.push(item); }
       }
-      const key=currentTrackAutofillKey();
-      if(key && rawPool.length) __autofillTrackCache={ key, places:rawPool };
       candidates=mergeCandidates();
+    }
+
+    // Only persist track cache when pool covers the route cleanly (OSM hit or >=75% slots covered)
+    const finalEmpty=findEmptySlotMidpoints(candidates);
+    const key=currentTrackAutofillKey();
+    if(key && rawPool.length && (fetched.fromOsm || finalEmpty.length <= Math.ceil(targetN * 0.25))){
+      __autofillTrackCache={ key, places:rawPool };
     }
 
     if(!candidates.length){
@@ -4577,14 +4682,12 @@ async function autofillImportantPois(){
       const list=candidates
         .filter(c=> c.d >= lo && c.d < hi)
         .sort((a,b)=>{
-          // Prefer high-importance places while gently favoring proximity to slot center
           const sa=a.score - (Math.abs(a.d - mid) / Math.max(1, slotW)) * 90;
           const sb=b.score - (Math.abs(b.d - mid) / Math.max(1, slotW)) * 90;
           return sb - sa;
         });
       return { s, list };
     });
-    // Process slots with strongest top candidate first so major cities claim their slot cleanly without pushing neighbors out
     slots.sort((a,b)=> (b.list[0]?.score || -1) - (a.list[0]?.score || -1));
     for(const sl of slots){
       if(selected.length >= targetN) break;
@@ -5795,8 +5898,9 @@ function drawVueltaShield(cx,cy,kind,label){
     g.appendChild(createEl('path',{d:'M -13 -10 L -5 -16 L -1 -12 L 5 -15.5 L 13 -10 Z',fill:'#c65a96'}));
     g.appendChild(createEl('path',{d:bodyPath,fill:'#c65a96'}));
     if(label){
-      const txt=createEl('text',{x:0,y:8.5,'text-anchor':'middle','font-family':VUELTA_DISPLAY_FONT,'font-weight':'700','font-size':label==='HC'?'14.5':'18',style:'fill:#fff !important'});
-      txt.textContent=label; g.appendChild(txt);
+      const vLbl=(label==='HC' || label==='ESP') ? 'ESP' : label;
+      const txt=createEl('text',{x:0,y:8.5,'text-anchor':'middle','font-family':VUELTA_DISPLAY_FONT,'font-weight':'700','font-size':vLbl==='ESP'?'13.5':'18',style:'fill:#fff !important'});
+      txt.textContent=vLbl; g.appendChild(txt);
     } else {
       g.appendChild(createEl('path',{d:'M -8 7 L -2 -3 L 2 2.5 L 5 -1 L 9 7 Z',fill:'#ffffff'}));
     }
@@ -6119,7 +6223,10 @@ function draw(){
   const yBase=margin.t+h, tickLen=10; const xMax=xScale.f(dMax);
 
   const sTxt=(startLabel.value||'START').toUpperCase();
-  const fTxt=(finishLabel.value||'FINISH').toUpperCase();
+  const summitFinishClimb = state.climbs.find(c=> isClimbSummitFinish(c));
+  const summitFinishKom = summitFinishClimb ? parseKom(summitFinishClimb.name) : null;
+  const summitFinishCleanName = summitFinishClimb ? ((summitFinishKom ? summitFinishKom.label : summitFinishClimb.name) || '').trim() : '';
+  const fTxt=(finishLabel.value.trim() || summitFinishCleanName || 'FINISH').toUpperCase();
   const normCmp=v=>String(v||'').trim().toUpperCase();
 
   let peakIdx=0, peakEle=-Infinity;
@@ -6463,6 +6570,7 @@ function draw(){
   let tourSummitFinishInfo=null;
   let vueltaSummitFinishInfo=null;
   let alpesSummitFinishInfo=null;
+  let classicSummitFinishInfo=null;
 
   // 7. Climb labels, summit dots, badges & bottom markers
   state.climbs.forEach((c,i)=>{
@@ -6481,8 +6589,8 @@ function draw(){
 
     if(isAlpes){
       if(isSummitFinish){
-        alpesSummitFinishInfo={ lenKm:formatVueltaKm(len/1000), avgPct:avgPct.toFixed(1).replace('.',','), tier:kom?kom.tier:'', hasKom:!!kom };
-        if(!hasName || sameAsFinish) return;
+        alpesSummitFinishInfo={ lenKm:formatVueltaKm(len/1000), avgPct:avgPct.toFixed(1).replace('.',','), tier:kom?kom.tier:'', hasKom:!!kom, paveTag };
+        return;
       }
       const labelY=(Math.max(margin.t+16, yEnd-22) - (c.offsetY||0));
       const baseOffX = hasName ? -2.5 : 4.2;
@@ -6545,22 +6653,6 @@ function draw(){
         tS2.textContent=`${avgPct.toFixed(1)}%`;
         gStat.appendChild(tS1); gStat.appendChild(tS2);
         gBadges.appendChild(gStat);
-        if(hasName && !sameAsFinish){
-          const labelX=(x-10)+(c.offsetX||0);
-          const labelY=(Math.max(margin.t+14, yEnd-14) - (c.offsetY||0));
-          addAnnotationGuide(x,yEnd,labelX+4,labelY,`c${i}`,{stroke:'#111827',width:1.15,opacity:0.9,manualOverride:!!c.manualPos && Math.abs(c.offsetX||0)>0.5});
-          gBadges.appendChild(createEl('circle',{cx:x,cy:yEnd,r:3.5,fill:'#111827'}));
-          const text=createEl('text',{x:labelX,y:labelY,fill:'#0f172a','font-size':'13.5','letter-spacing':'0.2',transform:`rotate(-90 ${labelX} ${labelY})`,'data-auto-label':`c${i}`,'data-col-text':'1','data-label-anchor-x':x,'data-label-anchor-y':labelY,'data-label-source-y':yEnd,'data-label-pivot-x':labelX+4});
-          const t1=document.createElementNS(NS,'tspan'); t1.setAttribute('font-family',GIRO_KOM_FONT); t1.setAttribute('font-weight','700'); t1.setAttribute('x',labelX); t1.setAttribute('y',labelY); t1.textContent=`${Math.round(b.ele)} - ${dispName.toUpperCase()}`; text.appendChild(t1);
-          annotationLayer.appendChild(text);
-          postMeasureCallbacks.push(()=>{
-            try{
-              const tl=t1.getComputedTextLength();
-              const avail=Math.max(54, labelY - 8);
-              if(tl > avail && tl > 0){ text.setAttribute('font-size', Math.max(10.5, 13.5*(avail/tl)).toFixed(1)); }
-            }catch(_){}
-          });
-        }
         return;
       }
       const labelY=(Math.max(margin.t+14, yEnd-16) - (c.offsetY||0));
@@ -6590,8 +6682,8 @@ function draw(){
       }
       bottomMarkers.push({x, d:b.d, label:(b.d/1000).toFixed(1), bold:true, prio:3});
     } else if(isTour){
-      if(isSummitFinish && (!hasName || sameAsFinish)){
-        tourSummitFinishInfo={ lenKm:(len/1000).toFixed(1), avgPct:avgPct.toFixed(1), tier:kom?(kom.tier==='0'?'▼':kom.tier):'' };
+      if(isSummitFinish){
+        tourSummitFinishInfo={ lenKm:(len/1000).toFixed(1), avgPct:avgPct.toFixed(1), tier:kom?(kom.tier==='0'?'▼':kom.tier):'', paveTag };
         return;
       }
       const labelX=(x+4)+(c.offsetX||0);
@@ -6635,8 +6727,8 @@ function draw(){
       });
       bottomMarkers.push({x, d:b.d, label:formatTdfKm(b.d/1000), bold:true, prio:3});
     } else if(isVuelta){
-      if(isSummitFinish && (!hasName || sameAsFinish)){
-        vueltaSummitFinishInfo={ lenKm:(len/1000).toFixed(1), avgPct:avgPct.toFixed(1), tier:kom?(kom.tier==='0'?'▼':kom.tier):'', hasKom:!!kom };
+      if(isSummitFinish){
+        vueltaSummitFinishInfo={ lenKm:(len/1000).toFixed(1), avgPct:avgPct.toFixed(1), tier:kom?(kom.tier==='0'?'▼':kom.tier):'', hasKom:!!kom, paveTag };
         return;
       }
       const cx=x+(c.offsetX||0);
@@ -6678,6 +6770,11 @@ function draw(){
       });
       bottomMarkers.push({x, d:b.d, label:formatVueltaKm(b.d/1000), bold:true, prio:3});
     } else {
+      if(kom && state.showKom){ gBadges.appendChild(drawKomBadge(x, yBase, kom.tier)); }
+      if(isSummitFinish){
+        classicSummitFinishInfo={ lenKm:(len/1000).toFixed(1), avgPct:avgPct.toFixed(1), paveTag };
+        return;
+      }
       const labelX=(x-12)+(c.offsetX||0);
       const labelY=(Math.max(margin.t+10,yEnd-10) - (c.offsetY||0));
       const dataBaselineX=labelX+16*((hasName?wrapLinesMode(dispName,18,true).length:0)+1);
@@ -6689,7 +6786,6 @@ function draw(){
       }
       const t2=document.createElementNS(NS,'tspan'); t2.setAttribute('font-family','Montserrat, sans-serif'); t2.setAttribute('font-weight','300'); t2.setAttribute('x',labelX); t2.setAttribute('dy',16); t2.textContent=`${(len/1000).toFixed(1)} km · ${avgPct.toFixed(1)}% · ${Math.round(b.ele)} m${paveTag}`; text.appendChild(t2);
       annotationLayer.appendChild(text);
-      if(kom && state.showKom){ gBadges.appendChild(drawKomBadge(x, yBase, kom.tier)); }
       bottomMarkers.push({x, d:b.d, label:(b.d/1000).toFixed(1), bold:false, prio:2});
     }
   });
@@ -7167,7 +7263,9 @@ function draw(){
       const heading=createEl('text',{x,y,'font-family':'Montserrat, sans-serif','font-weight':'800','font-size':'18','text-anchor':anchor});
       heading.textContent=name;
       const altitude=createEl('text',{x,y:y+altYOffset,'font-size':'13','text-anchor':anchor});
-      altitude.textContent=`${alt} m`;
+      altitude.textContent=(which==='finish' && classicSummitFinishInfo)
+        ? `${classicSummitFinishInfo.lenKm} km · ${classicSummitFinishInfo.avgPct}% · ${alt} m${classicSummitFinishInfo.paveTag||''}`
+        : `${alt} m`;
       group.appendChild(heading);group.appendChild(altitude);
       gTop.appendChild(group);
     }
@@ -7793,7 +7891,7 @@ function renderClimbList(focusLast){
     const top=document.createElement('div'); top.className='item-top';
     const name=document.createElement('input'); name.type='text'; name.placeholder='Climb name'; name.value=c.name||'';
     if(c.group) name.dataset.group=c.group;
-    name.oninput=()=>{ c.name=name.value; propagateGroupName(state.climbs,c,list); syncClimbQuickState(list); refreshMapOverlays(); draw(); };
+    name.oninput=()=>{ c.name=name.value; propagateGroupName(state.climbs,c,list); syncSummitFinishLabel(c); syncClimbQuickState(list); refreshMapOverlays(); draw(); };
     name.onkeydown=(ev)=>{ if(ev.key==='Enter'){ ev.preventDefault(); name.blur(); } };
     const btns=document.createElement('div'); btns.className='item-btns';
     const nudge=document.createElement('div'); nudge.className='nudge';
@@ -7839,6 +7937,7 @@ function renderClimbList(focusLast){
         }
         name.value=c.name;
         propagateGroupName(state.climbs,c,list);
+        syncSummitFinishLabel(c);
         syncClimbQuickState(list);
         refreshMapOverlays();
         draw();
@@ -8163,6 +8262,13 @@ document.addEventListener('keydown', (e)=>{
   }
   if(activeEnv === 'draw'){
     if(e.key==='Escape'){ window.DrawEnv?.onEscape(); return; }
+    if((e.code==='Space' || e.key===' ') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(isTextLikeControl(e.target) || tag==='select' || tag==='textarea') return;
+      e.preventDefault();
+      if(e.target && tag==='button' && typeof e.target.blur==='function') e.target.blur();
+      window.DrawEnv?.toggleSvCoverage?.();
+      return;
+    }
     return;
   }
   if(activeEnv === 'sculpt'){
@@ -12098,6 +12204,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       flashStatus('Reticolo Google Street View attivo', 2000);
     } else if(svCovLayer && dMap.hasLayer(svCovLayer)){
       dMap.removeLayer(svCovLayer);
+      flashStatus('Reticolo Street View nascosto', 1400);
     }
   }
   elSvCovBtn.addEventListener('click', ()=> setSvCoverageVisible(!svCovActive));
@@ -12897,6 +13004,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     },
     setRouteName(name){
       elRouteName.value = name || '';
+    },
+    toggleSvCoverage(){
+      setSvCoverageVisible(!svCovActive);
+      return svCovActive;
     },
     resetAll(){
       dState.waypoints = [];
@@ -17252,10 +17363,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const SCULPT_STYLE_DEFAULTS = {
     giro:    { lineColor:'#e6007e', fillColor:'#fcfbe6', sliceStep:500 },
     tour:    { lineColor:'#ffd400', fillColor:'#ffdd00', sliceStep:1000 },
-    alpes3d: { lineColor:'#1d5e96', fillColor:'#c4c9ce', sliceStep:1000 }
+    alpes3d: { lineColor:'#1d5e96', fillColor:'#c4c9ce', sliceStep:1000 },
+    vuelta:  { lineColor:'#c65a96', fillColor:'#e53924', sliceStep:1000 }
   };
   function normalizeSculptStyle(st){
-    return (st === 'tour' || st === 'alpes3d') ? st : 'giro';
+    return (st === 'tour' || st === 'alpes3d' || st === 'vuelta') ? st : 'giro';
   }
   function syncSculptStyleButtons(style){
     const st = normalizeSculptStyle(style);
@@ -17651,7 +17763,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         return (state.gravels || []).some(gr=> gr.surface === 'cobble' && state.points[gr.startIdx] && state.points[gr.endIdx] && (state.points[gr.endIdx].d - d0) >= sp.a && (state.points[gr.startIdx].d - d0) <= sp.b);
       });
     }
-    return { pts, L, d0, startEle, endEle, gain, avgGrade, eleAt, visualEleAt, latLonAt, grade200At, maxGrade, maxD, gravelSpans: mergedGravel, cobbleSpans: mergedCobble, cobbleTotalM, isCobbleWall };
+    const dTrackMax = state.points[state.points.length - 1].d;
+    const isSummitFinish = (dTrackMax - dEnd) <= Math.max(500, dTrackMax * 0.015);
+    return { pts, L, d0, dEnd, startEle, endEle, gain, avgGrade, eleAt, visualEleAt, latLonAt, grade200At, maxGrade, maxD, gravelSpans: mergedGravel, cobbleSpans: mergedCobble, cobbleTotalM, isCobbleWall, isSummitFinish };
   }
 
   function hexToRgbObj(hex){
@@ -18110,6 +18224,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const style = normalizeSculptStyle(sc.style);
     if(style === 'tour'){ drawSculptTour(c, sc, model); return; }
     if(style === 'alpes3d'){ drawSculptAlpes3d(c, sc, model); return; }
+    if(style === 'vuelta'){ drawSculptVuelta(c, sc, model); return; }
 
     const W_SVG = 980, H_SVG = 740;
     sSvg.appendChild(createEl('rect', { x:0, y:0, width:W_SVG, height:H_SVG, fill:'#ffffff' }));
@@ -18679,6 +18794,568 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     return '#991b1b';
   }
 
+  /* ---- Faceted / Jagged Polygonal Profile Builder (ONLY for SCULPT Tour & Vuelta — leaves PAINT/Giro/Alpes3d smooth!) ---- */
+  function buildFacetedSculptProfile(model, sc, stepM, extraKnots=[]){
+    const L = model.L;
+    const step = Math.max(125, stepM || 500);
+    const smoothM = Math.max(0, Math.min(1200, Number.isFinite(sc.smoothM) ? sc.smoothM : 200));
+    const knotSet = [0, L];
+    for(let d = step; d < L - 25; d += step) knotSet.push(d);
+    if(Array.isArray(extraKnots)){
+      for(const ed of extraKnots){
+        if(Number.isFinite(ed) && ed > 25 && ed < L - 25) knotSet.push(ed);
+      }
+    }
+    knotSet.sort((a,b)=>a-b);
+    const dedup = [];
+    for(const d of knotSet){
+      if(!dedup.length || d - dedup[dedup.length - 1] >= 20) dedup.push(d);
+      else if(d === L) dedup[dedup.length - 1] = L;
+    }
+    if(dedup[dedup.length - 1] !== L) dedup.push(L);
+
+    // Blend between crisp exact metric knot elevation (at low smoothM) and lightly smoothed knot elevation (at high smoothM)
+    const blend = Math.max(0, Math.min(1, smoothM / 700));
+    const knots = dedup.map(d=>{
+      if(d <= 0.1) return { d: 0, ele: model.startEle };
+      if(d >= L - 0.1) return { d: L, ele: model.endEle };
+      const eExact = model.eleAt(d);
+      const eVis = model.visualEleAt(d);
+      return { d, ele: eExact * (1 - blend) + eVis * blend };
+    });
+
+    const segments = [];
+    for(let i = 0; i < knots.length - 1; i++){
+      const a = knots[i], b = knots[i + 1];
+      const len = Math.max(1, b.d - a.d);
+      const pct = ((b.ele - a.ele) / len) * 100;
+      segments.push({ dA: a.d, dB: b.d, eleA: a.ele, eleB: b.ele, len, pct });
+    }
+
+    function eleAt(relD){
+      const d = Math.max(0, Math.min(L, relD));
+      let lo = 0, hi = knots.length - 1;
+      while(hi - lo > 1){
+        const mid = (lo + hi) >> 1;
+        if(knots[mid].d <= d) lo = mid; else hi = mid;
+      }
+      const a = knots[lo], b = knots[hi];
+      const t = (d - a.d) / Math.max(1e-6, b.d - a.d);
+      return a.ele + (b.ele - a.ele) * t;
+    }
+    return { knots, segments, eleAt };
+  }
+
+  function vueltaSculptGradeColor(pct){
+    if(pct < 0) return '#54bde8';     // Menos de 0%
+    if(pct < 3.0) return '#cfd967';   // 0 a 3%
+    if(pct < 6.0) return '#f39218';   // 3 a 6%
+    if(pct < 9.0) return '#9161a7';   // 6 a 9%
+    return '#0c0c0c';                 // Más de 9%
+  }
+
+  function formatDotThousands(n){
+    const rounded = Math.round(n);
+    const sign = rounded < 0 ? '-' : '';
+    return sign + String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function drawVueltaSlopeShield(cx, cy, pctNum){
+    const g = createEl('g', { transform:`translate(${cx.toFixed(1)},${cy.toFixed(1)})`, class:'sculpt-vuelta-slope' });
+    const shPath = 'M -17 -14 H 17 V 1 C 17 10.5 7 16.5 0 16.5 C -7 16.5 -17 10.5 -17 1 Z';
+    // Red outer shield + crisp white interior
+    g.appendChild(createEl('path', { d:shPath, fill:'#ffffff', stroke:'#e52d1a', 'stroke-width':'2.2', 'stroke-linejoin':'round' }));
+    // Dark charcoal oblique ramp wedge occupying lower-right portion of shield (authentic Vuelta ramp glyph!)
+    g.appendChild(createEl('path', {
+      d:'M -15.2 6.4 L 15.2 -3.6 L 15.2 1 C 15.2 9.4 6.2 14.8 0 14.8 C -5.8 14.8 -13.1 10.7 -15.2 6.4 Z',
+      fill:'#3f3f46'
+    }));
+    const txt = createEl('text', {
+      x:'0', y:'-2.2', 'text-anchor':'middle',
+      'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':'12.8', 'letter-spacing':'0.1',
+      style:'fill:#111827 !important'
+    });
+    txt.textContent = `${Math.round(pctNum)} %`;
+    g.appendChild(txt);
+    return g;
+  }
+
+  /* ---- STYLE 4: LA VUELTA OFFICIAL CLIMB PROFILE (faceted 500m top ribbon, red body, Vuelta shields & ramp badges) ---- */
+  function drawSculptVuelta(c, sc, model){
+    const W_SVG = 980, H_SVG = 740;
+    const redBody = sc.fillColor || '#e53924';
+    const purpleAcc = sc.lineColor || '#c65a96';
+    const lenKm = model.L / 1000;
+    const summitTitle = effectiveSummitName(c, sc);
+    const cat = effectiveCategory(c, sc);
+
+    sSvg.appendChild(createEl('rect', { x:0, y:0, width:W_SVG, height:H_SVG, fill:'#ffffff' }));
+
+    // Responsive plot geometry leaving left space for the 5-tier legend & right space for altitude scale + Vuelta summary column
+    const autoPlotW = Math.round(Math.max(300, Math.min(545, 225 + lenKm * 28)));
+    const plotW = sc.widthPct > 0 ? Math.round(250 + (sc.widthPct / 100) * 320) : autoPlotW;
+    const x0 = Math.max(122, Math.round(134 + (545 - plotW) * 0.22));
+    const xEnd = x0 + plotW;
+
+    const { sections: customSections, sortedSplits } = buildCustomSections(model, sc);
+    const hasCustomSplits = sortedSplits.length > 0;
+    const yBase = hasCustomSplits ? 612 : 636;
+    const ribbonH = 15;
+
+    const fixedStepM = Math.max(250, sc.sliceStep || 1000);
+    const { slices: fixedSlices } = buildFixedSlices(model, fixedStepM);
+
+    // Faceted 500m (or 250m on short walls) polygonal top profile matching official Vuelta charts!
+    const vFacetStep = (model.L < 3400 || fixedStepM <= 250) ? 250 : 500;
+    const facet = buildFacetedSculptProfile(model, sc, vFacetStep, fixedSlices.map(s=>s.dB));
+
+    const yStep = Math.max(50, Math.min(200, sc.yStep || 100));
+    const knotEles = facet.knots.map(k=>k.ele);
+    const rawMin = Math.min(...knotEles);
+    const rawMax = Math.max(...knotEles);
+    const eleSpan = Math.max(60, rawMax - rawMin);
+
+    const vScale = Math.max(0.45, Math.min(1.35, sc.vScale || 1.0));
+    const baseLift = Math.max(0, Math.min(240, Number.isFinite(sc.baselineHeight) ? sc.baselineHeight : 24));
+    const pctStripH = 44;
+    const yAtMin = yBase - pctStripH - baseLift;
+    const topCeilY = 148;
+    const availClimbH = Math.max(90, yAtMin - topCeilY);
+    const climbH = Math.min(availClimbH, 415 * vScale);
+    const pxPerMeter = climbH / eleSpan;
+    const eleAtBase = rawMin - (yBase - yAtMin) / pxPerMeter;
+
+    const xOf = (relD)=> x0 + (relD / model.L) * plotW;
+    const yOf = (ele)=> yAtMin - (ele - rawMin) * pxPerMeter;
+    const ySurfOf = (relD)=> yOf(facet.eleAt(relD));
+
+    const bodyPts = facet.knots.map(k=>({ x: xOf(k.d), y: yOf(k.ele), d: k.d }));
+    const dCurve = pathFrom(bodyPts, false);
+    const dBodyArea = dCurve + ` L ${xEnd.toFixed(2)} ${yBase} L ${x0.toFixed(2)} ${yBase} Z`;
+
+    const defs = createEl('defs');
+    const bodyClip = createEl('clipPath', { id:'sculptVueltaBodyClip' });
+    bodyClip.appendChild(createEl('path', { d:dBodyArea }));
+    defs.appendChild(bodyClip);
+    sSvg.appendChild(defs);
+
+    // 1. Red Vuelta Profile Body
+    sSvg.appendChild(createEl('path', { d:dBodyArea, fill:redBody }));
+
+    // 2. Clipped Gravel ("Tramo de Tierra") & Cobble ("Tramo de Pavé") Body Shading (like Puerto El Bartolo!)
+    const gSurfBand = createEl('g', { 'clip-path':'url(#sculptVueltaBodyClip)', 'pointer-events':'none' });
+    (model.gravelSpans || []).forEach(sp=>{
+      const xA = xOf(sp.a), xB = xOf(sp.b);
+      gSurfBand.appendChild(createEl('rect', {
+        x:xA.toFixed(1), y:'40', width:Math.max(2, xB - xA).toFixed(1), height:String(yBase - 40),
+        fill:'#c26d0a', 'fill-opacity':'0.52'
+      }));
+    });
+    (model.cobbleSpans || []).forEach(sp=>{
+      const xA = xOf(sp.a), xB = xOf(sp.b);
+      gSurfBand.appendChild(createEl('rect', {
+        x:xA.toFixed(1), y:'40', width:Math.max(2, xB - xA).toFixed(1), height:String(yBase - 40),
+        fill:'#334155', 'fill-opacity':'0.44'
+      }));
+    });
+    sSvg.appendChild(gSurfBand);
+
+    // 3. White Dashed Vertical Km Dividers inside Red Body
+    const gDivs = createEl('g', { 'clip-path':'url(#sculptVueltaBodyClip)', 'pointer-events':'none' });
+    for(let i = 1; i < fixedSlices.length; i++){
+      const sx = xOf(fixedSlices[i].dA);
+      const syTop = ySurfOf(fixedSlices[i].dA);
+      gDivs.appendChild(createEl('line', {
+        x1:sx.toFixed(2), y1:syTop.toFixed(2), x2:sx.toFixed(2), y2:String(yBase),
+        stroke:'#ffffff', 'stroke-width':'1.25', 'stroke-dasharray':'4.2 4.2', 'stroke-opacity':'0.86'
+      }));
+    }
+    sSvg.appendChild(gDivs);
+
+    // 4. Crisp Faceted 5-Color Gradient Ribbon sitting directly atop the red silhouette
+    const gRib = createEl('g', { 'pointer-events':'none' });
+    // White hairline cushion separating red body and top colored gradient ribbon
+    gRib.appendChild(createEl('path', {
+      d:dCurve, fill:'none', stroke:'#ffffff', 'stroke-width':'2.2', 'stroke-linejoin':'miter'
+    }));
+    facet.segments.forEach((seg, si)=>{
+      const xA = xOf(seg.dA), xB = xOf(seg.dB);
+      const yA = yOf(seg.eleA), yB = yOf(seg.eleB);
+      const col = vueltaSculptGradeColor(seg.pct);
+      const gap = 0.65;
+      const sxA = si === 0 ? xA : xA + gap;
+      const sxB = si === facet.segments.length - 1 ? xB : xB - gap;
+      if(sxB <= sxA + 0.5) return;
+      const tA = (sxA - xA) / Math.max(1e-6, xB - xA);
+      const tB = (sxB - xA) / Math.max(1e-6, xB - xA);
+      const syA = yA + (yB - yA) * tA;
+      const syB = yA + (yB - yA) * tB;
+      const dQuad = `M ${sxA.toFixed(2)} ${(syA - 1.2).toFixed(2)} L ${sxB.toFixed(2)} ${(syB - 1.2).toFixed(2)} L ${sxB.toFixed(2)} ${(syB - 1.2 - ribbonH).toFixed(2)} L ${sxA.toFixed(2)} ${(syA - 1.2 - ribbonH).toFixed(2)} Z`;
+      gRib.appendChild(createEl('path', { d:dQuad, fill:col }));
+    });
+    sSvg.appendChild(gRib);
+
+    // 5. Left Border Line + Bottom Axis + Per-Km Bold White Percentages + COMIENZA PUERTO
+    const gAxis = createEl('g', { 'pointer-events':'none' });
+    gAxis.appendChild(createEl('line', { x1:x0.toFixed(2), y1:ySurfOf(0).toFixed(2), x2:x0.toFixed(2), y2:String(yBase + 9), stroke:'#111827', 'stroke-width':'1.05' }));
+    gAxis.appendChild(createEl('line', { x1:x0.toFixed(2), y1:String(yBase), x2:xEnd.toFixed(2), y2:String(yBase), stroke:'#111827', 'stroke-width':'1.05' }));
+
+    const fullColW = fixedSlices.length ? Math.max(...fixedSlices.map(s=>xOf(s.dB) - xOf(s.dA))) : 44;
+    const basePctFs = Math.max(11, Math.min(18.5, fullColW * 0.43));
+    fixedSlices.forEach((seg, si)=>{
+      const xA = xOf(seg.dA), xB = xOf(seg.dB);
+      const colW = xB - xA;
+      const cx = (xA + xB) / 2;
+      const pctTxt = fmtCommaOne(seg.pct);
+      const isLastPartial = (si === fixedSlices.length - 1) && seg.isPartial;
+      if(!isLastPartial && colW < 14) return;
+      const narrowLast = isLastPartial && colW < 28;
+      const fs = narrowLast
+        ? Math.max(10.5, Math.min(15.5, basePctFs * 0.85))
+        : Math.max(10.5, Math.min(basePctFs, colW * (pctTxt.length > 3 ? 0.36 : 0.47)));
+      const tP = createEl('text', {
+        x:cx.toFixed(1), y:String(yBase - 6), 'text-anchor':'middle',
+        'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':fs.toFixed(1),
+        style: narrowLast
+          ? 'fill:#111827 !important;paint-order:stroke;stroke:#ffffff;stroke-width:2.5px;stroke-linejoin:round'
+          : 'fill:#ffffff !important'
+      });
+      tP.textContent = pctTxt;
+      gAxis.appendChild(tP);
+    });
+
+    // Bottom km ticks (0, 1, 2, ..., N, and exact final km)
+    const tickLabels = [];
+    const maxWholeKm = Math.floor(model.L / 1000);
+    const kmStepLbl = maxWholeKm > 22 ? 2 : 1;
+    tickLabels.push({ d: 0, txt: '0' });
+    for(let k = kmStepLbl; k <= maxWholeKm; k += kmStepLbl){
+      tickLabels.push({ d: k * 1000, txt: String(k) });
+    }
+    const endKmTxt = fmtCommaOne(lenKm);
+    if(Math.abs(model.L - maxWholeKm * 1000) >= 60){
+      tickLabels.push({ d: model.L, txt: endKmTxt, isEnd: true });
+    }
+    let lastTickX = -999;
+    tickLabels.forEach((tk, idx)=>{
+      const tx = xOf(tk.d);
+      gAxis.appendChild(createEl('line', { x1:tx.toFixed(2), y1:String(yBase), x2:tx.toFixed(2), y2:String(yBase + 8), stroke:'#111827', 'stroke-width':'1.0' }));
+      const nextTk = tickLabels[idx + 1];
+      let drawX = tx;
+      if(tk.isEnd && tx - lastTickX < 18) drawX = lastTickX + 18;
+      if(!tk.isEnd && nextTk && nextTk.isEnd && (xOf(nextTk.d) - tx < 16) && idx > 0){
+        // Keep both readable by nudging whole-km slightly left
+        drawX = tx - 2;
+      }
+      const tK = createEl('text', {
+        x:drawX.toFixed(1), y:String(yBase + 22), 'text-anchor':'middle',
+        'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':'12.5',
+        style:'fill:#111827 !important'
+      });
+      tK.textContent = tk.txt;
+      gAxis.appendChild(tK);
+      lastTickX = drawX;
+    });
+
+    // COMIENZA PUERTO footer caption
+    const startKmStage = fmtCommaOne(model.d0 / 1000);
+    const customStartTxt = (sc.startName && sc.startName.trim()) ? ` · ${sc.startName.trim().toUpperCase()}` : '';
+    const tCom = createEl('text', {
+      x:x0.toFixed(1), y:String(yBase + 42), 'text-anchor':'start',
+      'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':'14.5', 'letter-spacing':'0.25',
+      style:'fill:#111827 !important'
+    });
+    tCom.textContent = `COMIENZA PUERTO: ${startKmStage} km${customStartTxt}`;
+    gAxis.appendChild(tCom);
+    sSvg.appendChild(gAxis);
+
+    // 5b. Optional Custom Section Splits Strip (below COMIENZA PUERTO so splits work seamlessly in Vuelta too!)
+    if(hasCustomSplits){
+      const gCS = createEl('g');
+      const csY = yBase + 52, csH = 24;
+      gCS.appendChild(createEl('rect', { x:x0.toFixed(1), y:String(csY), width:plotW.toFixed(1), height:String(csH), fill:'#fff7ed', stroke:'#e5e7eb', 'stroke-width':'1.1', rx:'4' }));
+      customSections.forEach(sec=>{
+        const xA = xOf(sec.dA), xB = xOf(sec.dB);
+        const sw = xB - xA;
+        if(sw < 24) return;
+        const cx = (xA + xB) / 2;
+        const txt = sw >= 72 ? `${fmtCommaOne(sec.pct)}% (${fmtCommaOne(sec.len/1000)} km)` : `${fmtCommaOne(sec.pct)}%`;
+        const tS = createEl('text', {
+          x:cx.toFixed(1), y:String(csY + 16), 'text-anchor':'middle',
+          'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':'12',
+          style:`fill:${vueltaSculptGradeColor(sec.pct) === '#cfd967' ? '#4d7c0f' : vueltaSculptGradeColor(sec.pct)} !important`
+        });
+        tS.textContent = txt;
+        gCS.appendChild(tS);
+      });
+      sortedSplits.forEach(sd=>{
+        const sx = xOf(sd);
+        gCS.appendChild(createEl('line', { x1:sx.toFixed(2), y1:String(csY), x2:sx.toFixed(2), y2:String(csY + csH), stroke:'#111827', 'stroke-width':'1.4' }));
+        const hit = createEl('line', { x1:sx.toFixed(2), y1:String(csY - 4), x2:sx.toFixed(2), y2:String(csY + csH + 4), stroke:'transparent', 'stroke-width':'14', 'data-sculpt-split':String(sd) });
+        const ttl = createEl('title', {}); ttl.textContent = `Taglio a ${(sd/1000).toFixed(2)} km — clicca o clic destro per rimuovere`;
+        hit.appendChild(ttl);
+        gCS.appendChild(hit);
+      });
+      sSvg.appendChild(gCS);
+    }
+
+    // 6. Right Summit Vertical Line, Right Altitude Scale & Summit Shields (Category + optional Meta M)
+    const ySummitRibTop = ySurfOf(model.L) - ribbonH - 2;
+    const poleTopY = Math.max(108, ySummitRibTop - (model.isSummitFinish ? 58 : 34));
+    const gRight = createEl('g', { 'pointer-events':'none' });
+    gRight.appendChild(createEl('line', {
+      x1:xEnd.toFixed(2), y1:String(yBase + 9), x2:xEnd.toFixed(2), y2:poleTopY.toFixed(1),
+      stroke:'#334155', 'stroke-width':'1.15'
+    }));
+
+    // Altitude numbers to the right of xEnd (dot thousands separator like 1.500, 1.400, ..., 300)
+    const minAllowedE = rawMin >= 0 ? 0 : -10000;
+    const firstGridE = Math.max(minAllowedE, Math.ceil((eleAtBase + 10) / yStep) * yStep);
+    const maxGridE = Math.floor(rawMax / yStep) * yStep;
+    for(let e = firstGridE; e <= maxGridE; e += yStep){
+      const yy = yOf(e);
+      if(yy > yBase - 16 || yy < ySummitRibTop + 4) continue;
+      const tE = createEl('text', {
+        x:(xEnd + 9).toFixed(1), y:(yy + 3.5).toFixed(1), 'text-anchor':'start',
+        'font-family':VUELTA_TEXT_FONT, 'font-weight':'400', 'font-size':'11',
+        style:'fill:#64748b !important'
+      });
+      tE.textContent = formatDotThousands(e);
+      gRight.appendChild(tE);
+    }
+
+    // Summit Category Shield (ESP / 1 / 2 / 3 / 4) + Meta "M" Shield underneath if Summit Finish!
+    const catLbl = cat === 'HC' ? 'ESP' : (cat === '0' ? '' : cat);
+    if(model.isSummitFinish){
+      const shM = drawVueltaShield(xEnd, poleTopY - 12, 'finish', 'M');
+      shM.setAttribute('transform', `translate(${xEnd.toFixed(1)},${(poleTopY - 12).toFixed(1)}) scale(1.18)`);
+      gRight.appendChild(shM);
+      const shCat = drawVueltaShield(xEnd, poleTopY - 56, 'climb', catLbl);
+      shCat.setAttribute('transform', `translate(${xEnd.toFixed(1)},${(poleTopY - 56).toFixed(1)}) scale(1.18)`);
+      gRight.appendChild(shCat);
+    } else {
+      const shCat = drawVueltaShield(xEnd, poleTopY - 14, 'climb', catLbl);
+      shCat.setAttribute('transform', `translate(${xEnd.toFixed(1)},${(poleTopY - 14).toFixed(1)}) scale(1.18)`);
+      gRight.appendChild(shCat);
+    }
+    sSvg.appendChild(gRight);
+
+    // 7. Interactive Hitbox (behind draggable annotations)
+    const hitRect = createEl('rect', {
+      x:x0, y:44, width:plotW, height:yBase - 34,
+      fill:'transparent', 'pointer-events':'all', id:'sculptHitbox'
+    });
+    sSvg.appendChild(hitRect);
+
+    // 8. Left 5-Tier Vuelta Color Legend (authentic vertical stacked squares!)
+    const gLeg = createEl('g', { 'pointer-events':'none' });
+    const legItems = [
+      { col:'#54bde8', l1:'Menos de', l2:'0%', txtCol:'#ffffff' },
+      { col:'#cfd967', l1:'0 a 3%',   l2:'',   txtCol:'#111827' },
+      { col:'#f39218', l1:'3 a 6%',   l2:'',   txtCol:'#ffffff' },
+      { col:'#9161a7', l1:'6 a 9%',   l2:'',   txtCol:'#ffffff' },
+      { col:'#0c0c0c', l1:'Más de',   l2:'9%', txtCol:'#ffffff' }
+    ];
+    const legW = 46, legH = 38, legGap = 7;
+    const legTotalH = legItems.length * legH + (legItems.length - 1) * legGap;
+    const legX = Math.max(20, x0 - 78);
+    const legY0 = yBase - legTotalH;
+    legItems.forEach((it, idx)=>{
+      const ry = legY0 + idx * (legH + legGap);
+      gLeg.appendChild(createEl('rect', { x:legX.toFixed(1), y:ry.toFixed(1), width:legW, height:legH, fill:it.col, rx:'1' }));
+      const cx = legX + legW / 2;
+      if(it.l2){
+        const t1 = createEl('text', { x:cx.toFixed(1), y:(ry + 16.5).toFixed(1), 'text-anchor':'middle', 'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':'11', style:`fill:${it.txtCol} !important` });
+        t1.textContent = it.l1;
+        const t2 = createEl('text', { x:cx.toFixed(1), y:(ry + 30.5).toFixed(1), 'text-anchor':'middle', 'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':'12.5', style:`fill:${it.txtCol} !important` });
+        t2.textContent = it.l2;
+        gLeg.append(t1, t2);
+      } else {
+        const t1 = createEl('text', { x:cx.toFixed(1), y:(ry + 23.5).toFixed(1), 'text-anchor':'middle', 'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':'13', style:`fill:${it.txtCol} !important` });
+        t1.textContent = it.l1;
+        gLeg.appendChild(t1);
+      }
+    });
+    sSvg.appendChild(gLeg);
+
+    // 9. Gravel / Cobble Sector Brackets above top ribbon ("Tramo de Tierra" / "Tramo de Pavé", like Puerto El Bartolo!)
+    const gSurfLbl = createEl('g', { 'pointer-events':'none' });
+    const drawVueltaSectorBracket = (spans, kind)=>{
+      (spans || []).forEach(sp=>{
+        const xA = xOf(sp.a), xB = xOf(sp.b);
+        if(xB - xA < 22) return;
+        const xMid = (xA + xB) / 2;
+        const yTopSpan = Math.min(ySurfOf(sp.a), ySurfOf(sp.b), ySurfOf((sp.a + sp.b) / 2)) - ribbonH;
+        const yBrk = Math.max(120, yTopSpan - 44);
+        const yA = ySurfOf(sp.a) - ribbonH - 6;
+        const yB = ySurfOf(sp.b) - ribbonH - 6;
+        gSurfLbl.appendChild(createEl('polyline', {
+          points:`${xA.toFixed(1)},${yA.toFixed(1)} ${xA.toFixed(1)},${yBrk.toFixed(1)} ${(xMid - 20).toFixed(1)},${yBrk.toFixed(1)}`,
+          fill:'none', stroke:'#475569', 'stroke-width':'1.05'
+        }));
+        gSurfLbl.appendChild(createEl('polyline', {
+          points:`${(xMid + 20).toFixed(1)},${yBrk.toFixed(1)} ${xB.toFixed(1)},${yBrk.toFixed(1)} ${xB.toFixed(1)},${yB.toFixed(1)}`,
+          fill:'none', stroke:'#475569', 'stroke-width':'1.05'
+        }));
+        const sh = drawVueltaShield(xMid, yBrk + 8, kind === 'cobble' ? 'cobble' : 'gravel', '');
+        sh.setAttribute('transform', `translate(${xMid.toFixed(1)},${(yBrk + 8).toFixed(1)}) scale(1.12)`);
+        gSurfLbl.appendChild(sh);
+        const midEle = Math.round(model.eleAt((sp.a + sp.b) / 2));
+        const lblY = yBrk - 16;
+        const tSec = createEl('text', {
+          x:(xMid + 4.5).toFixed(1), y:lblY.toFixed(1), 'text-anchor':'start',
+          'font-family':VUELTA_TEXT_FONT, 'font-size':'13.5',
+          transform:`rotate(-90 ${(xMid + 4.5).toFixed(1)} ${lblY.toFixed(1)})`,
+          style:'fill:#111827 !important'
+        });
+        const ts1 = createEl('tspan', { 'font-weight':'700' });
+        ts1.textContent = kind === 'cobble' ? 'Tramo de Pavé' : 'Tramo de Tierra';
+        const ts2 = createEl('tspan', { 'font-weight':'400', style:'fill:#475569 !important' });
+        ts2.textContent = ` / ${midEle} m`;
+        tSec.append(ts1, ts2);
+        gSurfLbl.appendChild(tSec);
+      });
+    };
+    drawVueltaSectorBracket(model.gravelSpans, 'gravel');
+    drawVueltaSectorBracket(model.cobbleSpans, 'cobble');
+    sSvg.appendChild(gSurfLbl);
+
+    // 10. SCULPT POIs (vertical rotated -90° "Name / 689 m", draggable)
+    const gPois = createEl('g');
+    sc.pois.forEach((p, idx)=>{
+      const px = xOf(p.d);
+      const py = ySurfOf(p.d) - ribbonH - 2;
+      const ele = Math.round(model.eleAt(p.d));
+      const k = poiKind(p.name);
+      const disp = poiDisplayName(p.name);
+      const labelBotY = Math.max(82, py - 24) - (p.offsetY || 0);
+      const grp = createEl('g', { 'data-sculpt-drag':`poi:${idx}` });
+      grp.appendChild(createEl('line', {
+        x1:px.toFixed(1), y1:py.toFixed(1), x2:px.toFixed(1), y2:(labelBotY + 6).toFixed(1),
+        stroke:'#334155', 'stroke-width':'1.0'
+      }));
+      grp.appendChild(createEl('circle', { cx:px.toFixed(1), cy:(py + 1).toFixed(1), r:'2.3', fill:'#ffffff', stroke:'#111827', 'stroke-width':'1.2' }));
+      if(k){
+        const sh = drawVueltaShield(px, labelBotY - 8, k.type, '');
+        sh.setAttribute('transform', `translate(${px.toFixed(1)},${(labelBotY - 8).toFixed(1)}) scale(0.92)`);
+        grp.appendChild(sh);
+      }
+      const txtY = k ? (labelBotY - 28) : labelBotY;
+      const tPoi = createEl('text', {
+        x:(px + 4.5).toFixed(1), y:txtY.toFixed(1), 'text-anchor':'start',
+        'font-family':VUELTA_TEXT_FONT, 'font-size':'13.5',
+        transform:`rotate(-90 ${(px + 4.5).toFixed(1)} ${txtY.toFixed(1)})`,
+        style:'fill:#111827 !important'
+      });
+      const tp1 = createEl('tspan', { 'font-weight':'700' }); tp1.textContent = disp;
+      const tp2 = createEl('tspan', { 'font-weight':'400', style:'fill:#475569 !important' }); tp2.textContent = ` / ${ele} m`;
+      tPoi.append(tp1, tp2);
+      grp.appendChild(tPoi);
+      gPois.appendChild(grp);
+    });
+    sSvg.appendChild(gPois);
+
+    // 11. Iconic Vuelta Ramp Slope Shields for Max Gradient & User S-Slopes (draggable + right-click delete!)
+    const gSlopes = createEl('g');
+    if(sc.showMax !== false){
+      const mx = xOf(model.maxD);
+      const my = ySurfOf(model.maxD) - ribbonH * 0.5;
+      const shX = Math.max(x0 + 18, mx - 24);
+      const shY = Math.max(54, my - 56 - (sc.maxOffsetY || 0));
+      const gMax = createEl('g', { 'data-sculpt-drag':'max' });
+      gMax.appendChild(createEl('line', {
+        x1:mx.toFixed(1), y1:my.toFixed(1), x2:shX.toFixed(1), y2:(shY + 14).toFixed(1),
+        stroke:'#334155', 'stroke-width':'1.05'
+      }));
+      gMax.appendChild(createEl('circle', { cx:mx.toFixed(1), cy:my.toFixed(1), r:'2.8', fill:'#ffffff', stroke:'#111827', 'stroke-width':'1.4' }));
+      gMax.appendChild(drawVueltaSlopeShield(shX, shY, model.maxGrade));
+      gSlopes.appendChild(gMax);
+    }
+
+    sc.slopes.forEach((sp, idx)=>{
+      const sx = xOf(sp.d);
+      const sy = ySurfOf(sp.d) - ribbonH * 0.5;
+      const g200 = model.grade200At(sp.d);
+      const shX = Math.max(x0 + 18, sx - 20);
+      const shY = Math.max(46, sy - 50 - (sp.offsetY || 0));
+      const gSp = createEl('g', { 'data-sculpt-drag':`slope:${idx}`, 'data-sculpt-slope-idx':String(idx) });
+      gSp.appendChild(createEl('line', {
+        x1:sx.toFixed(1), y1:sy.toFixed(1), x2:shX.toFixed(1), y2:(shY + 14).toFixed(1),
+        stroke:'#334155', 'stroke-width':'1.05'
+      }));
+      gSp.appendChild(createEl('circle', { cx:sx.toFixed(1), cy:sy.toFixed(1), r:'2.5', fill:'#ffffff', stroke:'#111827', 'stroke-width':'1.3' }));
+      gSp.appendChild(drawVueltaSlopeShield(shX, shY, g200));
+      gSlopes.appendChild(gSp);
+    });
+    sSvg.appendChild(gSlopes);
+
+    // 12. Right-Hand Vuelta Climb Summary Block (Large Category Shield + Purple Bold Title + 5 Stats Lines, draggable via boxOffset!)
+    const defBx = Math.min(760, xEnd + 58);
+    const defBy = 192;
+    const bx = sc.boxOffset ? Math.max(16, Math.min(W_SVG - 210, sc.boxOffset.x)) : defBx;
+    const by = sc.boxOffset ? Math.max(36, Math.min(H_SVG - 220, sc.boxOffset.y)) : defBy;
+    const gBox = createEl('g', { 'data-sculpt-drag':'box' });
+    // Invisible hit rect so whole right summary block drags smoothly
+    gBox.appendChild(createEl('rect', { x:(bx - 6).toFixed(1), y:(by - 32).toFixed(1), width:'216', height:'235', fill:'transparent' }));
+
+    const bigSh = drawVueltaShield(bx + 24, by, 'climb', catLbl);
+    bigSh.setAttribute('transform', `translate(${(bx + 24).toFixed(1)},${by.toFixed(1)}) scale(1.78)`);
+    // Apply custom purpleAcc color to the big climb shield if user customized lineColor
+    if(purpleAcc.toLowerCase() !== '#c65a96'){
+      bigSh.querySelectorAll('path').forEach(p=>{ if(p.getAttribute('fill') === '#c65a96') p.setAttribute('fill', purpleAcc); });
+    }
+    gBox.appendChild(bigSh);
+
+    const titleLines = wrapLinesMode(summitTitle.toUpperCase(), 15, true).slice(0, 2);
+    const titleFs = titleLines.some(ln=>ln.length > 13) ? 26 : 31;
+    let curY = by + 62;
+    titleLines.forEach(ln=>{
+      const tT = createEl('text', {
+        x:bx.toFixed(1), y:curY.toFixed(1), 'text-anchor':'start',
+        'font-family':VUELTA_DISPLAY_FONT, 'font-weight':'700', 'font-size':String(titleFs), 'letter-spacing':'0.3',
+        style:`fill:${purpleAcc} !important`
+      });
+      tT.textContent = ln;
+      gBox.appendChild(tT);
+      curY += titleFs + 3;
+    });
+
+    curY += 4;
+    const metaRows = [
+      `Ascenso: ${fmtCommaOne(lenKm)} km`,
+      `Altitud máx.: ${formatDotThousands(model.endEle)} m`,
+      `Desnivel: ${formatDotThousands(Math.max(0, model.gain))} m`,
+      `Pendiente media: ${fmtCommaOne(model.avgGrade)} %`,
+      `Pendiente máx.: ${Math.round(model.maxGrade)} %`
+    ];
+    metaRows.forEach(row=>{
+      const tM = createEl('text', {
+        x:bx.toFixed(1), y:curY.toFixed(1), 'text-anchor':'start',
+        'font-family':VUELTA_TEXT_FONT, 'font-weight':'400', 'font-size':'13.5',
+        style:'fill:#111827 !important'
+      });
+      tM.textContent = row;
+      gBox.appendChild(tM);
+      curY += 18.5;
+    });
+    sSvg.appendChild(gBox);
+
+    // 13. Hover guide layer
+    guideG = createEl('g', { id:'sculpt-hover-guide', 'pointer-events':'none' });
+    sSvg.appendChild(guideG);
+
+    lastRenderCtx = {
+      c, sc, model, x0, xEnd, plotW, marginT: 48, yBarTop: yBase, yBarBot: yBase + 24,
+      xOf, yOf,
+      yOfCurve: (d)=> ySurfOf(d) - ribbonH - 2,
+      hoverTopAt: ()=> 48,
+      hoverBotAt: ()=> yBase,
+      bx, by
+    };
+    if(!dragCtx && hoverRelD !== null) drawHoverGuide(hoverRelD);
+    else if(!dragCtx) sReadout.textContent = `${summitTitle} · ${lenKm.toFixed(1)} km · ${model.avgGrade.toFixed(1)}% · max ${Math.round(model.maxGrade)}%`;
+  }
+
   /* ---- STYLE 2: TOUR DE FRANCE 3D SLANTED CLIMB PROFILE (authentic per-km percentages, long & short climbs) ---- */
   function drawSculptTour(c, sc, model){
     const W_SVG = 980, H_SVG = 740;
@@ -18740,12 +19417,20 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const climbH = Math.min(availClimbH, 305 * vScale);
     const pxPerMeter = climbH / eleSpan;
 
+    // ALWAYS build fixed per-km (or user sliceStep) slices so per-km percentages are ALWAYS crystal clear!
+    const fixedStepM = Math.max(250, sc.sliceStep || 1000);
+    const { slices: fixedSlices } = buildFixedSlices(model, fixedStepM);
+
+    // Faceted / jagged polygonal Tour profile: crisp straight segments per facet knot (NOT smoothly curved!)
+    const tourFacetStep = (model.L < 3200) ? Math.min(fixedStepM, 250) : Math.min(fixedStepM, (sc.smoothM <= 100 ? 500 : 1000));
+    const facet = buildFacetedSculptProfile(model, sc, tourFacetStep, fixedSlices.map(s=>s.dB));
+
     const xOf = (relD)=> x0 + (relD / model.L) * effW;
     const yBaseAtX = (x)=> yBaseL + tiltSlope * (x - x0);
     const yAtEleX = (x, ele)=> yBaseAtX(x) - bandH - (ele - rawMin) * pxPerMeter;
-    const yFrontOf = (relD)=> yAtEleX(xOf(relD), model.visualEleAt(relD));
+    const yFrontOf = (relD)=> yAtEleX(xOf(relD), facet.eleAt(relD));
 
-    const frontPts = model.pts.map(p=>({ x: xOf(p.d), y: yAtEleX(xOf(p.d), p.ele), d: p.d }));
+    const frontPts = facet.knots.map(k=>({ x: xOf(k.d), y: yAtEleX(xOf(k.d), k.ele), d: k.d }));
     const dFrontCurve = pathFrom(frontPts, false);
     const dWallArea = dFrontCurve + ` L ${xEnd.toFixed(2)} ${yBaseR.toFixed(2)} L ${x0.toFixed(2)} ${yBaseL.toFixed(2)} Z`;
 
@@ -18754,10 +19439,6 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     wallClip.appendChild(createEl('path', { d:dWallArea }));
     defs.appendChild(wallClip);
     sSvg.appendChild(defs);
-
-    // ALWAYS build fixed per-km (or user sliceStep) slices so per-km percentages are ALWAYS crystal clear!
-    const fixedStepM = Math.max(250, sc.sliceStep || 1000);
-    const { slices: fixedSlices } = buildFixedSlices(model, fixedStepM);
 
     // 1. 3D Left End-Cap (yellow wall thickness + black bottom ribbon thickness)
     const yStartF = frontPts[0].y;
@@ -19064,7 +19745,12 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       stroke:'#111827', 'stroke-width':'1.2'
     }));
     const flagLbl = cat === 'HC' ? 'HC' : (cat === '0' ? '' : cat);
-    gLabels.appendChild(drawTourSlantedFlag(sumX, poleTopY - 10, 'climb', flagLbl));
+    if(model.isSummitFinish){
+      gLabels.appendChild(drawTourSlantedFlag(sumX - 16, poleTopY - 10, 'climb', flagLbl));
+      gLabels.appendChild(drawTourSlantedFlag(sumX + 14, poleTopY - 10, 'finish', ''));
+    } else {
+      gLabels.appendChild(drawTourSlantedFlag(sumX, poleTopY - 10, 'climb', flagLbl));
+    }
 
     const sumTextX = sumX - 24;
     const sumTextY = Math.max(68, poleTopY + 2);
