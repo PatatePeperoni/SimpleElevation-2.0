@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<title>Simple Elevation v2.66 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
+<title>Simple Elevation v2.72 — DRAW, PAINT, SCULPT &amp; ARCHIVIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@300;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
@@ -1057,13 +1057,19 @@
   .ctx-pill.c-chrono.active{background:#7c3aed;border-color:#a78bfa;color:#fff}
   .ctx-pill.c-cobble.active{background:#475569;border-color:#94a3b8;color:#fff}
   .ctx-pill.c-gravel.active{background:#d97706;border-color:#fbbf24;color:#fff}
+
+  .region-toggle-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .region-toggle-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+  .region-toggle-bar .cse-seg-btn{padding:4px 10px;font-size:11.5px}
+  .region-toggle-bar .cse-seg-btn.active{background:linear-gradient(180deg,#2563eb 0%,#1d4ed8 100%);color:#fff}
+  body.theme-light .region-toggle-bar .cse-seg-btn.active{background:#0f172a;color:#fff}
 </style>
 </head>
 <body class="mode-draw">
 
 <header class="top">
   <div class="brand-wrap">
-    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.66</span></div>
+    <div class="brand-title"><h1>Simple Elevation</h1><span class="ver-badge" title="Versione corrente">v2.72</span></div>
     <div class="env-tabs" role="tablist" aria-label="Ambiente">
       <button id="tabDraw" class="env-tab active" role="tab" aria-selected="true">1. DRAW</button>
       <button id="tabPaint" class="env-tab" role="tab" aria-selected="false">2. PAINT</button>
@@ -1298,12 +1304,19 @@
       <div id="pegmanCfgPop" class="pegman-cfg-pop">
         <div style="font-size:12.5px;font-weight:700;color:var(--text)">Modalità Street View</div>
         <div class="muted" style="font-size:11.5px;line-height:1.45">
-          <strong>Senza chiave (default):</strong> si apre subito Google Street View nella finestra popup dedicata.<br>
-          <strong>Con Google Maps Embed API Key (gratis):</strong> si apre nel pannello laterale destro in stile VeloUp (clic dx = richiudi).
+          <strong>Pannello integrato (default, senza chiave):</strong> apre Google Street View direttamente nel pannello laterale destro con rotazione e orientamento automatico.<br>
+          <strong>Finestra popup:</strong> apre Google Street View completo in una finestra separata.
         </div>
         <div>
-          <label for="svGmapsKey" style="margin-bottom:3px;font-size:11px;font-weight:600">Google Maps Embed API Key (opzionale)</label>
-          <input id="svGmapsKey" type="text" placeholder="AIzaSy… (lascia vuoto per popup diretto)" />
+          <label for="svOpenModeSel" style="margin-bottom:3px;font-size:11px;font-weight:600">Comportamento senza API Key</label>
+          <select id="svOpenModeSel" style="padding:7px 9px;font-size:12px;border-radius:8px">
+            <option value="panel" selected>Pannello laterale integrato (senza API key)</option>
+            <option value="popup">Finestra popup dedicata Google Maps</option>
+          </select>
+        </div>
+        <div>
+          <label for="svGmapsKey" style="margin-bottom:3px;font-size:11px;font-weight:600">Google Maps Embed API Key (opzionale avanzata)</label>
+          <input id="svGmapsKey" type="text" placeholder="AIzaSy… (non necessaria per il pannello integrato)" />
         </div>
         <div style="display:flex;justify-content:flex-end;gap:6px">
           <button id="svCfgCloseBtn" class="sv-mini">Chiudi</button>
@@ -1538,6 +1551,17 @@
             <button type="button" class="tpl-btn" data-tpl="alpes"><span class="tpl-swatch" style="background:linear-gradient(135deg,#c9e229 25%,#ef4444 25% 58%,#1d5e96 58%)"></span>Alpes</button>
             <button type="button" class="tpl-btn" data-tpl="tour_modern"><span class="tpl-swatch" style="background:linear-gradient(135deg,#fde017 55%,#111827 55%)"></span>Tour de France</button>
             <button type="button" class="tpl-btn" data-tpl="vuelta"><span class="tpl-swatch" style="background:linear-gradient(135deg,#e52d1a 55%,#c65a96 55%)"></span>La Vuelta</button>
+            <button type="button" class="tpl-btn" data-tpl="modern"><span class="tpl-swatch" style="background:linear-gradient(135deg,#0f172a 42%,#6366f1 42% 72%,#f43f5e 72%)"></span>Modern</button>
+          </div>
+          <div class="region-toggle-bar" aria-label="Fascia regioni o province">
+            <span class="region-toggle-lbl">Territori</span>
+            <div id="regionModeBar" class="cse-seg-group" role="group" aria-label="Mostra territori sotto l'altimetria">
+              <button type="button" class="cse-seg-btn active" data-rmode="none">Niente</button>
+              <button type="button" class="cse-seg-btn" data-rmode="regions">Regioni</button>
+              <button type="button" class="cse-seg-btn" data-rmode="provinces">Province</button>
+            </div>
+            <button id="regionRefreshBtn" type="button" class="sv-mini" style="display:none;padding:3px 7px;font-size:11px" title="Ricalcola confini regioni/province lungo la traccia">↻ Aggiorna</button>
+            <span id="regionFetchStatus" class="muted" style="font-size:11px"></span>
           </div>
           <div class="row" style="margin-top:10px">
             <div>
@@ -1740,9 +1764,11 @@
           <div class="settings-title">Stile &amp; dettagli salita (solo SCULPT)</div>
           <div id="sculptTemplateBar" class="tpl-bar" role="group" aria-label="Stile salita SCULPT" style="margin-top:6px;margin-bottom:4px">
             <button type="button" class="tpl-btn active" data-stpl="giro"><span class="tpl-swatch" style="background:linear-gradient(135deg,#e6007e 50%,#fcfbe6 50%)"></span>Giro</button>
+            <button type="button" class="tpl-btn" data-stpl="giro3d"><span class="tpl-swatch" style="background:linear-gradient(135deg,#e6007e 34%,#94a3b8 34% 62%,#fcfbe6 62%)"></span>Giro 3D</button>
             <button type="button" class="tpl-btn" data-stpl="tour"><span class="tpl-swatch" style="background:linear-gradient(135deg,#ffdd00 50%,#e30613 50% 78%,#111827 78%)"></span>Tour</button>
             <button type="button" class="tpl-btn" data-stpl="alpes3d"><span class="tpl-swatch" style="background:linear-gradient(135deg,#c9e229 28%,#ef4444 28% 62%,#1d5e96 62%)"></span>Alpes3d</button>
             <button type="button" class="tpl-btn" data-stpl="vuelta"><span class="tpl-swatch" style="background:linear-gradient(135deg,#e53924 52%,#c65a96 52%)"></span>Vuelta</button>
+            <button type="button" class="tpl-btn" data-stpl="modern"><span class="tpl-swatch" style="background:linear-gradient(135deg,#0f172a 42%,#6366f1 42% 72%,#f43f5e 72%)"></span>Modern</button>
           </div>
           <div class="sculpt-ctrl-grid" style="margin-top:8px">
             <div>
@@ -2010,6 +2036,7 @@
               <option value="alpes">Alpes</option>
               <option value="tour_modern">Tour de France</option>
               <option value="vuelta">La Vuelta</option>
+              <option value="modern">Modern</option>
             </select>
           </div>
           <div>
@@ -2017,9 +2044,11 @@
             <select id="tourSculptStyleSel" title="Stile grafico applicato a tutte le salite SCULPT flaggate nel pacchetto ZIP">
               <option value="auto" selected>Come salvati</option>
               <option value="giro">Giro</option>
+              <option value="giro3d">Giro 3D</option>
               <option value="tour">Tour</option>
               <option value="alpes3d">Alpes3d</option>
               <option value="vuelta">La Vuelta</option>
+              <option value="modern">Modern</option>
             </select>
           </div>
           <div>
@@ -2204,6 +2233,36 @@ const tabPaint = document.getElementById('tabPaint');
 const tabSculpt = document.getElementById('tabSculpt');
 const tabArchive = document.getElementById('tabArchive');
 
+function makeGoogleTileLayer(lyrs){
+  const primaryUrl = `https://mt{s}.google.com/vt/lyrs=${lyrs}&hl=it&scale=2&x={x}&y={y}&z={z}`;
+  const fallbackUrl = `https://mts{s}.google.com/vt/lyrs=${lyrs}&hl=it&scale=2&x={x}&y={y}&z={z}`;
+  const layer = L.tileLayer(primaryUrl, {
+    maxZoom: 20,
+    subdomains: ['0','1','2','3'],
+    tileSize: 256,
+    updateWhenZooming: false,
+    updateWhenIdle: false,
+    keepBuffer: 4,
+    referrerPolicy: 'strict-origin-when-cross-origin',
+    attribution: '&copy; Google'
+  });
+  let consecutiveErrs = 0;
+  let loadedAny = false;
+  let switched = false;
+  layer.on('tileload', ()=>{
+    loadedAny = true;
+    consecutiveErrs = 0;
+  });
+  layer.on('tileerror', ()=>{
+    if(switched) return;
+    consecutiveErrs++;
+    if(!loadedAny && consecutiveErrs >= 4){
+      switched = true;
+      try{ layer.setUrl(fallbackUrl); }catch(_){}
+    }
+  });
+  return layer;
+}
 function makeSharedBaseLayer(key){
   if(key==='GiroRelief'){
     const relief = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{
@@ -2214,15 +2273,9 @@ function makeSharedBaseLayer(key){
     });
     return L.layerGroup([relief, borders]);
   }
-  if(key==='GoogleStreets') return L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=it&scale=2&x={x}&y={y}&z={z}',{
-    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, updateWhenZooming:false, updateWhenIdle:false, keepBuffer:4, attribution:'&copy; Google'
-  });
-  if(key==='GoogleTerrain') return L.tileLayer('https://mt{s}.google.com/vt/lyrs=p&hl=it&scale=2&x={x}&y={y}&z={z}',{
-    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, updateWhenZooming:false, updateWhenIdle:false, keepBuffer:4, attribution:'&copy; Google'
-  });
-  if(key==='GoogleHybrid') return L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=it&scale=2&x={x}&y={y}&z={z}',{
-    maxZoom:20, subdomains:['0','1','2','3'], tileSize:256, updateWhenZooming:false, updateWhenIdle:false, keepBuffer:4, attribution:'&copy; Google'
-  });
+  if(key==='GoogleStreets') return makeGoogleTileLayer('m');
+  if(key==='GoogleTerrain') return makeGoogleTileLayer('p');
+  if(key==='GoogleHybrid') return makeGoogleTileLayer('y');
   if(key==='CyclOSM') return L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',{
     maxZoom:20, updateWhenZooming:false, keepBuffer:4, attribution:'&copy; OpenStreetMap contributors, CyclOSM'
   });
@@ -2553,7 +2606,7 @@ function computeRealElevationStats(pts, tunnels=[]){
   return { distKm: dMax / 1000, gain: Math.round(gain), loss: Math.round(loss), maxEle: Math.round(maxEle) };
 }
 
-const state={ points:[], tunnels:[], loopSpecs:[], profileElevations:[], metricElevations:[], hoverIndex:null, selectingTunnel:false, selectingClimbSurface:null, openClimbSurfaceUid:null, detectedLoops:[], previewLoop:null, minEle:0, maxEle:0, climbs:[], pois:[], gravels:[], vExag:0.5, viewStart:0, viewEnd:1, yStep:100, baselinePad:100, namedWaypoints:[], selecting:null, selectingPoi:false, selectingGravel:false, climbAutofill:false, tempStart:null, autoReplicate:true, syncEdits:true, poiAutofillComune:true, summitMagnet:true, loopMode:false, focusClimbIndex:null, focusPoiIndex:null, focusGravelIndex:null, fillColor:COLORS.fill, lineColor:COLORS.pink, noProfileFill:false, noProfileLine:false, climbColor:COLORS.green, climbFillColor:COLORS.green, climbOverlayMode:'solid', startOffset:0, finishOffset:0, showKom:true, showSprint:true, template:'classic', projectName:'elevation' };
+const state={ points:[], tunnels:[], loopSpecs:[], profileElevations:[], metricElevations:[], hoverIndex:null, selectingTunnel:false, selectingClimbSurface:null, openClimbSurfaceUid:null, detectedLoops:[], previewLoop:null, minEle:0, maxEle:0, climbs:[], pois:[], gravels:[], vExag:0.5, viewStart:0, viewEnd:1, yStep:100, baselinePad:100, namedWaypoints:[], selecting:null, selectingPoi:false, selectingGravel:false, climbAutofill:false, tempStart:null, autoReplicate:true, syncEdits:true, poiAutofillComune:true, summitMagnet:true, loopMode:false, focusClimbIndex:null, focusPoiIndex:null, focusGravelIndex:null, fillColor:COLORS.fill, lineColor:COLORS.pink, noProfileFill:false, noProfileLine:false, climbColor:COLORS.green, climbFillColor:COLORS.green, climbOverlayMode:'solid', startOffset:0, finishOffset:0, showKom:true, showSprint:true, template:'classic', projectName:'elevation', regionMode:'none', adminRegions:[], adminProvinces:[], adminTrackKey:'', visualProfile:null };
 let hitBoxEl=null; let guideGroup=null;
 const svg=document.getElementById('chart');
 const gpxInput=document.getElementById('gpx');
@@ -2666,6 +2719,7 @@ function recomputePaintSmoothing(){
   const [mn, mx] = minMax(state.points.map(p=>p.eleS));
   state.minEle = mn; state.maxEle = mx;
   state.profileElevations = [];
+  state.visualProfile = null;
 }
 function createEl(tag, attrs){ const el=document.createElementNS(NS,tag); for(const k in attrs) el.setAttribute(k, attrs[k]); return el; }
 // Fast min/max pixel-bucket decimator: preserves exact silhouette & every peak/dip while cutting 20,000-pt SVG paths to ~2,200 verts
@@ -2709,12 +2763,184 @@ function pathFrom(points, close, margin, h){
   if(close&&margin){ res += ` L ${margin.l + (1280 - margin.l - margin.r)} ${margin.t + h} L ${margin.l} ${margin.t + h} Z`; }
   return res;
 }
+// Fritsch-Carlson monotone cubic Hermite spline -> SVG cubic Bezier path (zero overshoot, silky curves even on sparse vertices!)
+function pathSmoothFrom(points, close, margin, h){
+  const n=points.length;
+  if(!n) return '';
+  if(n < 3) return pathFrom(points, close, margin, h);
+  const dx=new Float64Array(n - 1);
+  const slope=new Float64Array(n - 1);
+  for(let i=0; i<n-1; i++){
+    const d=points[i+1].x - points[i].x;
+    dx[i]=d;
+    slope[i]=Math.abs(d) > 1e-4 ? (points[i+1].y - points[i].y) / d : 0;
+  }
+  const m=new Float64Array(n);
+  m[0]=slope[0];
+  m[n-1]=slope[n-2];
+  for(let i=1; i<n-1; i++){
+    const s0=slope[i-1], s1=slope[i];
+    if(s0 * s1 <= 0 || Math.abs(dx[i-1]) < 1e-4 || Math.abs(dx[i]) < 1e-4){
+      m[i]=0;
+    } else {
+      const w1=2*dx[i] + dx[i-1], w2=dx[i] + 2*dx[i-1];
+      m[i]=(w1 + w2) / (w1 / s0 + w2 / s1);
+    }
+  }
+  const parts=new Array(n);
+  parts[0]=`M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for(let i=0; i<n-1; i++){
+    const p0=points[i], p1=points[i+1];
+    const segDx=dx[i];
+    if(segDx <= 0.05){
+      parts[i+1]=`L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    } else {
+      const c1x=p0.x + segDx / 3;
+      const c1y=p0.y + (m[i] * segDx) / 3;
+      const c2x=p1.x - segDx / 3;
+      const c2y=p1.y - (m[i+1] * segDx) / 3;
+      parts[i+1]=`C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+  }
+  let res=parts.join(' ');
+  if(close && margin){ res += ` L ${margin.l + (1280 - margin.l - margin.r)} ${margin.t + h} L ${margin.l} ${margin.t + h} Z`; }
+  return res;
+}
+function sampleUniformArr(uD, uE, step, d){
+  const m=uE.length;
+  if(!m) return 0;
+  if(d <= 0) return uE[0];
+  if(d >= uD[m - 1]) return uE[m - 1];
+  const fIdx=d / step;
+  const k=Math.max(0, Math.min(m - 2, Math.floor(fIdx)));
+  const d0=uD[k], d1=uD[k + 1];
+  const t=d1 > d0 + 1e-6 ? Math.max(0, Math.min(1, (d - d0) / (d1 - d0))) : 0;
+  return uE[k] + (uE[k + 1] - uE[k]) * t;
+}
+function buildPaintVisualProfile(){
+  const pts=state.points;
+  const n=pts.length;
+  if(n < 2) return null;
+  const dMax=pts[n-1].d || 0;
+  if(dMax <= 1) return null;
+  const rawE=new Float64Array(n);
+  const rawD=new Float64Array(n);
+  for(let i=0; i<n; i++){
+    rawD[i]=pts[i].d;
+    rawE[i]=Number.isFinite(pts[i].ele) ? pts[i].ele : 0;
+  }
+  const tunnelRanges=[];
+  for(const t of (state.tunnels||[])){
+    if(!pts[t.startIdx] || !pts[t.endIdx] || t.endIdx <= t.startIdx) continue;
+    const dA=rawD[t.startIdx], dB=rawD[t.endIdx], eA=rawE[t.startIdx], eB=rawE[t.endIdx];
+    const span=Math.max(1e-6, dB - dA);
+    tunnelRanges.push({ dA, dB, eA, eB, span });
+    for(let i=t.startIdx+1; i<t.endIdx; i++){
+      const f=Math.max(0, Math.min(1, (rawD[i] - dA) / span));
+      rawE[i]=eA + (eB - eA) * f;
+    }
+  }
+  const kD=[], kE=[];
+  for(let i=0; i<n; i++){
+    if(!kD.length || rawD[i] > kD[kD.length - 1] + 0.25){
+      kD.push(rawD[i]); kE.push(rawE[i]);
+    } else {
+      kE[kE.length - 1]=rawE[i];
+    }
+  }
+  const kn=kD.length;
+  const kM=new Float64Array(kn);
+  if(kn >= 3){
+    const hArr=new Float64Array(kn - 1), sArr=new Float64Array(kn - 1);
+    for(let i=0; i<kn-1; i++){
+      hArr[i]=Math.max(1e-6, kD[i+1] - kD[i]);
+      sArr[i]=(kE[i+1] - kE[i]) / hArr[i];
+    }
+    kM[0]=sArr[0]; kM[kn-1]=sArr[kn-2];
+    for(let i=1; i<kn-1; i++){
+      if(sArr[i-1] * sArr[i] <= 0) kM[i]=0;
+      else {
+        const w1=2*hArr[i] + hArr[i-1], w2=hArr[i] + 2*hArr[i-1];
+        kM[i]=(w1 + w2) / (w1 / sArr[i-1] + w2 / sArr[i]);
+      }
+    }
+  } else if(kn === 2){
+    const sl=(kE[1] - kE[0]) / Math.max(1e-6, kD[1] - kD[0]);
+    kM[0]=sl; kM[1]=sl;
+  }
+  const step=Math.max(12, Math.min(35, dMax / 2600));
+  const mCount=Math.max(3, Math.ceil(dMax / step) + 1);
+  const uD=new Float64Array(mCount);
+  const uRaw=new Float64Array(mCount);
+  let ki=0;
+  for(let k=0; k<mCount; k++){
+    const d=Math.min(dMax, k * step);
+    uD[k]=d;
+    while(ki < kn - 2 && kD[ki + 1] < d) ki++;
+    const d0=kD[ki], d1=kD[Math.min(kn - 1, ki + 1)];
+    const hSeg=d1 - d0;
+    if(hSeg <= 1e-6){
+      uRaw[k]=kE[ki];
+    } else {
+      const t=Math.max(0, Math.min(1, (d - d0) / hSeg));
+      const t2=t*t, t3=t2*t;
+      const h00=2*t3 - 3*t2 + 1;
+      const h10=t3 - 2*t2 + t;
+      const h01=-2*t3 + 3*t2;
+      const h11=t3 - t2;
+      uRaw[k]=h00*kE[ki] + h10*hSeg*kM[ki] + h01*kE[ki+1] + h11*hSeg*kM[ki+1];
+    }
+  }
+  const wUser=Math.max(0, parseFloat(smoothInput?.value || 0) || 0);
+  const baseArr=hampelDespikeSeries(Array.from(uRaw), 2);
+  let uE;
+  if(wUser > 0){
+    const sigma=Math.max(step, wUser * 0.45);
+    const halfN=Math.max(1, Math.min(mCount - 1, Math.ceil((3.0 * sigma) / step)));
+    const inv2s2=0.5 / (sigma * sigma);
+    const ker=new Float64Array(halfN + 1);
+    for(let o=0; o<=halfN; o++){ const x=o*step; ker[o]=Math.exp(-x*x*inv2s2); }
+    uE=new Float64Array(mCount);
+    for(let k=0; k<mCount; k++){
+      const lo=Math.max(0, k - halfN), hi=Math.min(mCount - 1, k + halfN);
+      let ws=0, vs=0;
+      for(let p=lo; p<=hi; p++){ const wt=ker[Math.abs(p - k)]; ws+=wt; vs+=wt*baseArr[p]; }
+      uE[k]=vs / Math.max(1e-9, ws);
+    }
+  } else {
+    uE=Float64Array.from(baseArr);
+  }
+  if(tunnelRanges.length){
+    for(const tr of tunnelRanges){
+      const eStart=sampleUniformArr(uD, uE, step, tr.dA);
+      const eEnd=sampleUniformArr(uD, uE, step, tr.dB);
+      const k0=Math.max(0, Math.floor(tr.dA / step));
+      const k1=Math.min(mCount - 1, Math.ceil(tr.dB / step));
+      for(let k=k0; k<=k1; k++){
+        if(uD[k] >= tr.dA && uD[k] <= tr.dB){
+          const f=Math.max(0, Math.min(1, (uD[k] - tr.dA) / tr.span));
+          uE[k]=eStart + (eEnd - eStart) * f;
+        }
+      }
+    }
+  }
+  return { uD, uE, step, dMax };
+}
+function sampleVisualEleAtD(d){
+  const vp=state.visualProfile;
+  if(vp && vp.uE && vp.uE.length >= 2){
+    return sampleUniformArr(vp.uD, vp.uE, vp.step, d);
+  }
+  const idx=nearestIndexByD(d);
+  return visibleElevation(idx);
+}
 const TEMPLATE_DEFAULTS={
   classic:     { fillColor:'#fbf6ea', lineColor:'#ff2d96', noProfileFill:false, noProfileLine:false, climbColor:'#15a34a', climbFillColor:'#15a34a' },
   giro:        { fillColor:'#fcfbe6', lineColor:'#e6007e', noProfileFill:false, noProfileLine:false, climbColor:'#78a82e', climbFillColor:'#99c24d' },
   alpes:       { fillColor:'#1d5e96', lineColor:'#c9e229', noProfileFill:false, noProfileLine:false, climbColor:'#ef4444', climbFillColor:'#ef4444' },
   tour_modern: { fillColor:'#fde017', lineColor:'#e5b800', noProfileFill:false, noProfileLine:true,  climbColor:'#d91e18', climbFillColor:'#eab308' },
-  vuelta:      { fillColor:'#e52d1a', lineColor:'#c81e12', noProfileFill:false, noProfileLine:true,  climbColor:'#7f1d1d', climbFillColor:'#7f1d1d' }
+  vuelta:      { fillColor:'#e52d1a', lineColor:'#c81e12', noProfileFill:false, noProfileLine:true,  climbColor:'#7f1d1d', climbFillColor:'#7f1d1d' },
+  modern:      { fillColor:'#6366f1', lineColor:'#0f172a', noProfileFill:false, noProfileLine:false, climbColor:'#f43f5e', climbFillColor:'#f43f5e' }
 };
 function normalizeTemplateKey(tpl){
   if(tpl==='tour_classic' || tpl==='tour') return 'tour_modern';
@@ -2749,6 +2975,11 @@ function getScales(){
   else if(tpl==='alpes'){ baseL=68; baseR=78; baseT=92; baseB=64; }
   else if(tpl==='tour_modern'){ baseL=70; baseR=90; baseT=92; baseB=50; }
   else if(tpl==='vuelta'){ baseL=76; baseR=74; baseT=124; baseB=46; }
+  else if(tpl==='modern'){ baseL=72; baseR=48; baseT=96; baseB=54; }
+  if(state.regionMode && state.regionMode !== 'none'){
+    const extraB = (tpl==='tour_modern') ? 34 : (tpl==='vuelta' || tpl==='modern') ? 32 : (tpl==='alpes') ? 30 : 28;
+    baseB += extraB;
+  }
   let margin={l:baseL,r:baseR,t:baseT,b:baseB}; let w=1280-margin.l-margin.r; let h=520-margin.t-margin.b;
   const dMax=state.points.length?state.points[state.points.length-1].d:1;
   const padBottom=Math.max(0, Number.isFinite(state.baselinePad) ? state.baselinePad : 100);
@@ -3499,7 +3730,7 @@ async function lookupGravelSectorName(lat, lon, altLat=null, altLon=null){
     }
   }
 
-  if(out) __geoCache.set(key, out);
+  if(out) __geoCacheSet(key, out);
   return out;
 }
 
@@ -3924,6 +4155,100 @@ function transliterateToLatin(input){
 }
 
 const __geoCache=new Map();
+const __GEO_IDB_NAME='se_geo_cache_v1';
+const __GEO_IDB_STORE='geo';
+const __GEO_IDB_TTL=60 * 24 * 60 * 60 * 1000;
+const __GEO_IDB_MAX=4000;
+let __geoIdbPromise=null;
+let __geoFlushTimer=null;
+const __geoPendingPersist=new Map();
+
+function __openGeoIdb(){
+  if(__geoIdbPromise) return __geoIdbPromise;
+  if(typeof indexedDB === 'undefined') return Promise.resolve(null);
+  __geoIdbPromise = new Promise(resolve=>{
+    try{
+      const req = indexedDB.open(__GEO_IDB_NAME, 1);
+      req.onupgradeneeded = ()=>{
+        const db = req.result;
+        if(!db.objectStoreNames.contains(__GEO_IDB_STORE)){
+          db.createObjectStore(__GEO_IDB_STORE, { keyPath:'k' });
+        }
+      };
+      req.onsuccess = ()=> resolve(req.result);
+      req.onerror = ()=> resolve(null);
+    }catch(_){ resolve(null); }
+  });
+  return __geoIdbPromise;
+}
+
+function __persistGeoEntry(k, v){
+  if(!k || v === undefined || v === null || v === '') return;
+  __geoPendingPersist.set(k, { k, v, ts: Date.now() });
+  clearTimeout(__geoFlushTimer);
+  __geoFlushTimer = setTimeout(async ()=>{
+    if(!__geoPendingPersist.size) return;
+    const batch = Array.from(__geoPendingPersist.values());
+    __geoPendingPersist.clear();
+    const db = await __openGeoIdb();
+    if(!db) return;
+    try{
+      const tx = db.transaction(__GEO_IDB_STORE, 'readwrite');
+      const st = tx.objectStore(__GEO_IDB_STORE);
+      for(const item of batch) st.put(item);
+    }catch(_){}
+  }, 1500);
+}
+
+function __geoCacheSet(k, v){
+  if(!k || !v) return;
+  __geoCache.set(k, v);
+  __persistGeoEntry(k, v);
+}
+
+(async function __hydrateGeoIdb(){
+  const db = await __openGeoIdb();
+  if(!db) return;
+  try{
+    const now = Date.now();
+    const all = await new Promise(resolve=>{
+      const tx = db.transaction(__GEO_IDB_STORE, 'readonly');
+      const req = tx.objectStore(__GEO_IDB_STORE).getAll();
+      req.onsuccess = ()=> resolve(Array.isArray(req.result) ? req.result : []);
+      req.onerror = ()=> resolve([]);
+    });
+    const staleKeys = [];
+    const valid = [];
+    for(const item of all){
+      if(!item || !item.k || (now - (item.ts || 0)) > __GEO_IDB_TTL){
+        if(item?.k) staleKeys.push(item.k);
+        continue;
+      }
+      valid.push(item);
+    }
+    if(valid.length > __GEO_IDB_MAX){
+      valid.sort((a,b)=> (b.ts || 0) - (a.ts || 0));
+      for(let i = __GEO_IDB_MAX; i < valid.length; i++) staleKeys.push(valid[i].k);
+      valid.length = __GEO_IDB_MAX;
+    }
+    for(const item of valid){
+      if(item.k.startsWith('cc:')){
+        const ck = item.k.slice(3);
+        if(typeof __countryCoordCache !== 'undefined' && !__countryCoordCache.has(ck) && item.v){
+          __countryCoordCache.set(ck, item.v);
+        }
+      } else if(!__geoCache.has(item.k)){
+        __geoCache.set(item.k, item.v);
+      }
+    }
+    if(staleKeys.length){
+      const txW = db.transaction(__GEO_IDB_STORE, 'readwrite');
+      const stW = txW.objectStore(__GEO_IDB_STORE);
+      for(const sk of staleKeys) stW.delete(sk);
+    }
+  }catch(_){}
+})();
+
 function geoKey(lat,lon,mode='poi'){ return lat.toFixed(4)+','+lon.toFixed(4)+':'+mode; }
 const PASS_VALS=new Set(['mountain_pass','saddle','peak','hill','ridge','volcano']);
 const PLACE_TYPES=new Set(['city','town','village','hamlet']);
@@ -4364,6 +4689,268 @@ async function fetchBigDataCloudAdmin(lat, lon){
   }
 }
 
+/* ---- Worldwide Regions & Provinces Boundary Detector (BigDataCloud + Nominatim fallback + binary search) ---- */
+const ADMIN_PREP_RE = "(?:(?:di|dello|della|delle|degli|del|dei|de\\s+la|du|des|de|da|do|of)\\s+|(?:de\\s+l|dell|d|l)['’]\\s*)";
+const ADMIN_REGION_PREFIX_RE = new RegExp(
+  "^(?:" +
+    "regione\\s+(?:autonoma\\s+)?(?:" + ADMIN_PREP_RE + ")?|" +
+    "r[ée]gion\\s+(?:" + ADMIN_PREP_RE + ")?|" +
+    "comunit[àa]\\s+(?:autonoma\\s+)?(?:" + ADMIN_PREP_RE + ")?|" +
+    "comunidad(?:e)?\\s+(?:aut[óo]noma\\s+)?" + ADMIN_PREP_RE + "|" +
+    "cantone?\\s+" + ADMIN_PREP_RE + "|" +
+    "distretto\\s+(?:amministrativo\\s+)?" + ADMIN_PREP_RE + "|" +
+    "district\\s+" + ADMIN_PREP_RE + "|" +
+    "distrito\\s+" + ADMIN_PREP_RE + "|" +
+    "region\\s+of\\s+|state\\s+of\\s+|stato\\s+" + ADMIN_PREP_RE + "|" +
+    "bundesland\\s+|freistaat\\s+|land\\s+" +
+  ")",
+  "i"
+);
+const ADMIN_PROVINCE_PREFIX_RE = new RegExp(
+  "^(?:" +
+    "distretto\\s+(?:amministrativo\\s+)?" + ADMIN_PREP_RE + "|" +
+    "distretto\\s+|" +
+    "district\\s+" + ADMIN_PREP_RE + "|" +
+    "distrito\\s+" + ADMIN_PREP_RE + "|" +
+    "circondario\\s+" + ADMIN_PREP_RE + "|" +
+    "provincia\\s+(?:autonoma\\s+)?" + ADMIN_PREP_RE + "|" +
+    "citt[àa]\\s+metropolitana\\s+" + ADMIN_PREP_RE + "|" +
+    "libero\\s+consorzio\\s+comunale\\s+" + ADMIN_PREP_RE + "|" +
+    "ente\\s+di\\s+decentramento\\s+regionale\\s+" + ADMIN_PREP_RE + "|" +
+    "d[ée]partement\\s+" + ADMIN_PREP_RE + "|" +
+    "dipartimento\\s+" + ADMIN_PREP_RE + "|" +
+    "arrondissement\\s+" + ADMIN_PREP_RE + "|" +
+    "province\\s+" + ADMIN_PREP_RE + "|" +
+    "prov[íi]ncia\\s+" + ADMIN_PREP_RE + "|" +
+    "cantone?\\s+" + ADMIN_PREP_RE + "|" +
+    "comarca\\s+" + ADMIN_PREP_RE + "|" +
+    "contea\\s+" + ADMIN_PREP_RE + "|" +
+    "prefettura\\s+" + ADMIN_PREP_RE + "|" +
+    "voivodato\\s+" + ADMIN_PREP_RE + "|" +
+    "prefecture\\s+of\\s+|county\\s+of\\s+|" +
+    "landkreis\\s+|kreis\\s+|bezirk\\s+|regierungsbezirk\\s+" +
+  ")",
+  "i"
+);
+const ADMIN_PROVINCE_SUFFIX_RE = /\s+(?:county|parish|borough|prefecture|province|voivodeship|governorate|oblast|district|distretto|kanton|canton)$/i;
+
+function cleanAdminTerritoryName(raw, isProvince=false){
+  let s = String(raw || '').trim();
+  if(!s) return '';
+  s = transliterateToLatin(s);
+  s = s.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  for(let pass = 0; pass < 2; pass++){
+    const prev = s;
+    if(isProvince){
+      s = s.replace(ADMIN_PROVINCE_PREFIX_RE, '').trim();
+      const noSuf = s.replace(ADMIN_PROVINCE_SUFFIX_RE, '').trim();
+      if(noSuf.length >= 3) s = noSuf;
+    } else {
+      s = s.replace(ADMIN_REGION_PREFIX_RE, '').trim();
+    }
+    if(s === prev) break;
+  }
+  return s.trim();
+}
+
+const __adminPointCache = new Map();
+async function fetchAdminLevelsAt(lat, lon){
+  const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+  if(__adminPointCache.has(key)) return __adminPointCache.get(key);
+
+  let region = '', province = '';
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=> ctrl.abort(), 3600);
+  try{
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}&localityLanguage=it`;
+    const res = await fetch(url, { signal: ctrl.signal, headers:{ 'Accept':'application/json' } });
+    clearTimeout(timer);
+    if(res.ok){
+      const d = await res.json();
+      const admins = Array.isArray(d?.localityInfo?.administrative) ? d.localityInfo.administrative : [];
+      const byLvl = (lvl)=> admins.find(x=> x && x.name && Number(x.adminLevel) === lvl)?.name || '';
+      const rawReg = byLvl(4) || d.principalSubdivision || byLvl(3) || byLvl(5) || d.countryName || '';
+      const rawProv = byLvl(6) || byLvl(5) || byLvl(7) || rawReg;
+      region = cleanAdminTerritoryName(rawReg, false);
+      province = cleanAdminTerritoryName(rawProv, true) || region;
+    }
+  }catch(_){
+    clearTimeout(timer);
+  }
+
+  if(!region && !province){
+    try{
+      await __acquireNominatimSlot();
+      const c2 = new AbortController();
+      const t2 = setTimeout(()=> c2.abort(), 2800);
+      const url2 = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&zoom=10&addressdetails=1&accept-language=it,en`;
+      const r2 = await fetch(url2, { signal: c2.signal, headers:{ 'Accept':'application/json' } });
+      clearTimeout(t2);
+      if(r2.ok){
+        const j = await r2.json();
+        const a = j?.address || {};
+        region = cleanAdminTerritoryName(a.state || a.region || a.country || '', false);
+        province = cleanAdminTerritoryName(a.county || a.province || a.state_district || a.state || a.region || '', true) || region;
+      }
+    }catch(_){}
+  }
+
+  const out = { region, province };
+  if(region || province){
+    if(__adminPointCache.size > 1200){
+      const firstK = __adminPointCache.keys().next().value;
+      __adminPointCache.delete(firstK);
+    }
+    __adminPointCache.set(key, out);
+  }
+  return out;
+}
+
+function buildTerritoryRuns(samples, field, dMax){
+  const valid = samples.filter(s=> s && s[field]);
+  if(!valid.length) return [];
+  const runs = [];
+  for(const s of valid){
+    const name = s[field];
+    const norm = normPlaceName(name);
+    const prev = runs[runs.length - 1];
+    if(prev && prev.norm === norm){
+      prev.dEnd = s.d;
+    } else {
+      if(prev) prev.dEnd = s.d;
+      runs.push({ dStart: runs.length === 0 ? 0 : s.d, dEnd: s.d, name, norm });
+    }
+  }
+  if(runs.length){
+    runs[0].dStart = 0;
+    runs[runs.length - 1].dEnd = dMax;
+  }
+  const minRunM = Math.min(1000, dMax * 0.025);
+  const cleaned = [];
+  for(let i = 0; i < runs.length; i++){
+    const r = runs[i];
+    const isInterior = i > 0 && i < runs.length - 1;
+    if(isInterior && (r.dEnd - r.dStart) < minRunM){
+      if(cleaned.length) cleaned[cleaned.length - 1].dEnd = r.dEnd;
+      continue;
+    }
+    const prev = cleaned[cleaned.length - 1];
+    if(prev && prev.norm === r.norm){
+      prev.dEnd = r.dEnd;
+    } else {
+      cleaned.push({ dStart: r.dStart, dEnd: r.dEnd, name: r.name, norm: r.norm });
+    }
+  }
+  return cleaned.map(({ dStart, dEnd, name })=>({ dStart: Math.round(dStart), dEnd: Math.round(dEnd), name }));
+}
+
+let __adminFetchGen = 0;
+
+function setRegionFetchStatus(msg){
+  const el = document.getElementById('regionFetchStatus');
+  if(el) el.textContent = msg || '';
+}
+
+function syncRegionModeButtons(){
+  const mode = (state.regionMode === 'regions' || state.regionMode === 'provinces') ? state.regionMode : 'none';
+  state.regionMode = mode;
+  document.querySelectorAll('#regionModeBar .cse-seg-btn').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.rmode === mode);
+  });
+  const refBtn = document.getElementById('regionRefreshBtn');
+  if(refBtn) refBtn.style.display = (mode !== 'none' && state.points.length >= 2) ? 'inline-flex' : 'none';
+}
+
+async function ensureAdminBoundariesForCurrentTrack(force=false){
+  if(!state.points || state.points.length < 2) return;
+  const key = currentTrackAutofillKey();
+  if(!force && state.adminTrackKey === key && (state.adminRegions.length || state.adminProvinces.length)){
+    setRegionFetchStatus('');
+    return;
+  }
+  const gen = ++__adminFetchGen;
+  setRegionFetchStatus('Rilevamento territori…');
+  try{
+    const pts = state.points;
+    const dMax = pts[pts.length - 1].d || 1;
+    const nCoarse = Math.max(7, Math.min(20, Math.round(dMax / 9500) + 4));
+    const coarseDists = [];
+    for(let k = 0; k < nCoarse; k++){
+      coarseDists.push((dMax * k) / (nCoarse - 1));
+    }
+
+    const queryAtD = async (d)=>{
+      const idx = nearestIndexByD(d);
+      const p = pts[idx];
+      if(!p) return { d, region:'', province:'' };
+      const res = await fetchAdminLevelsAt(p.lat, p.lon);
+      return { d, region: res.region || '', province: res.province || '' };
+    };
+
+    const samples = [];
+    const BATCH = 5;
+    for(let i = 0; i < coarseDists.length; i += BATCH){
+      if(gen !== __adminFetchGen) return;
+      const chunk = coarseDists.slice(i, i + BATCH);
+      const resArr = await Promise.all(chunk.map(queryAtD));
+      for(const r of resArr) samples.push(r);
+    }
+    if(gen !== __adminFetchGen) return;
+
+    const crossings = [];
+    for(let i = 0; i < samples.length - 1; i++){
+      const a = samples[i], b = samples[i + 1];
+      const regDiff = a.region && b.region && normPlaceName(a.region) !== normPlaceName(b.region);
+      const provDiff = a.province && b.province && normPlaceName(a.province) !== normPlaceName(b.province);
+      if(regDiff || provDiff) crossings.push({ a, b });
+    }
+    const extraSamples = [];
+    await Promise.all(crossings.slice(0, 12).map(async (cr)=>{
+      let lo = cr.a, hi = cr.b;
+      for(let iter = 0; iter < 3; iter++){
+        if(gen !== __adminFetchGen) return;
+        if((hi.d - lo.d) < 450) break;
+        const midD = (lo.d + hi.d) * 0.5;
+        const mid = await queryAtD(midD);
+        extraSamples.push(mid);
+        const sameAsLo = (normPlaceName(mid.region) === normPlaceName(lo.region)) &&
+                         (normPlaceName(mid.province) === normPlaceName(lo.province));
+        if(sameAsLo) lo = mid; else hi = mid;
+      }
+    }));
+    if(gen !== __adminFetchGen) return;
+
+    const allSamples = samples.concat(extraSamples).sort((u, v)=> u.d - v.d);
+    state.adminRegions = buildTerritoryRuns(allSamples, 'region', dMax);
+    state.adminProvinces = buildTerritoryRuns(allSamples, 'province', dMax);
+    state.adminTrackKey = key;
+    const activeArr = state.regionMode === 'provinces' ? state.adminProvinces : state.adminRegions;
+    setRegionFetchStatus(activeArr.length ? `${activeArr.length} ${state.regionMode === 'provinces' ? 'province/dip.' : 'regioni'}` : 'Nessun territorio rilevato');
+    setTimeout(()=>{ if(gen === __adminFetchGen) setRegionFetchStatus(''); }, 2800);
+    draw();
+  }catch(_){
+    if(gen === __adminFetchGen) setRegionFetchStatus('Rilevamento non riuscito');
+  }
+}
+
+function setRegionMode(nextMode){
+  const m = (nextMode === 'regions' || nextMode === 'provinces') ? nextMode : 'none';
+  state.regionMode = m;
+  syncRegionModeButtons();
+  if(state.points.length >= 2){
+    draw();
+    if(m !== 'none'){
+      const key = currentTrackAutofillKey();
+      const arr = m === 'provinces' ? state.adminProvinces : state.adminRegions;
+      if(state.adminTrackKey !== key || !arr.length){
+        ensureAdminBoundariesForCurrentTrack(false);
+      }
+    } else {
+      setRegionFetchStatus('');
+    }
+  }
+}
+
 // Restored v2.49 specific place:* tag filtering so settlements like L'Alpe d'Huez aren't crowded out by buildings/roads!
 async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
   const allowed = includeExtended ? PLACE_TYPES_EXT : PLACE_TYPES;
@@ -4410,7 +4997,20 @@ async function fetchPhotonPlaces(lat, lon, radiusKm=2.5, includeExtended=false){
 }
 
 let __nominatimFailStreak = 0;
+let __lastNominatimTs = 0;
+let __nominatimQueueTail = Promise.resolve();
+function __acquireNominatimSlot(){
+  const p = __nominatimQueueTail.then(async ()=>{
+    const now = Date.now();
+    const wait = Math.max(0, 1100 - (now - __lastNominatimTs));
+    if(wait > 0) await new Promise(r=> setTimeout(r, wait));
+    __lastNominatimTs = Date.now();
+  });
+  __nominatimQueueTail = p.catch(()=>{});
+  return p;
+}
 async function fetchNominatimAdmin(lat, lon){
+  await __acquireNominatimSlot();
   const ctrl=new AbortController();
   const timeoutMs = __nominatimFailStreak >= 2 ? 900 : 1900;
   const timer=setTimeout(()=>ctrl.abort(), timeoutMs);
@@ -4562,7 +5162,7 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
     if(chosen && chosen.name){
       const out = transliterateToLatin(cleanPlaceLabel(chosen.name));
       if(out && !isSupraMunicipalGroup(out)){
-        __geoCache.set(key, out);
+        __geoCacheSet(key, out);
         return out;
       }
     }
@@ -4570,12 +5170,14 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
 
   // 2. Settlement / Municipality lookup (for non-pass climbs like Alpe d'Huez, POIs, Start/Finish)
   const useExt = (mode === 'climb' || mode === 'poi');
-  const pNom = fetchNominatimAdmin(lat, lon);
   const pPhotonPlaces = fetchPhotonPlaces(lat, lon, mode==='climb' ? 3.5 : 2.5, useExt);
 
   const bdcAdmin = await pBdc;
-  const nomGraceMs = (bdcAdmin && bdcAdmin.comune) ? (__nominatimFailStreak >= 2 ? 180 : 550) : 1700;
-  const nomAdmin = await Promise.race([pNom, new Promise(r=> setTimeout(()=> r(null), nomGraceMs))]);
+  const bdcHasCity = !!(bdcAdmin && bdcAdmin.comune);
+  // Respect Nominatim rate limit: skip Nominatim when BigDataCloud already resolved municipality
+  const pNom = bdcHasCity ? Promise.resolve(null) : fetchNominatimAdmin(lat, lon);
+  const nomGraceMs = bdcHasCity ? 0 : 1700;
+  const nomAdmin = bdcHasCity ? null : await Promise.race([pNom, new Promise(r=> setTimeout(()=> r(null), nomGraceMs))]);
   let places = await pPhotonPlaces;
 
   const admin = (nomAdmin && nomAdmin.comune) ? nomAdmin : (bdcAdmin || nomAdmin);
@@ -4642,7 +5244,7 @@ async function nearestComune(lat, lon, mode='poi', targetEle=null){
   }
 
   name=transliterateToLatin(name);
-  if(name) __geoCache.set(key,name);
+  if(name) __geoCacheSet(key,name);
   return name;
 }
 let __geoActiveCount=0; const GEO_MAX_CONCURRENT=2; const __geoQueue=[]; const GEO_GAP=120;
@@ -4671,12 +5273,18 @@ function pumpGeo(){
 }
 
 /* ---- PAINT Autofill Important POIs (Chunked Postpass + Overpass Race + Full-Route Photon/BigDataCloud Fallback + Track Cache) ---- */
-const PAINT_OVERPASS_MIRRORS=[
+function rotateSessionEndpoints(arr){
+  const copy = arr.slice();
+  if(copy.length <= 1) return copy;
+  const offset = Math.floor(Math.random() * copy.length);
+  return copy.slice(offset).concat(copy.slice(0, offset));
+}
+const PAINT_OVERPASS_MIRRORS=rotateSessionEndpoints([
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass-api.de/api/interpreter',
   'https://overpass.openstreetmap.fr/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
-];
+]);
 let __autofillPoiBusy=false;
 let __autofillTrackCache={ key:'', places:null };
 
@@ -5667,7 +6275,7 @@ function clearAll(silent=false){
   if(!silent && (state.points.length || state.climbs.length || state.pois.length || state.gravels.length || state.tunnels.length)){
     if(!confirm('Rimuovere il GPX e tutte le marcature per ricominciare con una nuova traccia?')) return;
   }
-  state.points=[]; state.climbs=[]; state.pois=[]; state.gravels=[]; state.tunnels=[]; state.loopSpecs=[]; state.profileElevations=[]; state.metricElevations=[]; state.hoverIndex=null; state.namedWaypoints=[];
+  state.points=[]; state.climbs=[]; state.pois=[]; state.gravels=[]; state.tunnels=[]; state.loopSpecs=[]; state.profileElevations=[]; state.visualProfile=null; state.metricElevations=[]; state.adminRegions=[]; state.adminProvinces=[]; state.adminTrackKey=''; state.hoverIndex=null; state.namedWaypoints=[];
   state.minEle=0; state.maxEle=0; state.viewStart=0; state.viewEnd=1;
   state.selecting=null; state.selectingPoi=false; state.selectingGravel=false; state.selectingTunnel=false; state.climbAutofill=false; state.loopMode=false; state.tempStart=null; setHint('');
   state.projectName='elevation';
@@ -6951,6 +7559,7 @@ function resolveVerticalLabelCollisions(margin,h){
   const isAlpes=(tpl==='alpes');
   const isTour=(tpl==='tour_modern');
   const isVuelta=(tpl==='vuelta');
+  const isModern=(tpl==='modern');
   const all=[...svg.querySelectorAll('[data-auto-label]')].map(el=>{
     const colEl=(isVuelta && el.querySelector('g.vuelta-shield')) ? el : (el.querySelector('text[data-col-text]') || el);
     const colBox=svgBoxForElement(colEl);
@@ -6970,8 +7579,8 @@ function resolveVerticalLabelCollisions(margin,h){
   if(!all.length) return;
   all.sort((a,b)=>a.originalX-b.originalX);
 
-  const leftLimit=margin.l + (isTour ? 20 : isVuelta ? 20 : isAlpes ? 14 : 6);
-  const rightLimit=1280 - margin.r - (isTour ? 18 : isVuelta ? 20 : isAlpes ? 16 : 6);
+  const leftLimit=margin.l + (isTour ? 20 : isVuelta ? 20 : (isAlpes || isModern) ? 14 : 6);
+  const rightLimit=1280 - margin.r - (isTour ? 18 : isVuelta ? 20 : (isAlpes || isModern) ? 16 : 6);
   const gap=isVuelta ? 5 : isTour ? 6 : 6;
 
   const unlocked=all.filter(it=>!it.locked);
@@ -7115,6 +7724,103 @@ function resolveVerticalLabelCollisions(margin,h){
   }
 }
 
+
+/* ---- Modern Template Badge Helpers ---- */
+function drawModernKomPill(cx, cy, tier){
+  const isHc = (tier === 'HC');
+  const txtLbl = isHc ? 'HC' : (tier === '0' ? '▼' : `C${tier}`);
+  const pw = isHc ? 28 : 26, ph = 18;
+  const g = createEl('g', { transform:`translate(${cx.toFixed(1)},${cy.toFixed(1)})`, class:'badge modern-badge-white' });
+  g.appendChild(createEl('rect', { x:(-pw/2).toFixed(1), y:(-ph/2).toFixed(1), width:pw, height:ph, rx:6, fill:isHc ? '#f43f5e' : '#0f172a', stroke:'#ffffff', 'stroke-width':'1.2' }));
+  const t = createEl('text', { x:0, y:4.2, 'text-anchor':'middle', 'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'10', style:'fill:#ffffff !important' });
+  t.textContent = txtLbl;
+  g.appendChild(t);
+  return g;
+}
+function drawModernPoiPill(cx, cy, kind){
+  const col = kind === 'chrono' ? '#7c3aed' : (kind === 'feed' ? '#0d9488' : '#f59e0b');
+  const g = createEl('g', { transform:`translate(${cx.toFixed(1)},${cy.toFixed(1)})`, class:'badge modern-badge-white' });
+  g.appendChild(createEl('rect', { x:-10, y:-9, width:20, height:18, rx:6, fill:col, stroke:'#ffffff', 'stroke-width':'1.2' }));
+  if(kind === 'chrono'){
+    appendStopwatchGlyph(g, 0, 0.5, 0.82, '#ffffff');
+  } else {
+    const t = createEl('text', { x:0, y:4.2, 'text-anchor':'middle', 'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'10.5', style:'fill:#ffffff !important' });
+    t.textContent = kind === 'feed' ? 'F' : 'S';
+    g.appendChild(t);
+  }
+  return g;
+}
+
+/* ---- Universal Regions / Provinces Band Renderer (works across ALL 6 PAINT styles!) ---- */
+function drawAdminTerritoryBand(parentG, tpl, margin, w, yBase, xScale, viewStart, viewEnd){
+  if(!state.regionMode || state.regionMode === 'none') return;
+  const list = state.regionMode === 'provinces' ? (state.adminProvinces || []) : (state.adminRegions || []);
+  if(!list.length) return;
+
+  const cfg = {
+    tour_modern: { y0: yBase + 46, rowGap: 13, font: TOUR_REG_FONT,     weight: '600', size: 11,   fill: '#1e293b', tickCol: '#111827', tickW: 1.35 },
+    vuelta:      { y0: yBase + 40, rowGap: 13, font: VUELTA_TEXT_FONT,  weight: '600', size: 10.5, fill: '#334155', tickCol: '#e52d1a', tickW: 1.35 },
+    alpes:       { y0: yBase + 52, rowGap: 13, font: GIRO_ENDPOINT_FONT,weight: '700', size: 11,   fill: '#1d5e96', tickCol: '#38bdf8', tickW: 1.4  },
+    giro:        { y0: yBase + 75, rowGap: 12, font: GIRO_SMALL_FONT,   weight: '600', size: 11,   fill: '#334155', tickCol: '#e6007e', tickW: 1.35 },
+    classic:     { y0: yBase + 71, rowGap: 12, font: 'Montserrat, sans-serif', weight: '700', size: 10, fill: '#334155', tickCol: '#ff2d96', tickW: 1.35 },
+    modern:      { y0: yBase + 42, rowGap: 13, font: 'Inter, sans-serif',      weight: '700', size: 10, fill: '#475569', tickCol: '#6366f1', tickW: 1.5  }
+  }[tpl] || { y0: yBase + 71, rowGap: 12, font: 'Inter, sans-serif', weight: '700', size: 10, fill: '#334155', tickCol: '#64748b', tickW: 1.3 };
+
+  const visibleEntries = [];
+  for(const seg of list){
+    if(seg.dEnd <= viewStart || seg.dStart >= viewEnd) continue;
+    const clampedD = Math.max(viewStart, seg.dStart);
+    const x = xScale.f(clampedD);
+    if(x < margin.l - 2 || x > margin.l + w - 4) continue;
+    const nm = cleanAdminTerritoryName(seg.name || '', state.regionMode === 'provinces').toUpperCase();
+    if(!nm) continue;
+    if(visibleEntries.length && visibleEntries[visibleEntries.length - 1].name === nm) continue;
+    visibleEntries.push({ x, name: nm });
+  }
+  if(!visibleEntries.length) return;
+
+  const gReg = createEl('g', { class:'admin-territory-band', 'pointer-events':'none' });
+  const xRightMax = Math.min(1268, margin.l + w + 26);
+  const rowEndX = [-Infinity, -Infinity];
+
+  for(const ent of visibleEntries){
+    const estW = ent.name.length * (cfg.size * 0.62) + 10;
+    let row = 0;
+    if(ent.x >= rowEndX[0] + 8){
+      row = 0;
+    } else if(ent.x >= rowEndX[1] + 8){
+      row = 1;
+    } else {
+      row = rowEndX[0] <= rowEndX[1] ? 0 : 1;
+    }
+    const yText = Math.min(514, cfg.y0 + row * cfg.rowGap);
+    const maxW = Math.max(24, xRightMax - (ent.x + 5));
+    let label = ent.name;
+    if(estW > maxW){
+      const maxChars = Math.max(4, Math.floor((maxW - 8) / (cfg.size * 0.62)));
+      if(label.length > maxChars) label = label.slice(0, maxChars - 1) + '…';
+    }
+    const usedW = label.length * (cfg.size * 0.62) + 8;
+    gReg.appendChild(createEl('line', {
+      x1: ent.x.toFixed(1), y1: (yText - cfg.size * 0.88).toFixed(1),
+      x2: ent.x.toFixed(1), y2: (yText + 2.0).toFixed(1),
+      stroke: cfg.tickCol, 'stroke-width': String(cfg.tickW), 'stroke-linecap': 'round'
+    }));
+    const tEl = createEl('text', {
+      x: (ent.x + 4.5).toFixed(1), y: yText.toFixed(1),
+      'text-anchor': 'start',
+      'font-family': cfg.font, 'font-weight': cfg.weight, 'font-size': String(cfg.size),
+      'letter-spacing': '0.35',
+      class: 'admin-territory-lbl',
+      style: `fill:${cfg.fill} !important`
+    });
+    tEl.textContent = label;
+    gReg.appendChild(tEl);
+    rowEndX[row] = ent.x + usedW;
+  }
+  parentG.appendChild(gReg);
+}
+
 let __svgRenderSeq = 0;
 let __cachedProfileKey = '';
 let __cachedStageGain = { key:'', gain:0 };
@@ -7140,10 +7846,15 @@ function draw(){
   const COBBLE_PAT_ID = 'cobblePattern_' + _rSeq;
   __cachedHitBoxRect = null;
   const pKey = currentProfileCacheKey();
-  if(state.profileElevations.length !== state.points.length || __cachedProfileKey !== pKey){
+  if(state.profileElevations.length !== state.points.length || __cachedProfileKey !== pKey || !state.visualProfile){
     state.profileElevations=calculateProfileElevations();
+    state.visualProfile=buildPaintVisualProfile();
     __cachedProfileKey = pKey;
-    if(state.profileElevations.length){ const mm=minMax(state.profileElevations); state.minEle=mm[0]; state.maxEle=mm[1]; }
+    if(state.visualProfile && state.visualProfile.uE.length){
+      const mm=minMax(state.visualProfile.uE); state.minEle=mm[0]; state.maxEle=mm[1];
+    } else if(state.profileElevations.length){
+      const mm=minMax(state.profileElevations); state.minEle=mm[0]; state.maxEle=mm[1];
+    }
   }
   if(state.metricElevations.length !== state.points.length) state.metricElevations=buildMetricElevationArray(state.points, state.tunnels);
   guideGroup=null;
@@ -7155,6 +7866,7 @@ function draw(){
   const isAlpes=(tpl==='alpes');
   const isTour=(tpl==='tour_modern');
   const isVuelta=(tpl==='vuelta');
+  const isModern=(tpl==='modern');
 
   const sc=getScales();
   const {margin,w,h,xScale,yScale,viewStart,viewEnd,baseYAt,profileY}=sc;
@@ -7183,18 +7895,37 @@ function draw(){
   // Shared horizontal row for Vuelta shield badges (just above highest peak, balanced like official Vuelta!)
   const yVueltaBadge=Math.max(146, Math.min(yBase - 92, yPeak - 34));
 
-  // Build profile path & clip paths (binary slice + pixel-bucket decimation for 60fps SVG!)
-  const iS=Math.max(0, nearestIndexByD(viewStart) - 1);
-  const endIndex=Math.min(state.points.length - 1, nearestIndexByD(viewEnd) + 1);
-  const rawWinPts=[];
-  for(let idx=iS; idx<=endIndex; idx++){
-    rawWinPts.push({ x:xScale.f(state.points[idx].d), y:yScale.f(visibleElevation(idx)) });
-  }
-  const winPts=decimateScreenPoints(rawWinPts, 0.85);
-  const dArea=pathFrom(winPts,true,margin,h);
-  const dTopLine=pathFrom(winPts,false);
+  // Build smooth uniform-sampled profile path & clip paths (eliminates faceted straight segments on sparse GPX/routes!)
+  const sampleSmoothPtsBetween=(dFrom, dTo, pxStep=2.0)=>{
+    const lo=Math.max(0, dFrom), hi=Math.min(dMax, dTo);
+    if(hi <= lo) return [];
+    const spanPx=Math.max(2, Math.abs(xScale.f(hi) - xScale.f(lo)));
+    const steps=Math.max(2, Math.min(720, Math.ceil(spanPx / pxStep)));
+    const out=new Array(steps + 1);
+    for(let k=0; k<=steps; k++){
+      const d=lo + ((hi - lo) * k) / steps;
+      out[k]={ x:xScale.f(d), y:yScale.f(sampleVisualEleAtD(d)) };
+    }
+    return out;
+  };
+  const winPts=sampleSmoothPtsBetween(viewStart, viewEnd, 2.0);
+  const dArea=pathSmoothFrom(winPts,true,margin,h);
+  const dTopLine=pathSmoothFrom(winPts,false);
   const defs=createEl('defs');
   const clip=createEl('clipPath',{id:AREA_CLIP_ID}); clip.appendChild(createEl('path',{d:dArea})); defs.appendChild(clip);
+  const MODERN_FILL_GRAD='modernFillGrad_' + _rSeq;
+  const MODERN_CLIMB_GRAD='modernClimbGrad_' + _rSeq;
+  if(isModern){
+    const lg=createEl('linearGradient',{id:MODERN_FILL_GRAD,x1:'0',y1:'0',x2:'0',y2:'1'});
+    lg.appendChild(createEl('stop',{offset:'0%','stop-color':state.fillColor,'stop-opacity':'0.28'}));
+    lg.appendChild(createEl('stop',{offset:'72%','stop-color':state.fillColor,'stop-opacity':'0.09'}));
+    lg.appendChild(createEl('stop',{offset:'100%','stop-color':state.fillColor,'stop-opacity':'0.02'}));
+    defs.appendChild(lg);
+    const cg=createEl('linearGradient',{id:MODERN_CLIMB_GRAD,x1:'0',y1:'0',x2:'0',y2:'1'});
+    cg.appendChild(createEl('stop',{offset:'0%','stop-color':state.climbFillColor,'stop-opacity':'0.34'}));
+    cg.appendChild(createEl('stop',{offset:'100%','stop-color':state.climbFillColor,'stop-opacity':'0.05'}));
+    defs.appendChild(cg);
+  }
   const clipPlot=createEl('clipPath',{id:PLOT_CLIP_ID}); clipPlot.appendChild(createEl('rect',{x:margin.l,y:margin.t,width:w,height:h})); defs.appendChild(clipPlot);
   const cobPat=createEl('pattern',{id:COBBLE_PAT_ID,width:'12',height:'8',patternUnits:'userSpaceOnUse'});
   cobPat.appendChild(createEl('rect',{x:'0.6',y:'0.6',width:'4.8',height:'2.8',rx:'0.7',fill:'#64748b','fill-opacity':'0.30',stroke:'#334155','stroke-width':'0.45','stroke-opacity':'0.40'}));
@@ -7240,11 +7971,20 @@ function draw(){
       const tt=createEl('text',{x:margin.l-8,y:Y+4,'text-anchor':'end','font-family':VUELTA_TEXT_FONT,'font-weight':'400','font-size':'11.5',style:'fill:#475569 !important'});
       tt.textContent=String(y); svg.appendChild(tt);
     }
+  } else if(isModern){
+    for(let y=Math.max(0,firstY); y<=yScale.max; y+=yStep){
+      const Y=yScale.f(y);
+      if(Y<margin.t+4 || Y>yBase-2) continue;
+      if(Y<highestLeftTickY) highestLeftTickY=Y;
+      svg.appendChild(createEl('line',{x1:margin.l,y1:Y,x2:margin.l+w,y2:Y,stroke:'#eef2f7','stroke-width':1}));
+      const tt=createEl('text',{x:margin.l-10,y:Y+3.5,'text-anchor':'end','font-family':'Inter, sans-serif','font-weight':'600','font-size':'10.5',style:'fill:#94a3b8 !important'});
+      tt.textContent=`${formatSpaceNum(y)} m`; svg.appendChild(tt);
+    }
   }
 
   // 2. Profile area fill
   if(!state.noProfileFill){
-    svg.appendChild(createEl('path',{d:dArea,fill:state.fillColor}));
+    svg.appendChild(createEl('path',{d:dArea,fill:isModern ? `url(#${MODERN_FILL_GRAD})` : state.fillColor}));
   }
 
   // Internal clipped grids for Giro, Alpes, Tour & Vuelta
@@ -7319,12 +8059,10 @@ function draw(){
     }
     return out;
   };
-  const segPtsForAbs=(dA, dB, minIdx=0, maxIdx=state.points.length-1)=>{
-    const idxA=Math.max(minIdx, Math.min(maxIdx, nearestIndexByD(dA)));
-    const idxB=Math.max(idxA, Math.min(maxIdx, nearestIndexByD(dB)));
-    const rawPts=[];
-    for(let idx=idxA; idx<=idxB; idx++) rawPts.push({x:xScale.f(state.points[idx].d), y:yScale.f(visibleElevation(idx))});
-    return decimateScreenPoints(rawPts, 0.9);
+  const segPtsForAbs=(dA, dB)=>{
+    const lo=Math.max(viewStart, dA), hi=Math.min(viewEnd, dB);
+    if(hi <= lo) return [];
+    return sampleSmoothPtsBetween(lo, hi, 2.0);
   };
   const allGravelAbs=[];
 
@@ -7354,7 +8092,7 @@ function draw(){
         const alpCol=alpes2dGradeColor(overlayInfo.avg);
         gClimbs.appendChild(createEl('rect',{x:pxA,y:margin.t,width:pw,height:h,fill:hexToRgba(alpCol,0.28),'clip-path':`url(#${AREA_CLIP_ID})`}));
         if(pSeg.length>=2 && gAlpesClimbBands){
-          const dSeg=pathFrom(pSeg,false);
+          const dSeg=pathSmoothFrom(pSeg,false);
           gAlpesClimbBands.appendChild(createEl('path',{d:dSeg,fill:'none',stroke:alpCol,'stroke-width':7.2,'stroke-linejoin':'round','stroke-linecap':'round','clip-path':`url(#${AREA_CLIP_ID})`}));
           gAlpesClimbBands.appendChild(createEl('path',{d:dSeg,fill:'none',stroke:alpCol,'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'}));
         }
@@ -7362,22 +8100,26 @@ function draw(){
         const fillC = state.climbOverlayMode==='avggrade' ? overlayInfo.rectColor : hexToRgba(state.climbFillColor, 0.42);
         gClimbs.appendChild(createEl('rect',{x:pxA,y:margin.t,width:pw,height:h,fill:fillC,'clip-path':`url(#${AREA_CLIP_ID})`}));
         if(state.climbOverlayMode==='avggrade' && pSeg.length>=2){
-          gClimbs.appendChild(createEl('path',{d:pathFrom(pSeg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':3.4}));
+          gClimbs.appendChild(createEl('path',{d:pathSmoothFrom(pSeg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':3.4}));
         }
       } else if(isTour){
         if(state.climbOverlayMode==='avggrade' && overlayInfo.rectColor){
           gClimbs.appendChild(createEl('rect',{x:pxA,y:margin.t,width:pw,height:h,fill:overlayInfo.rectColor,'clip-path':`url(#${AREA_CLIP_ID})`}));
-          if(pSeg.length>=2) gClimbs.appendChild(createEl('path',{d:pathFrom(pSeg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':2.5}));
+          if(pSeg.length>=2) gClimbs.appendChild(createEl('path',{d:pathSmoothFrom(pSeg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':2.5}));
         } else {
           gClimbs.appendChild(createEl('rect',{x:pxA,y:margin.t,width:pw,height:h,fill:'rgba(202, 138, 4, 0.14)','clip-path':`url(#${AREA_CLIP_ID})`}));
         }
       } else if(isVuelta){
         const fillC = state.climbOverlayMode==='avggrade' ? overlayInfo.rectColor : hexToRgba(state.climbFillColor, 0.44);
         gClimbs.appendChild(createEl('rect',{x:pxA,y:margin.t,width:pw,height:h,fill:fillC,'clip-path':`url(#${AREA_CLIP_ID})`}));
+      } else if(isModern){
+        const fillC = state.climbOverlayMode==='avggrade' ? overlayInfo.rectColor : `url(#${MODERN_CLIMB_GRAD})`;
+        gClimbs.appendChild(createEl('rect',{x:pxA,y:margin.t,width:pw,height:h,fill:fillC,'clip-path':`url(#${AREA_CLIP_ID})`}));
+        if(pSeg.length>=2) gClimbs.appendChild(createEl('path',{d:pathSmoothFrom(pSeg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':3.4,'stroke-linecap':'round','stroke-linejoin':'round'}));
       } else {
         if(overlayInfo.rectColor){
           gClimbs.appendChild(createEl('rect',{x:pxA,y:margin.t,width:pw,height:h,fill:overlayInfo.rectColor,'clip-path':`url(#${AREA_CLIP_ID})`}));
-          if(pSeg.length>=2) gClimbs.appendChild(createEl('path',{d:pathFrom(pSeg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':3}));
+          if(pSeg.length>=2) gClimbs.appendChild(createEl('path',{d:pathSmoothFrom(pSeg,false),fill:'none',stroke:overlayInfo.lineColor,'stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
         }
       }
     }
@@ -7390,7 +8132,7 @@ function draw(){
       gClimbs.appendChild(createEl('rect',{x:spXA,y:margin.t,width:Math.max(0,spXB-spXA),height:h,fill:isVuelta?'#cbd5e1':'#dde3ea','fill-opacity':isVuelta?'0.52':'0.82','clip-path':`url(#${AREA_CLIP_ID})`}));
       gClimbs.appendChild(createEl('rect',{x:spXA,y:margin.t,width:Math.max(0,spXB-spXA),height:h,fill:`url(#${COBBLE_PAT_ID})`,'clip-path':`url(#${AREA_CLIP_ID})`}));
       if(spSeg.length>=2){
-        const dSeg=pathFrom(spSeg,false);
+        const dSeg=pathSmoothFrom(spSeg,false);
         const wOuter=(isTour || isVuelta) ? 1.8 : 3.2;
         const wInner=(isTour || isVuelta) ? 1.0 : 1.6;
         const dashCob=(isTour || isVuelta) ? '2.4 2.4' : '3 3';
@@ -7406,11 +8148,11 @@ function draw(){
     const isCob=(g.surface==='cobble');
     if(isCob){
       const xA=xScale.f(a.d), xB=xScale.f(b.d);
-      const seg=state.points.slice(g.startIdx,g.endIdx+1).map((p,idx)=>({x:xScale.f(p.d), y:yScale.f(visibleElevation(g.startIdx+idx))}));
+      const seg=segPtsForAbs(a.d, b.d);
       gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:isVuelta?'#cbd5e1':'#dde3ea','fill-opacity':isVuelta?'0.52':'0.82','clip-path':`url(#${AREA_CLIP_ID})`}));
       gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:Math.max(0,xB-xA),height:h,fill:`url(#${COBBLE_PAT_ID})`,'clip-path':`url(#${AREA_CLIP_ID})`}));
       if(seg.length>=2){
-        const dSeg=pathFrom(seg,false);
+        const dSeg=pathSmoothFrom(seg,false);
         const wOuter=(isTour || isVuelta) ? 1.8 : 3.2;
         const wInner=(isTour || isVuelta) ? 1.0 : 1.6;
         const dashCob=(isTour || isVuelta) ? '2.4 2.4' : '3 3';
@@ -7431,12 +8173,15 @@ function draw(){
     const seg=segPtsForAbs(dA, dB);
     if(isAlpes){
       gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:gw,height:h,fill:'rgba(245, 158, 11, 0.28)','clip-path':`url(#${AREA_CLIP_ID})`}));
-      if(seg.length>=2){ gGravel.appendChild(createEl('path',{d:pathFrom(seg,false),fill:'none',stroke:'#d97706','stroke-width':3,'stroke-dasharray':'4 3'})); }
+      if(seg.length>=2){ gGravel.appendChild(createEl('path',{d:pathSmoothFrom(seg,false),fill:'none',stroke:'#d97706','stroke-width':3,'stroke-dasharray':'4 3'})); }
     } else if(isVuelta){
       gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:gw,height:h,fill:'rgba(234, 179, 8, 0.56)','clip-path':`url(#${AREA_CLIP_ID})`}));
+    } else if(isModern){
+      gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:gw,height:h,fill:'rgba(245, 158, 11, 0.16)','clip-path':`url(#${AREA_CLIP_ID})`}));
+      if(seg.length>=2){ gGravel.appendChild(createEl('path',{d:pathSmoothFrom(seg,false),fill:'none',stroke:'#d97706','stroke-width':2.8,'stroke-dasharray':'5 3.5'})); }
     } else {
       gGravel.appendChild(createEl('rect',{x:xA,y:margin.t,width:gw,height:h,fill:hexToRgba(COLORS.gravel,isTour?0.24:0.18),'clip-path':`url(#${AREA_CLIP_ID})`}));
-      if(seg.length>=2){ gGravel.appendChild(createEl('path',{d:pathFrom(seg,false),fill:'none',stroke:COLORS.gravel,'stroke-width':2})); }
+      if(seg.length>=2){ gGravel.appendChild(createEl('path',{d:pathSmoothFrom(seg,false),fill:'none',stroke:COLORS.gravel,'stroke-width':2})); }
     }
   });
 
@@ -7458,7 +8203,7 @@ function draw(){
     }
     svg.appendChild(gAlpRoad);
   } else if(!state.noProfileLine){
-    svg.appendChild(createEl('path',{d:isGiro?dTopLine:dArea,fill:'none',stroke:state.lineColor,'stroke-width':isGiro?3.5:(isTour||isVuelta?1.8:3),'stroke-linejoin':'round','stroke-linecap':'round'}));
+    svg.appendChild(createEl('path',{d:(isGiro||isModern)?dTopLine:dArea,fill:'none',stroke:state.lineColor,'stroke-width':isGiro?3.5:(isModern?2.6:(isTour||isVuelta?1.8:3)),'stroke-linejoin':'round','stroke-linecap':'round'}));
   }
 
   // Tunnel portal icons on baseline
@@ -7491,7 +8236,7 @@ function draw(){
 
   // 5. Annotation guide helper
   function addAnnotationGuide(anchorX,sourceY,baselineX,labelY,key,opts={}){
-    const strokeCol=opts.stroke || (isAlpes?'#38bdf8':isGiro?'#64748b':isTour?'#475569':isVuelta?'#64748b':COLORS.guide);
+    const strokeCol=opts.stroke || (isAlpes?'#38bdf8':isModern?'#cbd5e1':isGiro?'#64748b':isTour?'#475569':isVuelta?'#64748b':COLORS.guide);
     const gBaseY=(opts.baseY!=null)?opts.baseY:yBase;
     const attrs={
       'data-annotation-guide':key,'data-guide-anchor-x':anchorX,'data-guide-base-y':gBaseY,'data-guide-source-y':sourceY,
@@ -7558,6 +8303,7 @@ function draw(){
   let vueltaSummitFinishInfo=null;
   let alpesSummitFinishInfo=null;
   let classicSummitFinishInfo=null;
+  let modernSummitFinishInfo=null;
 
   // 7. Climb labels, summit dots, badges & bottom markers
   state.climbs.forEach((c,i)=>{
@@ -7758,6 +8504,38 @@ function draw(){
         }catch(_){}
       });
       bottomMarkers.push({x, d:b.d, label:formatVueltaKm(b.d/1000), bold:true, prio:3});
+    } else if(isModern){
+      if(isSummitFinish){
+        modernSummitFinishInfo={ lenKm:(len/1000).toFixed(1), avgPct:avgPct.toFixed(1), tier:kom?kom.tier:'', hasKom:!!kom, paveTag };
+        return;
+      }
+      const yCurve=yScale.f(sampleVisualEleAtD(b.d));
+      const labelY=(Math.max(margin.t+16, yCurve-18) - (c.offsetY||0));
+      const labelX=(x-3)+(c.offsetX||0);
+      const pivotX=x+(c.offsetX||0);
+      addAnnotationGuide(x,yCurve,pivotX,labelY+4,`c${i}`,{stroke:state.climbColor||'#f43f5e',width:1.15,opacity:0.75,manualOverride:!!c.manualPos && Math.abs(c.offsetX||0)>0.5});
+      gBadges.appendChild(createEl('circle',{cx:x,cy:yCurve,r:4.0,fill:'#ffffff',stroke:state.climbColor||'#f43f5e','stroke-width':'2.2'}));
+      const grp=createEl('g',{'data-auto-label':`c${i}`,'data-label-anchor-x':x,'data-label-anchor-y':labelY+4,'data-label-source-y':yCurve,'data-label-pivot-x':pivotX});
+      const text=createEl('text',{x:labelX,y:labelY,fill:'#0f172a','font-size':'13','data-col-text':'1',transform:`rotate(-90 ${labelX} ${labelY})`});
+      if(hasName){
+        const t1=document.createElementNS(NS,'tspan'); t1.setAttribute('font-family','Montserrat, Inter, sans-serif'); t1.setAttribute('font-weight','800'); t1.setAttribute('x',labelX); t1.setAttribute('y',labelY); t1.setAttribute('style','fill:#0f172a !important'); t1.textContent=dispName; text.appendChild(t1);
+        const t2=document.createElementNS(NS,'tspan'); t2.setAttribute('font-family','Inter, sans-serif'); t2.setAttribute('font-weight','600'); t2.setAttribute('font-size','10.5'); t2.setAttribute('x',labelX); t2.setAttribute('dy',13.5); t2.setAttribute('style','fill:#64748b !important'); t2.textContent=`${(len/1000).toFixed(1)} km · ${avgPct.toFixed(1)}% · ${Math.round(b.ele)} m${paveTag}`; text.appendChild(t2);
+      } else {
+        const t2=document.createElementNS(NS,'tspan'); t2.setAttribute('font-family','Inter, sans-serif'); t2.setAttribute('font-weight','700'); t2.setAttribute('font-size','11'); t2.setAttribute('x',labelX); t2.setAttribute('y',labelY); t2.setAttribute('style',`fill:${state.climbColor||'#f43f5e'} !important`); t2.textContent=`${(len/1000).toFixed(1)} km · ${avgPct.toFixed(1)}%${paveTag}`; text.appendChild(t2);
+      }
+      grp.appendChild(text);
+      annotationLayer.appendChild(grp);
+      if(kom && state.showKom){
+        postMeasureCallbacks.push(()=>{
+          try{
+            const tb=svgBoxForElement(text);
+            const cx=tb ? (tb.x + tb.w/2) : pivotX;
+            const by=tb ? Math.max(15, tb.y - 14) : Math.max(15, labelY - 90);
+            grp.appendChild(drawModernKomPill(cx, by, kom.tier));
+          }catch(_){}
+        });
+      }
+      bottomMarkers.push({x, d:b.d, label:(b.d/1000).toFixed(1), bold:true, prio:3});
     } else {
       if(kom && state.showKom){ gBadges.appendChild(drawKomBadge(x, yBase, kom.tier)); }
       if(isSummitFinish){
@@ -7886,6 +8664,30 @@ function draw(){
         annotationLayer.appendChild(text);
         bottomMarkers.push({x, d:pt.d, label:formatVueltaKm(pt.d/1000), bold:false, prio:1});
       }
+    } else if(isModern){
+      const yCurve=yScale.f(sampleVisualEleAtD(pt.d));
+      const labelX=(x+3.5)+(p.offsetX||0);
+      const pivotX=x+(p.offsetX||0);
+      const labelY=(Math.max(margin.t+14, yCurve-18) - (p.offsetY||0));
+      addAnnotationGuide(x,yCurve,pivotX,labelY+4,`p${i}`,{stroke:k?'#475569':'#cbd5e1',width:k?1.15:0.9,dashed:!k,manualOverride:!!p.manualPos && Math.abs(p.offsetX||0)>0.5});
+      gBadges.appendChild(createEl('circle',{cx:x,cy:yCurve,r:k?3.6:2.6,fill:'#ffffff',stroke:k?'#0f172a':'#94a3b8','stroke-width':'1.8'}));
+      const grp=createEl('g',{'data-auto-label':`p${i}`,'data-label-anchor-x':x,'data-label-anchor-y':labelY+4,'data-label-source-y':yCurve,'data-label-pivot-x':pivotX});
+      const text=createEl('text',{x:labelX,y:labelY,'font-size':k?'12.5':'11.5','text-anchor':'start','data-col-text':'1',transform:`rotate(-90 ${labelX} ${labelY})`,style:k?'fill:#0f172a !important':'fill:#475569 !important'});
+      const tN=document.createElementNS(NS,'tspan'); tN.setAttribute('font-family','Inter, sans-serif'); tN.setAttribute('font-weight',k?'700':'600'); tN.textContent=disp; text.appendChild(tN);
+      const tE=document.createElementNS(NS,'tspan'); tE.setAttribute('font-family','Inter, sans-serif'); tE.setAttribute('font-weight','400'); tE.setAttribute('style','fill:#94a3b8 !important'); tE.textContent=` · ${ele}m`; text.appendChild(tE);
+      grp.appendChild(text);
+      annotationLayer.appendChild(grp);
+      if(state.showSprint && k){
+        postMeasureCallbacks.push(()=>{
+          try{
+            const tb=svgBoxForElement(text);
+            const cx=tb ? (tb.x + tb.w/2) : pivotX;
+            const by=tb ? Math.max(15, tb.y - 13) : Math.max(15, labelY - 75);
+            grp.appendChild(drawModernPoiPill(cx, by, k.type));
+          }catch(_){}
+        });
+      }
+      bottomMarkers.push({x, d:pt.d, label:(pt.d/1000).toFixed(1), bold:!!k, prio:k?2:1});
     } else {
       const labelX=x+(p.offsetX||0);
       const labelY=(Math.max(margin.t+10,yEnd-10) - (p.offsetY||0));
@@ -8003,7 +8805,23 @@ function draw(){
       const tx=createEl('text',{x:m.x,y:yBase+23,'text-anchor':'middle','font-family':VUELTA_DISPLAY_FONT,'font-weight':'700','font-size':'14.5',style:'fill:#111827 !important'});
       tx.textContent=m.label; gTicks.appendChild(tx);
     }
+  } else if(isModern){
+    gTicks.appendChild(createEl('line',{x1:margin.l,y1:yBase,x2:margin.l+w,y2:yBase,stroke:'#0f172a','stroke-width':1.6}));
+    for(let km=firstTick; km<=Math.min(lastWhole, Math.ceil(vEndKm/step)*step); km+=step){
+      const x=xScale.f(km*1000); if(x>xMax-28 || x<margin.l-1) continue;
+      gTicks.appendChild(createEl('line',{x1:x,y1:yBase,x2:x,y2:yBase+6,stroke:'#94a3b8','stroke-width':1.1}));
+      const tKm=createEl('text',{x:x,y:yBase+20,'text-anchor':'middle','font-family':'Inter, sans-serif','font-weight':'600','font-size':'11',style:'fill:#64748b !important'});
+      tKm.textContent=`${km}`; gTicks.appendChild(tKm);
+    }
+    const totStr=`${dMaxKm.toFixed(1)} km`;
+    const pillW=Math.max(54, totStr.length*6.8+14);
+    const pillX=Math.min(1280 - pillW - 6, xMax - pillW/2);
+    gTicks.appendChild(createEl('rect',{x:pillX.toFixed(1),y:(yBase+6).toFixed(1),width:pillW.toFixed(1),height:'20',rx:'6',fill:'#0f172a'}));
+    const tTot=createEl('text',{x:(pillX+pillW/2).toFixed(1),y:(yBase+19.5).toFixed(1),'text-anchor':'middle','font-family':'Inter, sans-serif','font-weight':'700','font-size':'11',class:'modern-badge-white',style:'fill:#ffffff !important'});
+    tTot.textContent=totStr;
+    gTicks.appendChild(tTot);
   }
+  drawAdminTerritoryBand(gTicks, tpl, margin, w, yBase, xScale, viewStart, viewEnd);
   svg.appendChild(gTicks);
   svg.appendChild(gBadges);
 
@@ -8245,6 +9063,43 @@ function draw(){
     gF.appendChild(tF);
     gTop.appendChild(gF);
     svg.appendChild(gTop);
+  } else if(isModern){
+    const yStartHead = Math.max(14, 34 - state.startOffset);
+    const yFinishHead = Math.max(14, 34 - state.finishOffset);
+    const stageGain = getCachedStageGain();
+
+    const gS = createEl('g', {'data-endpoint-label':'start','data-name-y':yStartHead,'pointer-events':'visiblePainted'});
+    const gSObs = createEl('g', {'data-endpoint-obstacle':'1'});
+    gSObs.appendChild(createEl('circle', {cx:(margin.l + 6).toFixed(1), cy:(yStartHead + 2).toFixed(1), r:'5', fill:'#10b981'}));
+    const tS = createEl('text', {x:(margin.l + 17).toFixed(1), y:(yStartHead + 7).toFixed(1), 'text-anchor':'start', 'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'18', style:'fill:#0f172a !important'});
+    tS.textContent = sTxt;
+    const tSAlt = createEl('text', {x:(margin.l + 17).toFixed(1), y:(yStartHead + 22).toFixed(1), 'text-anchor':'start', 'font-family':'Inter, sans-serif', 'font-weight':'600', 'font-size':'11.5', style:'fill:#64748b !important'});
+    tSAlt.textContent = `START · ${Math.round(state.points[0].ele)} m`;
+    gSObs.append(tS, tSAlt);
+    gS.appendChild(gSObs);
+    gTop.appendChild(gS);
+
+    const xFin = margin.l + w;
+    const gF = createEl('g', {'data-endpoint-label':'finish','data-name-y':yFinishHead,'pointer-events':'visiblePainted'});
+    const gFObs = createEl('g', {'data-endpoint-obstacle':'1'});
+    gFObs.appendChild(createEl('circle', {cx:(xFin - 6).toFixed(1), cy:(yFinishHead + 2).toFixed(1), r:'5', fill:'#f43f5e'}));
+    const tF = createEl('text', {x:(xFin - 17).toFixed(1), y:(yFinishHead + 7).toFixed(1), 'text-anchor':'end', 'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'18', style:'fill:#0f172a !important'});
+    tF.textContent = fTxt;
+    const fSubTxt = modernSummitFinishInfo
+      ? `${modernSummitFinishInfo.lenKm} km @ ${modernSummitFinishInfo.avgPct}% · ${Math.round(state.points[state.points.length-1].ele)} m · +${formatSpaceNum(stageGain)} m D+`
+      : `FINISH · ${Math.round(state.points[state.points.length-1].ele)} m · +${formatSpaceNum(stageGain)} m D+`;
+    const tFAlt = createEl('text', {x:(xFin - 17).toFixed(1), y:(yFinishHead + 22).toFixed(1), 'text-anchor':'end', 'font-family':'Inter, sans-serif', 'font-weight':'600', 'font-size':'11.5', style:'fill:#64748b !important'});
+    tFAlt.textContent = fSubTxt;
+    gFObs.append(tF, tFAlt);
+    gF.appendChild(gFObs);
+    gTop.appendChild(gF);
+    svg.appendChild(gTop);
+    if(modernSummitFinishInfo && modernSummitFinishInfo.hasKom && state.showKom){
+      try{
+        const tl = tF.getComputedTextLength();
+        gFObs.appendChild(drawModernKomPill(Math.max(margin.l + 180, xFin - 17 - tl - 22), yFinishHead + 1, modernSummitFinishInfo.tier));
+      }catch(_){}
+    }
   } else {
     function addEndpointLabel(name,alt,x,y,anchor,which){
       if(x<margin.l||x>margin.l+w) return;
@@ -8332,7 +9187,7 @@ function loadPointsIntoPaint(rawPts, namedWaypoints=[], projectName='elevation',
     state.tunnels=[]; state.climbs=[]; state.pois=[]; state.gravels=[];
   }
 
-  state.hoverIndex=null; state.profileElevations=[]; state.metricElevations=[];
+  state.hoverIndex=null; state.profileElevations=[]; state.visualProfile=null; state.metricElevations=[]; state.adminRegions=[]; state.adminProvinces=[]; state.adminTrackKey='';
   state.viewStart=0; state.viewEnd=pts[pts.length-1].d;
   state.namedWaypoints=namedWaypoints||[];
   state.projectName=(projectName||'elevation').trim()||'elevation';
@@ -8348,6 +9203,7 @@ function loadPointsIntoPaint(rawPts, namedWaypoints=[], projectName='elevation',
   if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); renderDetectedLoops(); }
   draw();
   if(!opts.skipAutoLabel) autofillEndpointLabels();
+  if(state.regionMode && state.regionMode !== 'none' && !opts.skipUi) ensureAdminBoundariesForCurrentTrack(false);
   if(!opts.skipUi) window.SculptEnv?.onClimbsChanged?.();
   return { totalOld, kept, preservedLoops, preservedLaps };
 }
@@ -8392,6 +9248,9 @@ baselinePadInput.addEventListener('input', ()=>{ const v=parseFloat(baselinePadI
 vExagInput.addEventListener('input', ()=>{ let v=parseFloat(vExagInput.value); if(!Number.isFinite(v)) v=0.5; v=Math.min(1, Math.max(0.1, v)); state.vExag=v; vExagOut.textContent='× '+state.vExag.toFixed(2); state.points.length&&draw(); });
 smoothInput.addEventListener('input', ()=>{ if(!state.points.length) return; recomputePaintSmoothing(); draw(); });
 document.querySelectorAll('#templateBar .tpl-btn').forEach(btn=>btn.addEventListener('click',()=>applyTemplate(btn.dataset.tpl,true)));
+document.querySelectorAll('#regionModeBar .cse-seg-btn').forEach(btn=>btn.addEventListener('click',()=>setRegionMode(btn.dataset.rmode)));
+document.getElementById('regionRefreshBtn')?.addEventListener('click',()=>ensureAdminBoundariesForCurrentTrack(true));
+syncRegionModeButtons();
 fillColorInput.addEventListener('input', ()=>{ state.fillColor=fillColorInput.value; state.points.length&&draw(); });
 lineColorInput.addEventListener('input', ()=>{ state.lineColor=lineColorInput.value; state.points.length&&draw(); });
 noProfileFillInput.addEventListener('change',()=>{state.noProfileFill=noProfileFillInput.checked;state.points.length&&draw();});
@@ -8458,7 +9317,7 @@ function showCrosshairAtIndex(idx,followChart=false,followMap=false,magnetInfo=n
   state.hoverIndex=idx;
   if(followChart) revealIndexInChart(idx);
   ensureGuide();
-  const sc=getScales(),p=state.points[idx],x=sc.xScale.f(p.d),y=sc.profileY(x, visibleElevation(idx));
+  const sc=getScales(),p=state.points[idx],x=sc.xScale.f(p.d),y=sc.profileY(x, sampleVisualEleAtD(p.d));
   guideGroup.innerHTML='';
 
   // Show temporary climb/segment start pin while choosing the endpoint
@@ -9882,7 +10741,7 @@ function currentSvgNode(extraStyle=''){
   clone.setAttribute('xmlns',NS); clone.setAttribute('xmlns:xlink',XLINK);
   clone.setAttribute('width','1280'); clone.setAttribute('height','520');
   const styleEl=document.createElementNS(NS,'style');
-  styleEl.textContent=extraStyle+"\n"+`text{fill:${COLORS.text}} g.badge text{fill:#fff !important} g.giro-kom text{fill:#1d4ed8 !important} g.alpes-badge-white text{fill:#ffffff !important} g.vuelta-badge-dark text{fill:#111827 !important} text.tdf-km{fill:#fde017 !important} text.giro-muted{fill:#64748b !important}`;
+  styleEl.textContent=extraStyle+"\n"+`text{fill:${COLORS.text}} g.badge text{fill:#fff !important} g.giro-kom text{fill:#1d4ed8 !important} g.alpes-badge-white text{fill:#ffffff !important} g.modern-badge-white text{fill:#ffffff !important} text.modern-badge-white{fill:#ffffff !important} g.vuelta-badge-dark text{fill:#111827 !important} text.tdf-km{fill:#fde017 !important} text.giro-muted{fill:#64748b !important}`;
   clone.insertBefore(styleEl, clone.firstChild);
   return clone;
 }
@@ -9890,30 +10749,7 @@ async function inlineKomImages(svgEl){ const images=[...svgEl.querySelectorAll('
 function serializeSvg(el){ return new XMLSerializer().serializeToString(el); }
 function download(name, url){ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
 function exportName(ext){ const base=(state.projectName||'elevation').toString().trim()||'elevation'; return `${base}.${ext}`; }
-async function renderCurrentPaintToPngBlob(css){
-  const node=currentSvgNode(css);
-  await inlineKomImages(node);
-  const svgStr=serializeSvg(node);
-  let img=null;
-  try{
-    img=await loadSvgImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgStr));
-  }catch(_){
-    const blob=new Blob([svgStr],{type:'image/svg+xml;charset=utf-8'});
-    const bUrl=URL.createObjectURL(blob);
-    try{ img=await loadSvgImage(bUrl); } finally { URL.revokeObjectURL(bUrl); }
-  }
-  const vb=svg.viewBox.baseVal;
-  const wOut=(vb && vb.width)?vb.width:1280;
-  const hOut=(vb && vb.height)?vb.height:520;
-  const scale=2;
-  const canvas=document.createElement('canvas');
-  canvas.width=wOut*scale; canvas.height=hOut*scale;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#ffffff';
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  return await new Promise(res=>canvas.toBlob(res,'image/png'));
-}
+
 async function renderCurrentPaintToSvgStr(css){
   const node=currentSvgNode(css);
   await inlineKomImages(node);
@@ -9980,8 +10816,17 @@ async function renderCurrentPaintToPngBlob(css){
   ctx.fillStyle='#ffffff';
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  const pngBlob=await new Promise(res=>canvas.toBlob(res,'image/png'));
-  return { pngBlob, dataUrlFallback: pngBlob ? null : canvas.toDataURL('image/png') };
+  let pngBlob=await new Promise(res=>canvas.toBlob(res,'image/png'));
+  if(!pngBlob){
+    try{
+      const dataUrl=canvas.toDataURL('image/png');
+      const bin=atob(dataUrl.split(',')[1] || '');
+      const u8=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      pngBlob=new Blob([u8],{type:'image/png'});
+    }catch(_){ pngBlob=null; }
+  }
+  return pngBlob;
 }
 
 exportPngBtn.addEventListener('click', async ()=>{
@@ -9989,13 +10834,11 @@ exportPngBtn.addEventListener('click', async ()=>{
   try{
     if(document.fonts?.ready) await document.fonts.ready;
     const css=await buildEmbeddedFontCSS();
-    const { pngBlob, dataUrlFallback }=await renderCurrentPaintToPngBlob(css);
+    const pngBlob=await renderCurrentPaintToPngBlob(css);
     if(pngBlob){
       const pngUrl=URL.createObjectURL(pngBlob);
       download(exportName('png'), pngUrl);
       setTimeout(()=>URL.revokeObjectURL(pngUrl), 4000);
-    } else if(dataUrlFallback){
-      download(exportName('png'), dataUrlFallback);
     }
   }catch(e){ alert('PNG export failed.'); }
 });
@@ -10029,7 +10872,7 @@ async function savePackPng(triggerBtn){
     const usedNames=new Set();
 
     // 1. PAINT stage elevation profile PNG (2x)
-    const { pngBlob } = await renderCurrentPaintToPngBlob(css);
+    const pngBlob = await renderCurrentPaintToPngBlob(css);
     if(pngBlob){
       const elevName=`00-${rawBase}-altimetria.png`;
       usedNames.add(elevName);
@@ -10223,9 +11066,11 @@ function onMapContextMenu(e){
 /* Presets */
 const PRESET_KEY='se_presets_v1';
 function readPresets(){ try{ return JSON.parse(localStorage.getItem(PRESET_KEY)||'{}'); }catch(_){ return {}; } }
-function writePresets(obj){ try{ localStorage.setItem(PRESET_KEY, JSON.stringify(obj)); }catch(_){} }
-function presetFromState(){ return { template: state.template||'classic', vExag: state.vExag, yStep: parseInt(yStepSel.value,10)||100, baselinePad: Math.max(0, parseFloat(baselinePadInput.value)||0), smoothing: parseFloat(smoothInput.value)||0, tick: parseInt(tickInput.value,10)||10, fillColor: fillColorInput.value, lineColor: lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbColor: climbColorInput.value, climbFillColor: climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOffset: parseFloat(startOffInput.value)||0, finishOffset: parseFloat(finishOffInput.value)||0 }; }
-function applyPreset(p){ if(!p) return; state.template=normalizeTemplateKey(p.template); syncTemplateButtons(); vExagInput.value=p.vExag; state.vExag=p.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.yStep); state.yStep=p.yStep; const bp=Number.isFinite(p.baselinePad)?Math.max(0,p.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=p.smoothing; tickInput.value=p.tick; fillColorInput.value=p.fillColor; lineColorInput.value=p.lineColor; climbColorInput.value=p.climbColor; climbFillColorInput.value=p.climbFillColor || '#15a34a'; climbOverlayModeSel.value=((p.climbOverlayMode==='avggrade'||p.climbOverlayMode==='solid')?p.climbOverlayMode:'solid'); startOffInput.value=p.startOffset; finishOffInput.value=p.finishOffset; state.fillColor=p.fillColor; state.lineColor=p.lineColor; state.noProfileFill=!!p.noProfileFill; state.noProfileLine=!!p.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=p.climbColor; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=p.startOffset; state.finishOffset=p.finishOffset; recomputePaintSmoothing(); draw(); }
+function writePresets(obj){
+  try{ localStorage.setItem(PRESET_KEY, JSON.stringify(obj)); }catch(_){}
+}
+function presetFromState(){ return { template: state.template||'classic', regionMode: state.regionMode||'none', vExag: state.vExag, yStep: parseInt(yStepSel.value,10)||100, baselinePad: Math.max(0, parseFloat(baselinePadInput.value)||0), smoothing: parseFloat(smoothInput.value)||0, tick: parseInt(tickInput.value,10)||10, fillColor: fillColorInput.value, lineColor: lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbColor: climbColorInput.value, climbFillColor: climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOffset: parseFloat(startOffInput.value)||0, finishOffset: parseFloat(finishOffInput.value)||0 }; }
+function applyPreset(p){ if(!p) return; state.template=normalizeTemplateKey(p.template); syncTemplateButtons(); if(p.regionMode){ state.regionMode=(p.regionMode==='regions'||p.regionMode==='provinces')?p.regionMode:'none'; syncRegionModeButtons(); } vExagInput.value=p.vExag; state.vExag=p.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.yStep); state.yStep=p.yStep; const bp=Number.isFinite(p.baselinePad)?Math.max(0,p.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=p.smoothing; tickInput.value=p.tick; fillColorInput.value=p.fillColor; lineColorInput.value=p.lineColor; climbColorInput.value=p.climbColor; climbFillColorInput.value=p.climbFillColor || '#15a34a'; climbOverlayModeSel.value=((p.climbOverlayMode==='avggrade'||p.climbOverlayMode==='solid')?p.climbOverlayMode:'solid'); startOffInput.value=p.startOffset; finishOffInput.value=p.finishOffset; state.fillColor=p.fillColor; state.lineColor=p.lineColor; state.noProfileFill=!!p.noProfileFill; state.noProfileLine=!!p.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=p.climbColor; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=p.startOffset; state.finishOffset=p.finishOffset; recomputePaintSmoothing(); draw(); }
 function refreshPresetList(){ const all=readPresets(); const names=Object.keys(all).sort(); presetSelect.innerHTML=''; names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; presetSelect.appendChild(o); }); }
 savePresetBtn.addEventListener('click',()=>{ const name=(presetNameInput.value||'Preset').trim(); if(!name) return; const all=readPresets(); all[name]=presetFromState(); writePresets(all); refreshPresetList(); if(!Array.from(presetSelect.options).some(o=>o.value===name)){ const o=document.createElement('option'); o.value=name; o.textContent=name; presetSelect.appendChild(o); } presetSelect.value=name; });
 loadPresetBtn.addEventListener('click',()=>{ const name=presetSelect.value; const all=readPresets(); applyPreset(all[name]); });
@@ -10233,8 +11078,8 @@ deletePresetBtn.addEventListener('click',()=>{ const name=presetSelect.value; if
 refreshPresetList();
 
 /* JSON I/O */
-function projectState(){ return { meta:{version:'2.5.1', name: state.projectName}, points:state.points, loopSpecs:state.loopSpecs||[], climbs:state.climbs, pois:state.pois, gravels:state.gravels, tunnels:state.tunnels, labels:{start:startLabel.value, finish:finishLabel.value}, settings:{ template:state.template||'classic', vExag:state.vExag, yStep:parseInt(yStepSel.value,10), baselinePad:Math.max(0, Number.isFinite(state.baselinePad)?state.baselinePad:100), smooth:parseFloat(smoothInput.value)||0, tick:parseInt(tickInput.value,10)||10, fill:fillColorInput.value, line:lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbLine:climbColorInput.value, climbFill:climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOff:parseFloat(startOffInput.value)||0, finishOff:parseFloat(finishOffInput.value)||0, showKom:true, showSprint:true } }; }
-function applyProject(p, opts={}){ if(!p||!p.points) return; state.points=p.points; state.loopSpecs=Array.isArray(p.loopSpecs)?JSON.parse(JSON.stringify(p.loopSpecs)):[]; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=(p.settings && Number.isFinite(p.settings.smooth))?p.settings.smooth:0; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; recomputePaintSmoothing(); state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); state.metricElevations=[]; setButtonsEnabled(true); if(!opts.skipUndo) resetUndo(); if(!opts.skipMap) buildMap(); if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); renderDetectedLoops(); } draw(); }
+function projectState(){ return { meta:{version:'2.7.1', name: state.projectName}, points:state.points, loopSpecs:state.loopSpecs||[], climbs:state.climbs, pois:state.pois, gravels:state.gravels, tunnels:state.tunnels, adminRegions:state.adminRegions||[], adminProvinces:state.adminProvinces||[], adminTrackKey:state.adminTrackKey||'', labels:{start:startLabel.value, finish:finishLabel.value}, settings:{ template:state.template||'classic', regionMode:state.regionMode||'none', vExag:state.vExag, yStep:parseInt(yStepSel.value,10), baselinePad:Math.max(0, Number.isFinite(state.baselinePad)?state.baselinePad:100), smooth:parseFloat(smoothInput.value)||0, tick:parseInt(tickInput.value,10)||10, fill:fillColorInput.value, line:lineColorInput.value, noProfileFill:state.noProfileFill, noProfileLine:state.noProfileLine, climbLine:climbColorInput.value, climbFill:climbFillColorInput.value, climbOverlayMode: state.climbOverlayMode||'solid', startOff:parseFloat(startOffInput.value)||0, finishOff:parseFloat(finishOffInput.value)||0, showKom:true, showSprint:true } }; }
+function applyProject(p, opts={}){ if(!p||!p.points) return; state.points=p.points; state.loopSpecs=Array.isArray(p.loopSpecs)?JSON.parse(JSON.stringify(p.loopSpecs)):[]; state.climbs=p.climbs||[]; state.pois=p.pois||[]; state.gravels=p.gravels||[]; state.tunnels=(p.tunnels||[]).filter(t=>Number.isInteger(t.startIdx)&&Number.isInteger(t.endIdx)&&t.startIdx>=0&&t.endIdx<state.points.length&&t.endIdx>t.startIdx); state.hoverIndex=null; state.profileElevations=[]; state.visualProfile=null; state.adminRegions=Array.isArray(p.adminRegions)?p.adminRegions:[]; state.adminProvinces=Array.isArray(p.adminProvinces)?p.adminProvinces:[]; state.adminTrackKey=p.adminTrackKey||''; state.regionMode=(p.settings?.regionMode==='regions'||p.settings?.regionMode==='provinces')?p.settings.regionMode:'none'; syncRegionModeButtons(); startLabel.value=p.labels?.start||'START'; finishLabel.value=p.labels?.finish||'FINISH'; state.template=normalizeTemplateKey(p.settings?.template); syncTemplateButtons(); state.vExag=p.settings?.vExag||state.vExag; vExagInput.value=state.vExag; vExagOut.textContent='× '+state.vExag.toFixed(2); yStepSel.value=String(p.settings?.yStep||100); state.yStep=parseInt(yStepSel.value,10)||100; const bp=(p.settings && Number.isFinite(p.settings.baselinePad))?Math.max(0,p.settings.baselinePad):100; baselinePadInput.value=String(bp); state.baselinePad=bp; smoothInput.value=(p.settings && Number.isFinite(p.settings.smooth))?p.settings.smooth:0; tickInput.value=p.settings?.tick||10; fillColorInput.value=p.settings?.fill||state.fillColor; lineColorInput.value=p.settings?.line||state.lineColor; climbColorInput.value=p.settings?.climbLine||state.climbColor; climbFillColorInput.value=p.settings?.climbFill||state.climbFillColor; climbOverlayModeSel.value=((p.settings?.climbOverlayMode==='avggrade'||p.settings?.climbOverlayMode==='solid')?p.settings?.climbOverlayMode:(state.climbOverlayMode||'solid')); startOffInput.value=p.settings?.startOff||0; finishOffInput.value=p.settings?.finishOff||0; state.fillColor=fillColorInput.value; state.lineColor=lineColorInput.value; state.noProfileFill=!!p.settings?.noProfileFill; state.noProfileLine=!!p.settings?.noProfileLine; noProfileFillInput.checked=state.noProfileFill; noProfileLineInput.checked=state.noProfileLine; state.climbColor=climbColorInput.value; state.climbFillColor=climbFillColorInput.value; state.climbOverlayMode=climbOverlayModeSel.value; state.startOffset=parseFloat(startOffInput.value)||0; state.finishOffset=parseFloat(finishOffInput.value)||0; recomputePaintSmoothing(); state.viewStart=0; state.viewEnd=state.points[state.points.length-1].d; state.projectName = (p.meta && (p.meta.name||p.meta.projectName)) ? (p.meta.name||p.meta.projectName) : 'elevation'; sortSegArr(state.climbs); sortSegArr(state.gravels); sortSegArr(state.tunnels); sortPoiArr(state.pois); ensureAllMarkerGeo(state.points); state.metricElevations=[]; setButtonsEnabled(true); if(!opts.skipUndo) resetUndo(); if(!opts.skipMap) buildMap(); if(!opts.skipUi){ renderClimbList(); renderPoiList(); renderGravelList(); renderTunnelList(); updateLoopActiveUi(); renderDetectedLoops(); } draw(); }
 exportJsonBtn.addEventListener('click',()=>{
   if(!state.points.length){
     syncDrawToPaintIfNeeded({ force:true, silent:true });
@@ -10289,10 +11134,16 @@ exportJsonBtn.addEventListener('click',()=>{
         const text = await file.text();
         const data = JSON.parse(text);
         if(data && (data.type === 'se_archive_bundle' || data.type === 'se_tour_bundle' || data.type === 'se_track_record')){
-          if(data.type === 'se_track_record' && data.track && activeEnv === 'paint'){
-            await window.TrackArchive?.loadRecordInPaint(data.track);
+          if(data.type === 'se_track_record' && data.track){
+            await window.TrackArchive?.importJsonObject(data);
+            if(activeEnv === 'draw'){
+              await window.TrackArchive?.loadRecordInDraw(data.track);
+            } else if(activeEnv !== 'archive'){
+              await window.TrackArchive?.loadRecordInPaint(data.track);
+            }
           } else {
             await window.TrackArchive?.importJsonObject(data);
+            if(activeEnv !== 'archive') switchEnv('archive', { skipAutoSync: true });
           }
         } else {
           applyProject(data);
@@ -10348,6 +11199,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 /* ==================== DRAW ENVIRONMENT MODULE ==================== */
 (function(){
   const KEY_GMAPS = 'se_gmaps_embed_key';
+  const KEY_SV_MODE = 'se_sv_mode_v1';
   const BROUTER_ENDPOINTS = [
     'https://brouter.de/brouter',
     'https://brouter.m11n.de/brouter'
@@ -10369,7 +11221,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     elevViewEnd: null,      // { a, b } indices into dState.track
     prependMode: false,   // true = traccia a ritroso prima della partenza (A)
     pegmanPickMode: false,
-    pegman: { lat:null, lon:null, heading:0, active:false }
+    pegman: { lat:null, lon:null, heading:0, active:false, panoId:null }
   };
 
   let dMap = null, dBaseLayer = null, dRouteShadow = null, dRouteCasing = null, dRouteLine = null, dPendingLayer = null, dSurfaceLayer = null, dSectorHoverLine = null, dRouteHit = null, dSelLine = null;
@@ -10420,7 +11272,9 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   let svCovLayer = null, svCovActive = false, svCovUseFallback = false;
   let gravelGridLayer = null, gravelGridActive = false;
   let cobbleMvtLayer = null, cobbleGridActive = false;
-  let preferredBrouterIdx = 0;
+  let preferredBrouterIdx = Math.floor(Math.random() * BROUTER_ENDPOINTS.length);
+  const routeSegCache = new Map();
+  const ROUTE_SEG_CACHE_MAX = 120;
   let surfaceEnrichTimer = null, surfaceEnrichGen = 0, surfaceEnrichBusy = false;
   let slopeComputed = null, slopeMinPct = 0;
   let statusToastTimer = null;
@@ -10486,10 +11340,21 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const elSvBody = document.getElementById('svBody');
   const elSvCoords = document.getElementById('svCoords');
   const elSvGmapsKey = document.getElementById('svGmapsKey');
+  const elSvOpenModeSel = document.getElementById('svOpenModeSel');
 
   function getGmapsKey(){ try{ return (localStorage.getItem(KEY_GMAPS)||'').trim(); }catch(_){ return ''; } }
   function saveGmapsKey(v){ try{ if(v) localStorage.setItem(KEY_GMAPS,v); else localStorage.removeItem(KEY_GMAPS); }catch(_){} }
+  function getSvOpenMode(){
+    try{
+      const m = localStorage.getItem(KEY_SV_MODE);
+      return (m === 'popup' || m === 'panel') ? m : 'panel';
+    }catch(_){ return 'panel'; }
+  }
+  function saveSvOpenMode(v){
+    try{ localStorage.setItem(KEY_SV_MODE, v === 'popup' ? 'popup' : 'panel'); }catch(_){}
+  }
   elSvGmapsKey.value = getGmapsKey();
+  if(elSvOpenModeSel) elSvOpenModeSel.value = getSvOpenMode();
 
   function setStatus(msg){
     clearTimeout(statusToastTimer);
@@ -11011,6 +11876,30 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
     const isCar = profile.startsWith('car-');
     const avoidMw = isCar ? (opts.avoidMotorways !== undefined ? !!opts.avoidMotorways : !!dState.avoidMotorways) : false;
+    const segCacheKey = `${a.lat.toFixed(5)},${a.lon.toFixed(5)}|${b.lat.toFixed(5)},${b.lon.toFixed(5)}|${profile}|${avoidMw?1:0}`;
+    if(routeSegCache.has(segCacheKey)){
+      const cachedSeg = routeSegCache.get(segCacheKey);
+      routeSegCache.delete(segCacheKey);
+      routeSegCache.set(segCacheKey, cachedSeg);
+      const clonePts = cachedSeg.map(p=>({ ...p }));
+      clonePts._profile = cachedSeg._profile;
+      clonePts._avoidMotorways = cachedSeg._avoidMotorways;
+      if(cachedSeg._hasBrouterTags) clonePts._hasBrouterTags = true;
+      return clonePts;
+    }
+    const storeSegCache = (pts)=>{
+      if(!pts || pts.length < 2 || pts._isFallbackDirect) return pts;
+      const snap = pts.map(p=>({ ...p }));
+      snap._profile = pts._profile;
+      snap._avoidMotorways = pts._avoidMotorways;
+      if(pts._hasBrouterTags) snap._hasBrouterTags = true;
+      if(routeSegCache.size >= ROUTE_SEG_CACHE_MAX){
+        const oldest = routeSegCache.keys().next().value;
+        routeSegCache.delete(oldest);
+      }
+      routeSegCache.set(segCacheKey, snap);
+      return pts;
+    };
     const lonlats = `${a.lon.toFixed(6)},${a.lat.toFixed(6)}|${b.lon.toFixed(6)},${b.lat.toFixed(6)}`;
 
     const tagRes = (pts, hasBrouterTags=false)=>{
@@ -11100,13 +11989,14 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
         evaluate();
       });
 
-      // Pre-warm Valhalla after 450ms (car+avoidMw) or 900ms (other profiles)
-      timers.push(setTimeout(launchValhalla, (isCar && avoidMw) ? 450 : 900));
+      // Pre-warm Valhalla after 850ms (car+avoidMw) or 1350ms (other profiles) + random jitter for multi-user load spread
+      const prewarmDelay = ((isCar && avoidMw) ? 850 : 1350) + Math.floor(Math.random() * 180);
+      timers.push(setTimeout(launchValhalla, prewarmDelay));
 
-      // If BRouter is still slow after 2.2s and Valhalla already has a valid road route -> don't make the user wait!
+      // If BRouter is still slow after 2.4s and Valhalla already has a valid road route -> don't make the user wait!
       timers.push(setTimeout(()=>{
         if(!settled && valDone && valRes) finish(valRes);
-      }, isCar ? 2000 : 2500));
+      }, isCar ? 2200 : 2700));
 
       // Absolute safety cap for Tier 1+2
       timers.push(setTimeout(()=>{
@@ -11115,7 +12005,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     });
 
     if(sig?.aborted) return null;
-    if(primaryWin) return primaryWin;
+    if(primaryWin) return storeSegCache(primaryWin);
 
     // Tier 3 Rescue: FOSSGIS OSRM (car/bike) + Project-OSRM (NO exclude=motorway!) + Valhalla bicycle rescue (handles ZTL/closed passes!)
     const rescueWin = await new Promise((resolve)=>{
@@ -11147,7 +12037,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     });
 
     if(sig?.aborted) return null;
-    if(rescueWin) return rescueWin;
+    if(rescueWin) return storeSegCache(rescueWin);
 
     // Tier 4 Last Resort (only if completely offline or unroutable ocean/glacier)
     const fb = await routeDirect(a, b);
@@ -11158,12 +12048,12 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
 
   /* ---- Road Slope Heatmap for Active Viewport (Fixed Overpass + Stitched Chains + Terrarium z12 + Live Filter) ---- */
-  const OVERPASS_ENDPOINTS = [
+  const OVERPASS_ENDPOINTS = rotateSessionEndpoints([
     'https://overpass.private.coffee/api/interpreter',
     'https://overpass-api.de/api/interpreter',
     'https://overpass.openstreetmap.fr/api/interpreter',
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
-  ];
+  ]);
   const SLOPE_MIN_ZOOM = 12;
   const SLOPE_MAX_TILES = 30;
   const slopeRoadCache = []; // [{ s, w, n, e, tierRank, elements }]
@@ -14063,9 +14953,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   }
 
   function clearPegman(){
+    svReqGen++;
     setSvSidePanelOpen(false);
     elSvBody.innerHTML = '';
     dState.pegman.active = false;
+    dState.pegman.panoId = null;
     if(dPegmanMarker){ dPegmanMarker.remove(); dPegmanMarker = null; }
     if(svPopupWin){
       try{ svPopupWin.close(); }catch(_){}
@@ -14100,7 +14992,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     }
     svPopupWin = window.open(url, 'se_gsv_popup', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
     if(!svPopupWin){
-      flashStatus('Popup bloccato dal browser: consenti i popup e riprova', 4500);
+      flashStatus('Popup bloccato dal browser: usa il pannello integrato o consenti i popup', 4500);
     } else {
       try{ svPopupWin.focus(); }catch(_){}
     }
@@ -14114,9 +15006,150 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     setSvSidePanelOpen(true);
   }
 
+  /* ---- Keyless Inline Google Street View (MapsJsInternalService/SingleImageSearch -> google.com/maps/embed?pb=...) ---- */
+  const svPanoCache = new Map();
+  const SV_PANO_CACHE_MAX = 150;
+  let svReqGen = 0;
+
+  function parseSingleImageSearchPayload(data, refLat, refLon){
+    if(!Array.isArray(data)) return null;
+    const panoCandidates = [];
+    const coordCandidates = [];
+    const walk = (node)=>{
+      if(!Array.isArray(node)) return;
+      if(node.length === 2 && typeof node[0] === 'number' && typeof node[1] === 'string'){
+        const kind = node[0], id = node[1];
+        if((kind === 2 || kind === 1 || kind === 3 || kind === 10) && /^[A-Za-z0-9_-]{16,140}$/.test(id)){
+          panoCandidates.push({ kind, id });
+        }
+      }
+      if(node.length >= 4 && node[0] === null && node[1] === null && typeof node[2] === 'number' && typeof node[3] === 'number'){
+        const pLat = node[2], pLon = node[3];
+        if(Number.isFinite(pLat) && Number.isFinite(pLon) && Math.abs(pLat) <= 90 && Math.abs(pLon) <= 180){
+          if(!Number.isFinite(refLat) || !Number.isFinite(refLon) || haversine(refLat, refLon, pLat, pLon) <= 1500){
+            coordCandidates.push({ lat: pLat, lon: pLon });
+          }
+        }
+      }
+      for(let i = 0; i < node.length; i++){
+        if(Array.isArray(node[i])) walk(node[i]);
+      }
+    };
+    walk(data);
+    if(!panoCandidates.length) return null;
+    const official = panoCandidates.find(c=> c.kind === 2);
+    const chosen = official || panoCandidates[0];
+    const coords = coordCandidates[0] || (Number.isFinite(refLat) && Number.isFinite(refLon) ? { lat: refLat, lon: refLon } : null);
+    if(!coords) return null;
+    return { panoId: chosen.id, kind: chosen.kind, lat: coords.lat, lon: coords.lon };
+  }
+
+  function buildKeylessSvEmbedUrl(panoId, lat, lon, heading=0, pitch=4){
+    const h = ((Math.round(Number(heading) || 0) % 360) + 360) % 360;
+    const p = Math.max(-85, Math.min(85, Number(pitch) || 4));
+    const ts = Date.now();
+    return `https://www.google.com/maps/embed?pb=!4v${ts}!6m8!1m7!1s${encodeURIComponent(panoId)}!2m2!1d${Number(lat).toFixed(7)}!2d${Number(lon).toFixed(7)}!3f${h}!4f${p}!5f0.7820865974627469&hl=it`;
+  }
+
+  async function querySingleImageSearch(lat, lon, radiusM, timeoutMs=3500){
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(()=> ctrl.abort(), timeoutMs) : null;
+    try{
+      const rpcBody = [
+        ['apiv3', null, null, null, 'IT', null, null, null, null, null, [[0]]],
+        [[null, null, Number(lat.toFixed(6)), Number(lon.toFixed(6))], Math.round(radiusM)],
+        [null, ['it', 'IT'], null, null, null, null, null, null, [2], null, [[[2, true, 2]]]],
+        [[1, 2, 3, 4, 8, 6]]
+      ];
+      const res = await fetch(
+        'https://maps.googleapis.com/$rpc/google.internal.maps.mapsjs.v1.MapsJsInternalService/SingleImageSearch',
+        {
+          method: 'POST',
+          mode: 'cors',
+          referrerPolicy: 'strict-origin-when-cross-origin',
+          headers: { 'Content-Type': 'application/json+protobuf' },
+          body: JSON.stringify(rpcBody),
+          signal: ctrl ? ctrl.signal : undefined
+        }
+      );
+      if(!res.ok) return { status: 'blocked', pano: null };
+      const payload = await res.json();
+      const parsed = parseSingleImageSearchPayload(payload, lat, lon);
+      return parsed ? { status: 'ok', pano: parsed } : { status: 'empty', pano: null };
+    }catch(_){
+      return { status: 'blocked', pano: null };
+    }finally{
+      if(timer) clearTimeout(timer);
+    }
+  }
+
+  async function resolveStreetViewPanoKeyless(lat, lon){
+    const cacheKey = `${lat.toFixed(5)},${lon.toFixed(5)}`;
+    if(svPanoCache.has(cacheKey)){
+      return { status: 'ok', pano: svPanoCache.get(cacheKey) };
+    }
+    let res = await querySingleImageSearch(lat, lon, 65, 3200);
+    if(res.status === 'empty'){
+      res = await querySingleImageSearch(lat, lon, 180, 3200);
+    }
+    if(res.status === 'ok' && res.pano){
+      if(svPanoCache.size >= SV_PANO_CACHE_MAX){
+        const oldest = svPanoCache.keys().next().value;
+        svPanoCache.delete(oldest);
+      }
+      svPanoCache.set(cacheKey, res.pano);
+    }
+    return res;
+  }
+
+  function renderKeylessSvIframe(pano){
+    const { heading } = dState.pegman;
+    elSvCoords.textContent = `${pano.lat.toFixed(5)}, ${pano.lon.toFixed(5)} · ${Math.round(heading)}°`;
+    const src = buildKeylessSvEmbedUrl(pano.panoId, pano.lat, pano.lon, heading, 4);
+    elSvBody.innerHTML = `<iframe src="${src}" allowfullscreen loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    setSvSidePanelOpen(true);
+  }
+
+  function renderSvFallbackCard(reason){
+    const msg = reason === 'blocked'
+      ? 'Anteprima Street View diretta bloccata dal browser o da un ad-blocker.'
+      : 'Nessun panorama Street View rilevato entro 180 m da questo punto.';
+    elSvBody.innerHTML = `
+      <div style="padding:20px;text-align:center;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:300px">
+        <div style="width:44px;height:44px;border-radius:50%;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);display:flex;align-items:center;justify-content:center;color:#fbbf24;font-size:20px">⚑</div>
+        <div style="font-size:13px;font-weight:700;color:#f8fafc">Street View</div>
+        <div style="font-size:12px;line-height:1.45;color:#94a3b8">${msg}</div>
+        <button id="svInlineFallbackBtn" type="button" class="pink" style="padding:8px 14px;font-size:12px">Apri in Google Maps Street View ↗</button>
+      </div>
+    `;
+    document.getElementById('svInlineFallbackBtn')?.addEventListener('click', openGoogleStreetViewPopup);
+  }
+
+  async function renderKeylessInlineStreetView(lat, lon, keepHeading=false){
+    const myGen = ++svReqGen;
+    elSvCoords.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)} · ricerca…`;
+    elSvBody.innerHTML = `<div style="color:#94a3b8;font-size:12.5px;font-weight:600;padding:18px;text-align:center">Ricerca panorama Street View…</div>`;
+    setSvSidePanelOpen(true);
+    const res = await resolveStreetViewPanoKeyless(lat, lon);
+    if(myGen !== svReqGen || !dState.pegman.active) return;
+    if(res.status === 'ok' && res.pano){
+      dState.pegman.panoId = res.pano.panoId;
+      dState.pegman.lat = res.pano.lat;
+      dState.pegman.lon = res.pano.lon;
+      if(!keepHeading) dState.pegman.heading = autoHeadingNearRoute(res.pano.lat, res.pano.lon);
+      updatePegmanMarker();
+      renderKeylessSvIframe(res.pano);
+    } else {
+      dState.pegman.panoId = null;
+      elSvCoords.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      renderSvFallbackCard(res.status);
+    }
+  }
+
   function dropPegmanAt(latlng, keepHeading=false){
     dState.pegman.lat = latlng.lat;
     dState.pegman.lon = latlng.lng;
+    dState.pegman.panoId = null;
     if(!keepHeading) dState.pegman.heading = autoHeadingNearRoute(latlng.lat, latlng.lng);
     dState.pegman.active = true;
     updatePegmanMarker();
@@ -14124,9 +15157,11 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const gKey = getGmapsKey();
     if(gKey){
       renderInlineGoogleStreetView(gKey);
-    } else {
+    } else if(getSvOpenMode() === 'popup'){
       setSvSidePanelOpen(false);
       openGoogleStreetViewPopup();
+    } else {
+      renderKeylessInlineStreetView(latlng.lat, latlng.lng, keepHeading);
     }
   }
 
@@ -14135,8 +15170,15 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     dState.pegman.heading = (dState.pegman.heading + delta + 360) % 360;
     updatePegmanMarker();
     const gKey = getGmapsKey();
-    if(gKey) renderInlineGoogleStreetView(gKey);
-    else openGoogleStreetViewPopup();
+    if(gKey){
+      renderInlineGoogleStreetView(gKey);
+    } else if(getSvOpenMode() === 'popup'){
+      openGoogleStreetViewPopup();
+    } else if(dState.pegman.panoId){
+      renderKeylessSvIframe({ panoId: dState.pegman.panoId, lat: dState.pegman.lat, lon: dState.pegman.lon });
+    } else {
+      renderKeylessInlineStreetView(dState.pegman.lat, dState.pegman.lon, true);
+    }
   }
 
   // Drag-and-drop OR click on Pegman dock
@@ -14180,18 +15222,29 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   elPegmanCfgBtn.addEventListener('click', (e)=>{
     e.stopPropagation();
+    if(elSvOpenModeSel) elSvOpenModeSel.value = getSvOpenMode();
+    elSvGmapsKey.value = getGmapsKey();
     elPegmanCfgPop.classList.toggle('open');
   });
   document.getElementById('svCfgCloseBtn').addEventListener('click', ()=> elPegmanCfgPop.classList.remove('open'));
   document.getElementById('svSaveKeysBtn').addEventListener('click', ()=>{
     saveGmapsKey(elSvGmapsKey.value.trim());
+    if(elSvOpenModeSel) saveSvOpenMode(elSvOpenModeSel.value);
     elPegmanCfgPop.classList.remove('open');
     if(dState.pegman.active && dState.pegman.lat != null){
       const k = getGmapsKey();
       if(k) renderInlineGoogleStreetView(k);
-      else setSvSidePanelOpen(false);
+      else if(getSvOpenMode() === 'popup'){
+        setSvSidePanelOpen(false);
+        openGoogleStreetViewPopup();
+      } else {
+        renderKeylessInlineStreetView(dState.pegman.lat, dState.pegman.lon, true);
+      }
     }
-    flashStatus(getGmapsKey() ? 'Chiave salvata: Street View si aprirà nella card' : 'Street View impostato su popup diretto');
+    const modeMsg = getGmapsKey()
+      ? 'Chiave Embed salvata: Street View nel pannello'
+      : (getSvOpenMode() === 'popup' ? 'Street View impostato su finestra popup' : 'Street View integrato nel pannello laterale (senza chiave)');
+    flashStatus(modeMsg);
   });
   document.addEventListener('click', (e)=>{
     if(!e.target.closest('.pegman-wrap')) elPegmanCfgPop.classList.remove('open');
@@ -14254,12 +15307,12 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
   const COBBLE_CELL_LAT = 0.08; // ~8.9 km grid cell for tile-snapped caching
   const COBBLE_CELL_LON = 0.12; // ~8.5-9.5 km grid cell
   const COBBLE_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days persistent IndexedDB cache
-  const COBBLE_OVERPASS_FAST = [
+  const COBBLE_OVERPASS_FAST = rotateSessionEndpoints([
     'https://overpass.private.coffee/api/interpreter',
     'https://overpass-api.de/api/interpreter',
     'https://overpass.openstreetmap.fr/api/interpreter',
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
-  ];
+  ]);
   const cobbleWaysById = new Map();     // wayId -> { coords:[[lat,lon],...], s, n, w, e, name }
   const cobbleLoadedCells = new Set();  // "gx:gy" cells already loaded in RAM
   let cobbleDbPromise = null;
@@ -14889,17 +15942,94 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     } finally { popBusy(); }
   });
 
-  /* ---- Place Search (Nominatim) ---- */
+  /* ---- Place Search (Komoot Photon primary + LRU cache + Nominatim fallback) ---- */
   let searchTimer = null;
+  let searchAbort = null;
+  const searchCache = new Map();
+  function formatPhotonSearchLabel(props){
+    const parts = [];
+    const pushPart = (v)=>{
+      const s = String(v || '').trim();
+      if(s && !parts.some(p=> p.toLowerCase() === s.toLowerCase())) parts.push(s);
+    };
+    pushPart(props.name);
+    pushPart(props.city || props.town || props.village || props.municipality);
+    pushPart(props.county || props.state);
+    pushPart(props.country);
+    return parts.join(', ');
+  }
+  async function queryPlaceSearch(q, signal){
+    const k = q.toLowerCase();
+    if(searchCache.has(k)) return searchCache.get(k);
+    let rows = [];
+    try{
+      const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lang=it&limit=6`, {
+        signal,
+        headers: { 'Accept':'application/json' }
+      });
+      if(res.ok){
+        const json = await res.json();
+        const feats = Array.isArray(json?.features) ? json.features : [];
+        rows = feats.map(f=>{
+          const coords = f?.geometry?.coordinates;
+          const props = f?.properties || {};
+          if(!Array.isArray(coords) || coords.length < 2) return null;
+          const label = formatPhotonSearchLabel(props);
+          if(!label) return null;
+          return {
+            lat: Number(coords[1]),
+            lon: Number(coords[0]),
+            display_name: label,
+            short_name: String(props.name || label.split(',')[0]).trim()
+          };
+        }).filter(r=> r && Number.isFinite(r.lat) && Number.isFinite(r.lon));
+      }
+    }catch(err){
+      if(err?.name === 'AbortError') throw err;
+    }
+    if(!rows.length){
+      try{
+        await __acquireNominatimSlot();
+        if(signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=it&q=${encodeURIComponent(q)}`, {
+          signal,
+          headers: { 'Accept':'application/json' }
+        });
+        if(res.ok){
+          const nomRows = await res.json();
+          if(Array.isArray(nomRows)){
+            rows = nomRows.map(r=>({
+              lat: parseFloat(r.lat),
+              lon: parseFloat(r.lon),
+              display_name: r.display_name,
+              short_name: String(r.display_name || '').split(',')[0].trim()
+            })).filter(r=> Number.isFinite(r.lat) && Number.isFinite(r.lon));
+          }
+        }
+      }catch(err){
+        if(err?.name === 'AbortError') throw err;
+      }
+    }
+    if(rows.length){
+      if(searchCache.size >= 60){
+        const oldest = searchCache.keys().next().value;
+        searchCache.delete(oldest);
+      }
+      searchCache.set(k, rows);
+    }
+    return rows;
+  }
   elSearch.addEventListener('input', ()=>{
     clearTimeout(searchTimer);
+    if(searchAbort){ try{ searchAbort.abort(); }catch(_){} searchAbort = null; }
     const q = elSearch.value.trim();
     if(q.length < 3){ elSearchRes.classList.remove('open'); elSearchRes.innerHTML=''; return; }
     searchTimer = setTimeout(async ()=>{
+      const ctrl = new AbortController();
+      searchAbort = ctrl;
       try{
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=it&q=${encodeURIComponent(q)}`);
-        if(!res.ok) return;
-        const rows = await res.json();
+        const rows = await queryPlaceSearch(q, ctrl.signal);
+        if(ctrl.signal.aborted) return;
         elSearchRes.innerHTML = '';
         if(!rows.length){ elSearchRes.classList.remove('open'); return; }
         rows.forEach(r=>{
@@ -14907,15 +16037,15 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
           div.className = 'search-item';
           div.textContent = r.display_name;
           div.addEventListener('click', ()=>{
-            dMap.setView([parseFloat(r.lat), parseFloat(r.lon)], 13);
+            dMap.setView([r.lat, r.lon], 13);
             elSearchRes.classList.remove('open');
-            elSearch.value = r.display_name.split(',')[0];
+            elSearch.value = r.short_name || r.display_name.split(',')[0];
           });
           elSearchRes.appendChild(div);
         });
         elSearchRes.classList.add('open');
       }catch(_){}
-    }, 380);
+    }, 320);
   });
   document.addEventListener('click', (e)=>{ if(!e.target.closest('.search-wrap')) elSearchRes.classList.remove('open'); });
 
@@ -15086,6 +16216,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
       if(typeof clearSlopeOverlay === 'function') clearSlopeOverlay();
       updateSelectionMapOverlay();
       rebuildDrawTrack();
+    },
+    _test: {
+      parseSingleImageSearchPayload,
+      buildKeylessSvEmbedUrl
     }
   };
 
@@ -15425,10 +16559,20 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     const key = `${pt.lat.toFixed(2)},${pt.lon.toFixed(2)}`;
     if(__countryCoordCache.has(key)) return __countryCoordCache.get(key);
     try{
+      const bdc = await fetchBigDataCloudAdmin(pt.lat, pt.lon);
+      if(bdc && (bdc.countryCode || bdc.country)){
+        const meta = normalizeCountryMeta(bdc.countryCode, bdc.country);
+        __countryCoordCache.set(key, meta);
+        __persistGeoEntry('cc:' + key, meta);
+        return meta;
+      }
+    }catch(_){}
+    try{
       const adm = await fetchNominatimAdmin(pt.lat, pt.lon);
       if(adm && (adm.countryCode || adm.country)){
         const meta = normalizeCountryMeta(adm.countryCode, adm.country);
         __countryCoordCache.set(key, meta);
+        __persistGeoEntry('cc:' + key, meta);
         return meta;
       }
     }catch(_){}
@@ -19338,6 +20482,15 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     loadRecordInDraw,
     loadRecordInPaint,
     importJsonObject,
+    getAllLocalRaw(){
+      return { tracks: cachedTracks.slice(), tours: cachedTours.slice() };
+    },
+    getTrackById(id){
+      return cachedTracks.find(t=> t.id === id) || null;
+    },
+    getTourById(id){
+      return cachedTours.find(t=> t.id === id) || null;
+    },
     getSelectedItem(){ return selectedItem ? { kind: selectedItem.kind, id: selectedItem.id } : null; },
     applyHistorySelection(sel){
       if(!sel || !sel.kind || !sel.id){ onActivate(); return; }
@@ -19432,12 +20585,14 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
   const SCULPT_STYLE_DEFAULTS = {
     giro:    { lineColor:'#e6007e', fillColor:'#fcfbe6', sliceStep:500 },
+    giro3d:  { lineColor:'#e6007e', fillColor:'#fcfbe6', sliceStep:500 },
     tour:    { lineColor:'#ffd400', fillColor:'#ffdd00', sliceStep:1000 },
     alpes3d: { lineColor:'#1d5e96', fillColor:'#c4c9ce', sliceStep:1000 },
-    vuelta:  { lineColor:'#c65a96', fillColor:'#e53924', sliceStep:1000 }
+    vuelta:  { lineColor:'#c65a96', fillColor:'#e53924', sliceStep:1000 },
+    modern:  { lineColor:'#0f172a', fillColor:'#6366f1', sliceStep:500 }
   };
   function normalizeSculptStyle(st){
-    return (st === 'tour' || st === 'alpes3d' || st === 'vuelta') ? st : 'giro';
+    return (st === 'giro3d' || st === 'tour' || st === 'alpes3d' || st === 'vuelta' || st === 'modern') ? st : 'giro';
   }
   function syncSculptStyleButtons(style){
     const st = normalizeSculptStyle(style);
@@ -20288,8 +21443,10 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
 
     const style = normalizeSculptStyle(sc.style);
     if(style === 'tour'){ drawSculptTour(c, sc, model); return; }
+    if(style === 'giro3d'){ drawSculptGiro3d(c, sc, model); return; }
     if(style === 'alpes3d'){ drawSculptAlpes3d(c, sc, model); return; }
     if(style === 'vuelta'){ drawSculptVuelta(c, sc, model); return; }
+    if(style === 'modern'){ drawSculptModern(c, sc, model); return; }
 
     const W_SVG = 980, H_SVG = 740;
     sSvg.appendChild(createEl('rect', { x:0, y:0, width:W_SVG, height:H_SVG, fill:'#ffffff' }));
@@ -22510,6 +23667,975 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     else if(!dragCtx) sReadout.textContent = `${summitTitle} · ${lenKm.toFixed(1)} km · ${model.avgGrade.toFixed(1)}% · max ${Math.round(model.maxGrade)}%`;
   }
 
+
+  /* ---- STYLE 5: GIRO 3D ISOMETRIC CLIMB PROFILE (Giro d'Italia palette/typography + Alpes3D 3D geometry) ---- */
+  function giro3dGradeColor(pct){
+    const p = Number(pct) || 0;
+    if(p < 2.5) return '#cbd5e1';
+    if(p < 5.0) return '#f472b6';
+    if(p < 7.0) return '#e6007e';
+    if(p < 9.0) return '#be185d';
+    if(p < 11.0) return '#9f1239';
+    if(p < 13.0) return '#7f1d1d';
+    return '#1e1b4b';
+  }
+
+  function drawSculptGiro3d(c, sc, model){
+    const W_SVG = 980, H_SVG = 740;
+    const accentPink = sc.lineColor || '#e6007e';
+    const wallCream = sc.fillColor || '#fcfbe6';
+    const lenKm = model.L / 1000;
+
+    sSvg.appendChild(createEl('rect', { x:0, y:0, width:W_SVG, height:H_SVG, fill:'#ffffff' }));
+
+    // Same 3D isometric cross-axis (+30° down-right) as Alpes3D
+    const ux = 0.8660254, uy = 0.5;
+    const tCurb = 11, tRoad = 44, tOuter = 76;
+    const ox = tOuter * ux, oy = tOuter * uy;
+
+    const autoSpan = Math.round(Math.max(210, Math.min(410, 155 + lenKm * 18)));
+    const dxSpan = sc.widthPct > 0 ? Math.round(200 + (sc.widthPct / 100) * 280) : autoSpan;
+    const x0 = Math.max(195, Math.min(380, Math.round((W_SVG - dxSpan - ox) / 2 - 20)));
+    const xEnd = x0 + dxSpan;
+
+    const yBaseL = 668;
+    const yBaseR = Math.round(yBaseL - dxSpan * 0.55);
+    const baseSlope = (yBaseR - yBaseL) / Math.max(1, dxSpan);
+
+    const rawMin = Math.min(...model.pts.map(p=>p.ele));
+    const rawMax = Math.max(...model.pts.map(p=>p.ele));
+    const eleSpan = Math.max(70, rawMax - rawMin);
+
+    const vScale = Math.max(0.45, Math.min(1.35, sc.vScale || 1.0));
+    const baseLift = Math.max(0, Math.min(240, Number.isFinite(sc.baselineHeight) ? sc.baselineHeight : 24));
+    const startWallLift = Math.max(0, Math.min(72, Math.max(0, baseLift - 24) * 0.42));
+    const topCeilY = 124;
+    const availClimbH = Math.max(115, (yBaseR - oy) - startWallLift - topCeilY);
+    const climbH = Math.min(availClimbH, 275 * vScale);
+    const pxPerMeter = climbH / eleSpan;
+
+    const xOf = (relD)=> x0 + (relD / model.L) * dxSpan;
+    const yBaseAtD = (relD)=> yBaseL + baseSlope * (xOf(relD) - x0);
+    const yLeftOf = (relD)=> (yBaseAtD(relD) - oy) - startWallLift - (model.visualEleAt(relD) - rawMin) * pxPerMeter;
+    const ptOff = (relD, t)=>({ x: xOf(relD) + t * ux, y: yLeftOf(relD) + t * uy });
+
+    const leftPts = model.pts.map(p=>({ d: p.d, x: xOf(p.d), y: yLeftOf(p.d) }));
+    const outerPts = leftPts.map(p=>({ d: p.d, x: p.x + ox, y: p.y + oy }));
+
+    const fixedStepM = Math.max(250, sc.sliceStep || 500);
+    const { slices: segs, bounds } = buildFixedSlices(model, fixedStepM);
+    const { sections: customSections, sortedSplits } = buildCustomSections(model, sc);
+
+    const dWall = pathFrom(outerPts, false) + ` L ${(xEnd + ox).toFixed(2)} ${yBaseR.toFixed(2)} L ${(x0 + ox).toFixed(2)} ${yBaseL.toFixed(2)} Z`;
+
+    const defs = createEl('defs');
+    const clipWall = createEl('clipPath', { id:'sculptGiro3dWallClip' });
+    clipWall.appendChild(createEl('path', { d:dWall }));
+    defs.appendChild(clipWall);
+    sSvg.appendChild(defs);
+
+    // 1. Iconic Giro Cream Extruded 3D Vertical Wall + Fine Dotted Giro Grid + Pink Base Edge
+    const gWall = createEl('g', { 'pointer-events':'none' });
+    const startDropH = Math.max(0, yBaseL - (yLeftOf(0) + oy));
+    if(startDropH > 0.8){
+      const pL0 = ptOff(0, 0), pO0 = ptOff(0, tOuter);
+      const yBaseLeft0 = yBaseL - oy;
+      gWall.appendChild(createEl('polygon', {
+        points:`${pL0.x.toFixed(2)},${pL0.y.toFixed(2)} ${pO0.x.toFixed(2)},${pO0.y.toFixed(2)} ${pO0.x.toFixed(2)},${yBaseL.toFixed(2)} ${pL0.x.toFixed(2)},${yBaseLeft0.toFixed(2)}`,
+        fill:'#f2edd7', stroke:'#cbd5e1', 'stroke-width':'0.9', 'stroke-linejoin':'round'
+      }));
+    }
+    gWall.appendChild(createEl('path', { d:dWall, fill:wallCream, stroke:'#cbd5e1', 'stroke-width':'1.1', 'stroke-linejoin':'round' }));
+
+    // Clipped Giro-style tilted altitude lines every yStep (parallel to isometric base!)
+    const gWallGrid = createEl('g', { 'clip-path':'url(#sculptGiro3dWallClip)' });
+    const yStep = Math.max(50, Math.min(200, sc.yStep || 100));
+    const minEleGrid = Math.max(rawMin >= 0 ? 0 : -10000, Math.floor(rawMin / yStep) * yStep);
+    const maxEleGrid = Math.ceil(rawMax / yStep) * yStep;
+    for(let e = minEleGrid; e <= maxEleGrid; e += yStep){
+      const dyOff = startWallLift + (e - rawMin) * pxPerMeter;
+      const y0Line = yBaseL - dyOff;
+      const y1Line = yBaseR - dyOff;
+      gWallGrid.appendChild(createEl('line', {
+        x1:(x0 + ox).toFixed(2), y1:y0Line.toFixed(2), x2:(xEnd + ox).toFixed(2), y2:y1Line.toFixed(2),
+        stroke:'#94a3b8', 'stroke-width':'0.75', 'stroke-dasharray':'2 2.6', 'stroke-opacity':'0.7'
+      }));
+    }
+    gWall.appendChild(gWallGrid);
+
+    // Giro Magenta Bottom Base Rail along the isometric base edge
+    gWall.appendChild(createEl('line', {
+      x1:(x0 + ox).toFixed(2), y1:yBaseL.toFixed(2), x2:(xEnd + ox).toFixed(2), y2:yBaseR.toFixed(2),
+      stroke:accentPink, 'stroke-width':'3.4', 'stroke-linecap':'round'
+    }));
+
+    // Vertical Giro dotted km lines inside cream wall + tilted Giro km ruler labels below base
+    const kmStep = lenKm > 20 ? 2 : 1;
+    const maxWholeKm = Math.floor(model.L / 1000);
+    for(let k = 0; k <= maxWholeKm; k += kmStep){
+      const d = k * 1000;
+      const pTop = ptOff(d, tOuter);
+      const yB = yBaseAtD(d);
+      if(k > 0 && d < model.L - 60){
+        gWall.appendChild(createEl('line', {
+          x1:pTop.x.toFixed(2), y1:pTop.y.toFixed(2), x2:pTop.x.toFixed(2), y2:yB.toFixed(2),
+          stroke:'#94a3b8', 'stroke-width':'1.0', 'stroke-dasharray':'2.2 2.6'
+        }));
+      }
+      const lx = pTop.x + 11, ly = yB + 17;
+      const tKm = createEl('text', {
+        x:lx.toFixed(1), y:ly.toFixed(1), 'text-anchor':'middle',
+        'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'16',
+        transform:`rotate(30 ${lx.toFixed(1)} ${ly.toFixed(1)})`,
+        style:'fill:#0f172a !important'
+      });
+      tKm.textContent = String(k);
+      gWall.appendChild(tKm);
+    }
+
+    // Custom split vertical dark dotted guides + Giro magenta-accented section pills
+    if(sortedSplits.length){
+      const wallTiltDeg = Math.atan(baseSlope) * 180 / Math.PI;
+      sortedSplits.forEach(sd=>{
+        const pTop = ptOff(sd, tOuter);
+        const yB = yBaseAtD(sd);
+        if(yB - pTop.y > 10){
+          gWall.appendChild(createEl('line', {
+            x1:pTop.x.toFixed(2), y1:(pTop.y + 1).toFixed(2), x2:pTop.x.toFixed(2), y2:yB.toFixed(2),
+            stroke:'#111827', 'stroke-width':'1.5', 'stroke-dasharray':'2.4 2.6'
+          }));
+        }
+      });
+      customSections.forEach(sec=>{
+        const secW = xOf(sec.dB) - xOf(sec.dA);
+        if(secW < 36) return;
+        const fullTxt = `${fmtCommaOne(sec.pct)}% (${fmtCommaOne(sec.len/1000)} km)`;
+        const shortTxt = `${fmtCommaOne(sec.pct)}%`;
+        const txt = secW >= 92 ? fullTxt : shortTxt;
+        const estW = txt.length * 6.8 + 14;
+        if(estW > secW - 6) return;
+        const dMid = (sec.dA + sec.dB) * 0.5;
+        const halfD = Math.min((sec.dB - sec.dA) * 0.44, ((estW * 0.5) / Math.max(1, dxSpan)) * model.L);
+        const dL = Math.max(sec.dA, dMid - halfD);
+        const dR = Math.min(sec.dB, dMid + halfD);
+        const minH = Math.min(yBaseAtD(dL) - ptOff(dL, tOuter).y, yBaseAtD(dMid) - ptOff(dMid, tOuter).y, yBaseAtD(dR) - ptOff(dR, tOuter).y);
+        if(minH < 34) return;
+        const pMidTop = ptOff(dMid, tOuter);
+        const yMidBase = yBaseAtD(dMid);
+        const cx = pMidTop.x;
+        const cy = yMidBase - Math.min(28, Math.max(17, minH * 0.44));
+        const gPill = createEl('g', { transform:`translate(${cx.toFixed(1)},${cy.toFixed(1)}) skewY(${wallTiltDeg.toFixed(2)})` });
+        gPill.appendChild(createEl('rect', {
+          x:(-estW / 2).toFixed(1), y:'-10', width:estW.toFixed(1), height:'18', rx:'5',
+          fill:'#ffffff', stroke:accentPink, 'stroke-width':'1.2'
+        }));
+        const tSec = createEl('text', {
+          x:'0', y:'3.3', 'text-anchor':'middle',
+          'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'11.5',
+          style:'fill:#0f172a !important'
+        });
+        tSec.textContent = txt;
+        gPill.appendChild(tSec);
+        gWall.appendChild(gPill);
+      });
+    }
+
+    // Bottom-right total distance pointer
+    const endBaseX = xEnd + ox, endBaseY = yBaseR;
+    gWall.appendChild(createEl('line', {
+      x1:(endBaseX + 3).toFixed(1), y1:(endBaseY + 2).toFixed(1),
+      x2:(endBaseX + 24).toFixed(1), y2:(endBaseY + 14).toFixed(1),
+      stroke:accentPink, 'stroke-width':'2.4', 'stroke-linecap':'round'
+    }));
+    const tTotKm = createEl('text', {
+      x:(endBaseX + 29).toFixed(1), y:(endBaseY + 23).toFixed(1), 'text-anchor':'start',
+      'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'19.5',
+      style:'fill:#0f172a !important'
+    });
+    tTotKm.textContent = `${fmtCommaOne(lenKm)} km`;
+    gWall.appendChild(tTotKm);
+    sSvg.appendChild(gWall);
+
+    // 2. Isometric Ribbon Helper
+    function buildRibbonPath(dA, dB, t0, t1){
+      const sub = [];
+      sub.push({ x: xOf(dA), y: yLeftOf(dA) });
+      for(const p of leftPts){
+        if(p.d > dA && p.d < dB) sub.push({ x: p.x, y: p.y });
+      }
+      sub.push({ x: xOf(dB), y: yLeftOf(dB) });
+      let dStr = '';
+      for(let k = 0; k < sub.length - 1; k++){
+        const a = sub[k], b = sub[k + 1];
+        dStr += `M ${(a.x + t0*ux).toFixed(2)} ${(a.y + t0*uy).toFixed(2)} L ${(b.x + t0*ux).toFixed(2)} ${(b.y + t0*uy).toFixed(2)} L ${(b.x + t1*ux).toFixed(2)} ${(b.y + t1*uy).toFixed(2)} L ${(a.x + t1*ux).toFixed(2)} ${(a.y + t1*uy).toFixed(2)} Z `;
+      }
+      return { dStr, sub };
+    }
+
+    // 3. Giro Magenta Curb + Clean Road Asphalt Deck + White Dashed Centerline + 3D Pavé/Gravel
+    const gRoad = createEl('g', { 'pointer-events':'none' });
+    const curbR = buildRibbonPath(0, model.L, 0, tCurb);
+    const roadR = buildRibbonPath(0, model.L, tCurb, tRoad);
+    gRoad.appendChild(createEl('path', { d:curbR.dStr, fill:accentPink, stroke:'#9d174d', 'stroke-width':'0.6' }));
+    gRoad.appendChild(createEl('path', { d:roadR.dStr, fill:'#b8c0cc', stroke:'#94a3b8', 'stroke-width':'0.6' }));
+    const tMidRoad = (tCurb + tRoad) * 0.5;
+    const centerLinePts = leftPts.map(p=>({ x: p.x + tMidRoad * ux, y: p.y + tMidRoad * uy }));
+    gRoad.appendChild(createEl('path', {
+      d:pathFrom(centerLinePts, false), fill:'none', stroke:'#ffffff', 'stroke-width':'1.6',
+      'stroke-dasharray':'7 5', 'stroke-linecap':'round', 'stroke-opacity':'0.95'
+    }));
+    gRoad.appendChild(createEl('path', {
+      d:pathFrom(leftPts.map(p=>({ x:p.x + tCurb*ux, y:p.y + tCurb*uy })), false),
+      fill:'none', stroke:'#ffffff', 'stroke-width':'0.9', 'stroke-opacity':'0.85'
+    }));
+    gRoad.appendChild(createEl('path', {
+      d:pathFrom(leftPts.map(p=>({ x:p.x + tRoad*ux, y:p.y + tRoad*uy })), false),
+      fill:'none', stroke:'#ffffff', 'stroke-width':'0.9', 'stroke-opacity':'0.85'
+    }));
+
+    const drawGiro3dSurface = (spans, kind)=>{
+      for(const sp of (spans || [])){
+        const rObj = buildRibbonPath(sp.a, sp.b, tCurb, tRoad);
+        if(!rObj.dStr) continue;
+        if(kind === 'cobble'){
+          gRoad.appendChild(createEl('path', { d:rObj.dStr, fill:'#64748b', stroke:'#334155', 'stroke-width':'0.7' }));
+          [0.22, 0.50, 0.78].forEach((f, li)=>{
+            const tLane = tCurb + (tRoad - tCurb) * f;
+            const lPts = rObj.sub.map(p=>({ x: p.x + tLane * ux, y: p.y + tLane * uy }));
+            gRoad.appendChild(createEl('path', {
+              d:pathFrom(lPts, false), fill:'none', stroke:'#e2e8f0', 'stroke-width':'2.4',
+              'stroke-dasharray':'4.4 3.2', 'stroke-dashoffset':String(li * 2.5), 'stroke-linecap':'butt', 'stroke-opacity':'0.92'
+            }));
+          });
+        } else {
+          gRoad.appendChild(createEl('path', { d:rObj.dStr, fill:'#b45309', stroke:'#78350f', 'stroke-width':'0.6' }));
+          const tMid = (tCurb + tRoad) * 0.5;
+          const mPts = rObj.sub.map(p=>({ x: p.x + tMid * ux, y: p.y + tMid * uy }));
+          gRoad.appendChild(createEl('path', {
+            d:pathFrom(mPts, false), fill:'none', stroke:'#fef3c7', 'stroke-width':'2.2',
+            'stroke-dasharray':'2.2 4.4', 'stroke-linecap':'round', 'stroke-opacity':'0.92'
+          }));
+        }
+      }
+    };
+    drawGiro3dSurface(model.gravelSpans, 'gravel');
+    drawGiro3dSurface(model.cobbleSpans, 'cobble');
+    sSvg.appendChild(gRoad);
+
+    // 4. Giro Magenta-Crimson Gradient Fascia Band with Crisp White Tilted Numbers
+    const gFascia = createEl('g');
+    const tMidFascia = (tRoad + tOuter) * 0.5;
+    segs.forEach(seg=>{
+      const rObj = buildRibbonPath(seg.dA, seg.dB, tRoad, tOuter);
+      const col = giro3dGradeColor(seg.pct);
+      gFascia.appendChild(createEl('path', { d:rObj.dStr, fill:col, stroke:col, 'stroke-width':'0.7', 'stroke-linejoin':'round' }));
+      if(seg.dA > 0){
+        const pL = ptOff(seg.dA, 0), pO = ptOff(seg.dA, tOuter);
+        gFascia.appendChild(createEl('line', {
+          x1:pL.x.toFixed(2), y1:pL.y.toFixed(2), x2:pO.x.toFixed(2), y2:pO.y.toFixed(2),
+          stroke:'#ffffff', 'stroke-width':'1.05', 'stroke-opacity':'0.88'
+        }));
+      }
+      const pA = ptOff(seg.dA, tMidFascia), pB = ptOff(seg.dB, tMidFascia);
+      const segPxLen = Math.hypot(pB.x - pA.x, pB.y - pA.y);
+      if(segPxLen >= 13){
+        const dMid = (seg.dA + seg.dB) * 0.5;
+        const pM = ptOff(dMid, tMidFascia);
+        const label = seg.pct.toFixed(1).replace('.', ',');
+        const fs = Math.max(10, Math.min(label.length > 3 ? 17.5 : 20, segPxLen * 0.45));
+        const txtCol = seg.pct < 2.5 ? '#0f172a' : '#ffffff';
+        const tG = createEl('text', {
+          x:pM.x.toFixed(1), y:(pM.y + fs * 0.34).toFixed(1), 'text-anchor':'middle',
+          'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':fs.toFixed(1),
+          transform:`rotate(30 ${pM.x.toFixed(1)} ${pM.y.toFixed(1)})`,
+          style:`fill:${txtCol} !important`
+        });
+        tG.textContent = label;
+        gFascia.appendChild(tG);
+      }
+    });
+    const pStartL = ptOff(0, 0), pStartO = ptOff(0, tOuter);
+    gFascia.appendChild(createEl('line', {
+      x1:pStartL.x.toFixed(2), y1:pStartL.y.toFixed(2), x2:pStartO.x.toFixed(2), y2:pStartO.y.toFixed(2),
+      stroke:'rgba(255,255,255,0.8)', 'stroke-width':'1.2'
+    }));
+    sortedSplits.forEach(sd=>{
+      const pL = ptOff(sd, 0), pO = ptOff(sd, tOuter);
+      const hit = createEl('line', {
+        x1:pL.x.toFixed(2), y1:pL.y.toFixed(2), x2:pO.x.toFixed(2), y2:pO.y.toFixed(2),
+        stroke:'transparent', 'stroke-width':'12', 'data-sculpt-split':String(sd)
+      });
+      const ttl = createEl('title', {});
+      ttl.textContent = `Taglio a ${(sd/1000).toFixed(2)} km — clicca o clic destro per rimuovere`;
+      hit.appendChild(ttl);
+      gFascia.appendChild(hit);
+    });
+    sSvg.appendChild(gFascia);
+
+    // 5. Interactive Hitbox
+    const hitRect = createEl('rect', {
+      x:x0 - 6, y:60, width:dxSpan + ox + 12, height:yBaseL - 40,
+      fill:'transparent', 'pointer-events':'all', id:'sculptHitbox'
+    });
+    sSvg.appendChild(hitRect);
+
+    // Overlap guard boxes for left elevation callouts
+    const blockedRects = [];
+    const rectsOverlap = (a, b)=> !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    if(sc.showMax !== false){
+      const pM = ptOff(model.maxD, tMidRoad);
+      const pillY = Math.max(46, pM.y - 68 - (sc.maxOffsetY || 0));
+      blockedRects.push({ x1: pM.x - 42, y1: pillY - 26, x2: pM.x + 42, y2: pillY + 18 });
+    }
+    sc.slopes.forEach(sp=>{
+      const pS = ptOff(sp.d, tMidRoad);
+      const pillY = Math.max(36, pS.y - 44 - (sp.offsetY || 0));
+      blockedRects.push({ x1: pS.x - 30, y1: pillY - 14, x2: pS.x + 30, y2: pillY + 14 });
+    });
+    sc.pois.forEach(p=>{
+      const px = xOf(p.d), py = yLeftOf(p.d);
+      const ly = Math.max(46, Math.min(H_SVG - 30, py - (p.offsetY || 0)));
+      blockedRects.push({ x1: px - 160, y1: ly - 16, x2: px + 4, y2: ly + 14 });
+    });
+
+    // 6. Left-Side Elevation Callouts + Bold Giro Start Label
+    const gLeftAlt = createEl('g', { 'pointer-events':'none' });
+    const placedAltY = [];
+    for(let i = 0; i < bounds.length - 1; i++){
+      const d = bounds[i];
+      const lx = xOf(d), ly = yLeftOf(d);
+      const ele = Math.round(model.eleAt(d));
+      const isStart = (i === 0);
+      if(!isStart && placedAltY.some(py=>Math.abs(py - ly) < 19)) continue;
+      const lblBox = { x1: lx - 54, y1: ly - 20, x2: lx + 2, y2: ly + 4 };
+      if(!isStart && blockedRects.some(rb=>rectsOverlap(lblBox, rb))) continue;
+      placedAltY.push(ly);
+
+      gLeftAlt.appendChild(createEl('circle', { cx:(lx - 4).toFixed(1), cy:(ly - 3).toFixed(1), r:isStart ? '3.5' : '2.4', fill:isStart ? accentPink : '#111827' }));
+      const tE = createEl('text', {
+        x:(lx - 10).toFixed(1), y:(ly - 1).toFixed(1), 'text-anchor':'end',
+        'font-family':GIRO_SMALL_FONT, 'font-weight':'600', 'font-size':'14',
+        style:'fill:#334155 !important'
+      });
+      tE.textContent = String(ele);
+      gLeftAlt.appendChild(tE);
+    }
+
+    const stX = xOf(0), stY = yLeftOf(0);
+    const stLineLeft = Math.max(40, stX - 78);
+    gLeftAlt.appendChild(createEl('line', {
+      x1:stLineLeft.toFixed(1), y1:(stY + 2).toFixed(1), x2:(stX - 3).toFixed(1), y2:(stY + 2).toFixed(1),
+      stroke:accentPink, 'stroke-width':'1.6'
+    }));
+    const tStName = createEl('text', {
+      x:(stLineLeft - 5).toFixed(1), y:(stY - 3).toFixed(1), 'text-anchor':'end',
+      'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'17.5',
+      style:'fill:#0f172a !important'
+    });
+    tStName.textContent = effectiveStartName(c, sc).toUpperCase();
+    gLeftAlt.appendChild(tStName);
+    sSvg.appendChild(gLeftAlt);
+
+    // 7. Giro Summit Header + Authentic Giro Cima Coppi / KOM Badge
+    const gSum = createEl('g', { 'pointer-events':'none' });
+    const sumX = xOf(model.L), sumY = yLeftOf(model.L);
+    const sumLineY = Math.max(68, Math.min(sumY - 38, sumY - 22));
+    const summitTitle = effectiveSummitName(c, sc).toUpperCase();
+    const cat = effectiveCategory(c, sc);
+
+    gSum.appendChild(createEl('polyline', {
+      points:`${sumX.toFixed(1)},${sumY.toFixed(1)} ${sumX.toFixed(1)},${sumLineY.toFixed(1)} ${(sumX - 96).toFixed(1)},${sumLineY.toFixed(1)}`,
+      fill:'none', stroke:'#111827', 'stroke-width':'1.6'
+    }));
+    gSum.appendChild(createEl('circle', { cx:sumX.toFixed(1), cy:sumY.toFixed(1), r:'4', fill:accentPink, stroke:'#ffffff', 'stroke-width':'1.4' }));
+
+    const tSumAlt = createEl('text', {
+      x:(sumX - 8).toFixed(1), y:(sumLineY - 10).toFixed(1), 'text-anchor':'end',
+      'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'24',
+      style:`fill:${accentPink} !important`
+    });
+    tSumAlt.textContent = `${Math.round(model.endEle)} m`;
+    gSum.appendChild(tSumAlt);
+
+    const titleAnchorX = sumX - 104;
+    const tSumTitle = createEl('text', {
+      x:titleAnchorX.toFixed(1), y:(sumLineY - 7).toFixed(1), 'text-anchor':'end',
+      'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'27', 'letter-spacing':'0.3',
+      style:'fill:#0f172a !important'
+    });
+    tSumTitle.textContent = summitTitle;
+    gSum.appendChild(tSumTitle);
+    sSvg.appendChild(gSum);
+
+    let badgeCx = titleAnchorX - Math.min(270, summitTitle.length * 13.5) - 28;
+    try{
+      let tl = tSumTitle.getComputedTextLength();
+      const maxTitleW = Math.max(150, titleAnchorX - 90);
+      if(tl > maxTitleW && tl > 0){
+        tSumTitle.setAttribute('font-size', Math.max(17, 27 * (maxTitleW / tl)).toFixed(1));
+        tl = tSumTitle.getComputedTextLength();
+      }
+      badgeCx = Math.max(36, titleAnchorX - tl - 28);
+    }catch(_){}
+    const badgeCy = Math.max(36, sumLineY - 16);
+    if(cat === 'HC'){
+      gSum.appendChild(drawCimaCoppiBadge(badgeCx, badgeCy));
+    } else if(cat){
+      const kb = drawGiroKomBadge(0, 0, cat);
+      kb.setAttribute('transform', `translate(${badgeCx.toFixed(1)},${badgeCy.toFixed(1)}) scale(1.18)`);
+      gSum.appendChild(kb);
+    }
+
+    // 8. SCULPT POIs (Giro dotted leader + uppercase bold Giro label + Giro Sprint/Feed/Chrono badges)
+    const gPois = createEl('g');
+    sc.pois.forEach((p, idx)=>{
+      const px = xOf(p.d), py = yLeftOf(p.d);
+      const ly = Math.max(46, Math.min(H_SVG - 30, py - (p.offsetY || 0)));
+      const lx = Math.max(24, px - 74);
+      const k = poiKind(p.name);
+      const disp = poiDisplayName(p.name).toUpperCase();
+      const ele = Math.round(model.eleAt(p.d));
+      const grp = createEl('g', { 'data-sculpt-drag':`poi:${idx}` });
+      grp.appendChild(createEl('polyline', {
+        points:`${(px - 2).toFixed(1)},${py.toFixed(1)} ${(px - 18).toFixed(1)},${ly.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}`,
+        fill:'none', stroke:'#111827', 'stroke-width':'1.25', 'stroke-dasharray':'2.2 2.4'
+      }));
+      grp.appendChild(createEl('circle', { cx:px.toFixed(1), cy:py.toFixed(1), r:'3.2', fill:'#111827' }));
+      const tP = createEl('text', {
+        x:(lx - 5).toFixed(1), y:(ly + 4).toFixed(1), 'text-anchor':'end',
+        'font-family':k ? GIRO_KOM_FONT : GIRO_SMALL_FONT, 'font-weight':k ? '700' : '600', 'font-size':'13.5',
+        style:'fill:#0f172a !important'
+      });
+      tP.textContent = `${ele} - ${disp}`;
+      grp.appendChild(tP);
+      if(k){
+        const bxP = lx + 10, byP = ly - 13;
+        if(k.type === 'sprint') grp.appendChild(drawSculptGiroSprintBadge(bxP, byP));
+        else if(k.type === 'feed') grp.appendChild(drawSculptFeedBadge(bxP, byP));
+        else if(k.type === 'chrono') grp.appendChild(drawSculptChronoBadge(bxP, byP));
+      }
+      gPois.appendChild(grp);
+    });
+    sSvg.appendChild(gPois);
+
+    // 9. Authentic Giro Summary Box (rounded white card with magenta header bar, draggable!)
+    const boxW = 92, boxH = 88;
+    const defBoxX = Math.min(W_SVG - boxW - 22, xEnd + ox + 46);
+    const defBoxY = Math.max(96, Math.min(yBaseR - boxH - 18, Math.round((yLeftOf(model.L) + yBaseR) * 0.5 - boxH * 0.5)));
+    const bx = sc.boxOffset ? Math.max(14, Math.min(W_SVG - boxW - 14, sc.boxOffset.x)) : defBoxX;
+    const by = sc.boxOffset ? Math.max(14, Math.min(H_SVG - boxH - 14, sc.boxOffset.y)) : defBoxY;
+
+    const gBox = createEl('g', { 'data-sculpt-drag':'box' });
+    gBox.appendChild(createEl('rect', {
+      x:bx.toFixed(1), y:by.toFixed(1), width:boxW, height:boxH, rx:9,
+      fill:'#ffffff', stroke:'#334155', 'stroke-width':'1.5'
+    }));
+    gBox.appendChild(createEl('rect', {
+      x:(bx + 0.8).toFixed(1), y:(by + 0.8).toFixed(1), width:(boxW - 1.6).toFixed(1), height:'7', rx:'4',
+      fill:accentPink
+    }));
+    const boxLines = [
+      `${fmtCommaOne(lenKm)} km`,
+      `${Math.round(model.gain)} m`,
+      `${fmtCommaOne(model.avgGrade)}%`
+    ];
+    boxLines.forEach((ln, li)=>{
+      const t = createEl('text', {
+        x:(bx + boxW / 2).toFixed(1), y:(by + 28 + li * 23).toFixed(1), 'text-anchor':'middle',
+        'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'18',
+        style:'fill:#0f172a !important'
+      });
+      t.textContent = ln;
+      gBox.appendChild(t);
+    });
+    if(model.isCobbleWall || model.isGravelClimb){
+      const isCobB = model.isCobbleWall;
+      const isBothB = model.isCobbleWall && model.gravelTotalM >= 150;
+      gBox.appendChild(createEl('rect', {
+        x:(bx + 6).toFixed(1), y:(by - 15).toFixed(1), width:(boxW - 12).toFixed(1), height:'16', rx:'5',
+        fill:isCobB ? '#475569' : '#b45309', stroke:isCobB ? '#1e293b' : '#78350f', 'stroke-width':'1.1'
+      }));
+      const tp = createEl('text', {
+        x:(bx + boxW / 2).toFixed(1), y:(by - 3.5).toFixed(1), 'text-anchor':'middle',
+        'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'10', 'letter-spacing':'0.5',
+        style:'fill:#ffffff !important'
+      });
+      tp.textContent = isBothB ? 'PAVÉ / STERR.' : (isCobB ? 'PAVÉ' : 'STERRATO');
+      gBox.appendChild(tp);
+    }
+    sSvg.appendChild(gBox);
+
+    // 10. Iconic Giro Max Gradient Warning Triangle + User S-Slopes
+    if(sc.showMax !== false){
+      const pM = ptOff(model.maxD, tMidRoad);
+      const stemTopY = Math.max(46, pM.y - 78 - (sc.maxOffsetY || 0));
+      const gMax = createEl('g', { 'data-sculpt-drag':'max' });
+      gMax.appendChild(createEl('line', { x1:pM.x.toFixed(1), y1:(pM.y - 4.5).toFixed(1), x2:pM.x.toFixed(1), y2:(stemTopY + 14).toFixed(1), stroke:'#111827', 'stroke-width':'1.5' }));
+      gMax.appendChild(createEl('circle', { cx:pM.x.toFixed(1), cy:pM.y.toFixed(1), r:'4.6', fill:'#ffffff', stroke:'#111827', 'stroke-width':'2' }));
+      const tMax = createEl('text', {
+        x:pM.x.toFixed(1), y:(stemTopY + 10).toFixed(1), 'text-anchor':'middle',
+        'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'13.5',
+        style:'fill:#111827 !important;paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round'
+      });
+      tMax.textContent = `max ${Math.round(model.maxGrade)} %`;
+      gMax.appendChild(tMax);
+      gMax.appendChild(drawMaxWarningTriangle(pM.x, stemTopY - 14));
+      sSvg.appendChild(gMax);
+    }
+
+    const gSlopes = createEl('g');
+    sc.slopes.forEach((sp, idx)=>{
+      const pS = ptOff(sp.d, tMidRoad);
+      const g200 = model.grade200At(sp.d);
+      const pillY = Math.max(36, pS.y - 44 - (sp.offsetY || 0));
+      const gSp = createEl('g', { 'data-sculpt-drag':`slope:${idx}`, 'data-sculpt-slope-idx':String(idx) });
+      gSp.appendChild(createEl('line', { x1:pS.x.toFixed(1), y1:(pS.y - 3.5).toFixed(1), x2:pS.x.toFixed(1), y2:(pillY + 10).toFixed(1), stroke:accentPink, 'stroke-width':'1.3' }));
+      gSp.appendChild(createEl('circle', { cx:pS.x.toFixed(1), cy:pS.y.toFixed(1), r:'3.8', fill:'#ffffff', stroke:accentPink, 'stroke-width':'2' }));
+      const pw = 48, ph = 20;
+      gSp.appendChild(createEl('rect', { x:(pS.x - pw/2).toFixed(1), y:(pillY - ph/2).toFixed(1), width:pw, height:ph, rx:6, fill:'#ffffff', stroke:accentPink, 'stroke-width':'1.5' }));
+      const tSp = createEl('text', {
+        x:pS.x.toFixed(1), y:(pillY + 4.2).toFixed(1), 'text-anchor':'middle',
+        'font-family':GIRO_ENDPOINT_FONT, 'font-weight':'700', 'font-size':'11.5',
+        style:'fill:#0f172a !important'
+      });
+      tSp.textContent = `${fmtCommaOne(g200)}%`;
+      gSp.appendChild(tSp);
+      gSlopes.appendChild(gSp);
+    });
+    sSvg.appendChild(gSlopes);
+
+    guideG = createEl('g', { id:'sculpt-hover-guide', 'pointer-events':'none' });
+    sSvg.appendChild(guideG);
+
+    lastRenderCtx = {
+      c, sc, model, x0, xEnd, plotW: dxSpan, marginT: 60, yBarTop: yBaseL, yBarBot: yBaseL,
+      xOf, yOf: ()=> yLeftOf(0),
+      yOfCurve: (d)=> yLeftOf(d),
+      hoverTopAt: (d)=> Math.max(40, yLeftOf(d) - 70),
+      hoverBotAt: (d)=> yBaseAtD(d),
+      bx, by
+    };
+    if(!dragCtx && hoverRelD !== null) drawHoverGuide(hoverRelD);
+    else if(!dragCtx) sReadout.textContent = `${effectiveSummitName(c, sc)} · ${lenKm.toFixed(1)} km · ${model.avgGrade.toFixed(1)}% · max ${Math.round(model.maxGrade)}%`;
+  }
+
+  /* ---- STYLE 6: MODERN EDITORIAL CLIMB PROFILE (invented signature design) ---- */
+  function modernGradeColor(pct){
+    const p = Number(pct) || 0;
+    if(p < 3.0) return '#94a3b8';
+    if(p < 5.0) return '#0ea5e9';
+    if(p < 7.0) return '#10b981';
+    if(p < 9.0) return '#f59e0b';
+    if(p < 11.0) return '#f97316';
+    if(p < 13.0) return '#f43f5e';
+    return '#9333ea';
+  }
+
+  function drawSculptModern(c, sc, model){
+    const W_SVG = 980, H_SVG = 740;
+    const inkCol = sc.lineColor || '#0f172a';
+    const lenKm = model.L / 1000;
+
+    // Clean architectural studio paper canvas with subtle outer hairline card frame
+    sSvg.appendChild(createEl('rect', { x:0, y:0, width:W_SVG, height:H_SVG, fill:'#ffffff' }));
+    sSvg.appendChild(createEl('rect', { x:18, y:18, width:W_SVG - 36, height:H_SVG - 36, rx:18, fill:'#fafbfc', stroke:'#e2e8f0', 'stroke-width':'1.2' }));
+
+    const autoPlotW = Math.round(Math.max(440, Math.min(820, 380 + lenKm * 28)));
+    const plotW = sc.widthPct > 0 ? Math.round(360 + (sc.widthPct / 100) * 460) : autoPlotW;
+    const x0 = Math.round((W_SVG - plotW) / 2);
+    const xEnd = x0 + plotW;
+
+    const marginT = 166;
+    const yBarTop = 594;
+    const barH = 30;
+    const yBarBot = yBarTop + barH;
+
+    const yStep = Math.max(50, Math.min(200, sc.yStep || 100));
+    const rawMin = Math.min(...model.pts.map(p=>p.ele));
+    const rawMax = Math.max(...model.pts.map(p=>p.ele));
+    const eleSpan = Math.max(70, rawMax - rawMin);
+
+    const vScale = Math.max(0.45, Math.min(1.35, sc.vScale || 1.0));
+    const baseLift = Math.max(0, Math.min(240, Number.isFinite(sc.baselineHeight) ? sc.baselineHeight : 24));
+    const yAtMin = yBarTop - 20 - Math.min(160, baseLift * 0.72);
+    const topCeilY = marginT + 14;
+    const availClimbH = Math.max(100, yAtMin - topCeilY);
+    const climbH = Math.min(availClimbH, 320 * vScale);
+    const pxPerMeter = climbH / eleSpan;
+    const eleAtBarTop = rawMin - (yBarTop - yAtMin) / pxPerMeter;
+    const yMaxEle = Math.ceil((rawMax + yStep) / yStep) * yStep;
+
+    const xOf = (relD)=> x0 + (relD / model.L) * plotW;
+    const yOf = (ele)=> yAtMin - (ele - rawMin) * pxPerMeter;
+
+    const curvePts = model.pts.map(p=>({ x: xOf(p.d), y: yOf(p.ele) }));
+    const dCurve = pathSmoothFrom(curvePts, false);
+    const dArea = dCurve + ` L ${xEnd.toFixed(2)} ${yBarTop} L ${x0.toFixed(2)} ${yBarTop} Z`;
+
+    const fixedStepM = Math.max(250, sc.sliceStep || 500);
+    const { slices: segs } = buildFixedSlices(model, fixedStepM);
+    const { sections: customSections, sortedSplits } = buildCustomSections(model, sc);
+
+    // Defs: Clip path + vertical soft-fade gradients for every gradient color bucket
+    const defs = createEl('defs');
+    const clip = createEl('clipPath', { id:'sculptModernClip' });
+    clip.appendChild(createEl('path', { d:dArea }));
+    defs.appendChild(clip);
+    const paletteCols = ['#94a3b8','#0ea5e9','#10b981','#f59e0b','#f97316','#f43f5e','#9333ea'];
+    paletteCols.forEach((col, ci)=>{
+      const lg = createEl('linearGradient', { id:`smGrad_${ci}`, x1:'0', y1:'0', x2:'0', y2:'1' });
+      lg.appendChild(createEl('stop', { offset:'0%', 'stop-color':col, 'stop-opacity':'0.82' }));
+      lg.appendChild(createEl('stop', { offset:'68%', 'stop-color':col, 'stop-opacity':'0.34' }));
+      lg.appendChild(createEl('stop', { offset:'100%', 'stop-color':col, 'stop-opacity':'0.07' }));
+      defs.appendChild(lg);
+    });
+    const gradIdFor = (pct)=>{
+      const p = Number(pct) || 0;
+      const idx = p < 3 ? 0 : p < 5 ? 1 : p < 7 ? 2 : p < 9 ? 3 : p < 11 ? 4 : p < 13 ? 5 : 6;
+      return `smGrad_${idx}`;
+    };
+    sSvg.appendChild(defs);
+
+    // 1. Subtle architectural horizontal gridlines + left tabular altitude scale
+    const gBgGrid = createEl('g', { 'pointer-events':'none' });
+    const minGridE = Math.max(rawMin >= 0 ? 0 : -10000, Math.ceil(eleAtBarTop / yStep) * yStep);
+    for(let e = minGridE; e <= yMaxEle; e += yStep){
+      const Y = yOf(e);
+      if(Y >= yBarTop - 6 || Y <= marginT - 12) continue;
+      gBgGrid.appendChild(createEl('line', { x1:x0, y1:Y.toFixed(1), x2:xEnd, y2:Y.toFixed(1), stroke:'#e2e8f0', 'stroke-width':'0.9', 'stroke-dasharray':'3 4' }));
+      const tE = createEl('text', {
+        x:(x0 - 10).toFixed(1), y:(Y + 3.5).toFixed(1), 'text-anchor':'end',
+        'font-family':'Inter, sans-serif', 'font-weight':'600', 'font-size':'11',
+        style:'fill:#94a3b8 !important'
+      });
+      tE.textContent = `${e} m`;
+      gBgGrid.appendChild(tE);
+    }
+    sSvg.appendChild(gBgGrid);
+
+    // 2. Gradient-shaded per-slice columns clipped cleanly to the smooth climb profile
+    const gCols = createEl('g', { 'clip-path':'url(#sculptModernClip)', 'pointer-events':'none' });
+    segs.forEach(seg=>{
+      const xA = xOf(seg.dA), xB = xOf(seg.dB);
+      gCols.appendChild(createEl('rect', {
+        x:xA.toFixed(2), y:marginT - 30, width:Math.max(1, xB - xA + 0.5).toFixed(2), height:(yBarTop - marginT + 34),
+        fill:`url(#${gradIdFor(seg.pct)})`
+      }));
+      if(seg.dA > 0){
+        gCols.appendChild(createEl('line', {
+          x1:xA.toFixed(2), y1:marginT - 20, x2:xA.toFixed(2), y2:yBarTop,
+          stroke:'#ffffff', 'stroke-width':'1.2', 'stroke-opacity':'0.85'
+        }));
+      }
+    });
+    // Pavé / Gravel overlays inside profile
+    for(const sp of (model.gravelSpans || [])){
+      const xA = xOf(sp.a), xB = xOf(sp.b);
+      gCols.appendChild(createEl('rect', { x:xA.toFixed(1), y:marginT - 20, width:Math.max(1, xB - xA).toFixed(1), height:(yBarTop - marginT + 22), fill:'rgba(217,119,6,0.22)' }));
+    }
+    for(const sp of (model.cobbleSpans || [])){
+      const xA = xOf(sp.a), xB = xOf(sp.b);
+      gCols.appendChild(createEl('rect', { x:xA.toFixed(1), y:marginT - 20, width:Math.max(1, xB - xA).toFixed(1), height:(yBarTop - marginT + 22), fill:'rgba(71,85,105,0.28)' }));
+    }
+    sSvg.appendChild(gCols);
+
+    // 3. Crisp ink top silhouette line + surface dash highlights
+    sSvg.appendChild(createEl('path', {
+      d:dCurve, fill:'none', stroke:inkCol, 'stroke-width':'3.2', 'stroke-linecap':'round', 'stroke-linejoin':'round', 'pointer-events':'none'
+    }));
+    const drawModernSurfaceStroke = (spans, col, dash)=>{
+      for(const sp of (spans || [])){
+        const sub = [];
+        for(let d = sp.a; d <= sp.b; d += 20) sub.push({ x: xOf(d), y: yOf(model.visualEleAt(d)) });
+        if(sub.length < 2) sub.push({ x: xOf(sp.b), y: yOf(model.visualEleAt(sp.b)) });
+        sSvg.appendChild(createEl('path', {
+          d:pathSmoothFrom(sub, false), fill:'none', stroke:col, 'stroke-width':'5', 'stroke-dasharray':dash, 'stroke-linecap':'round', 'pointer-events':'none'
+        }));
+      }
+    };
+    drawModernSurfaceStroke(model.gravelSpans, '#d97706', '3 5');
+    drawModernSurfaceStroke(model.cobbleSpans, '#475569', '5 4');
+
+    // 4. Bottom Modern Gradient Capsule Bar (rounded colored pills per slice + km scale)
+    const gBar = createEl('g');
+    sSvg.appendChild(createEl('line', { x1:x0, y1:yBarTop, x2:xEnd, y2:yBarTop, stroke:'#0f172a', 'stroke-width':'1.6', 'pointer-events':'none' }));
+    segs.forEach(seg=>{
+      const xA = xOf(seg.dA), xB = xOf(seg.dB);
+      const sw = xB - xA;
+      const col = modernGradeColor(seg.pct);
+      const pad = sw > 12 ? 1.5 : 0.4;
+      gBar.appendChild(createEl('rect', {
+        x:(xA + pad).toFixed(2), y:(yBarTop + 4).toFixed(1),
+        width:Math.max(2, sw - pad * 2).toFixed(2), height:(barH - 6).toFixed(1),
+        rx:sw > 14 ? 6 : 2, fill:col
+      }));
+      if(sw >= 22){
+        const lbl = `${seg.pct.toFixed(1)}%`;
+        const fs = sw >= 42 ? 11.5 : (sw >= 30 ? 10 : 8.5);
+        const t = createEl('text', {
+          x:((xA + xB) / 2).toFixed(1), y:(yBarTop + barH / 2 + fs * 0.36).toFixed(1), 'text-anchor':'middle',
+          'font-family':'Inter, sans-serif', 'font-weight':'700', 'font-size':fs.toFixed(1),
+          class:'sculpt-modern-white', style:'fill:#ffffff !important'
+        });
+        t.textContent = sw >= 30 ? lbl : seg.pct.toFixed(1);
+        gBar.appendChild(t);
+      }
+    });
+
+    // Clean bottom km scale ticks
+    const kmStep = lenKm > 16 ? 2 : 1;
+    const maxWholeKm = Math.floor(model.L / 1000);
+    for(let k = 0; k <= maxWholeKm; k += kmStep){
+      const kx = xOf(k * 1000);
+      if(k > 0 && xEnd - kx < 26) continue;
+      gBar.appendChild(createEl('line', { x1:kx.toFixed(1), y1:(yBarBot + 1).toFixed(1), x2:kx.toFixed(1), y2:(yBarBot + 7).toFixed(1), stroke:'#94a3b8', 'stroke-width':'1.1' }));
+      const tk = createEl('text', {
+        x:kx.toFixed(1), y:(yBarBot + 21).toFixed(1), 'text-anchor':'middle',
+        'font-family':'Inter, sans-serif', 'font-weight':'600', 'font-size':'11.5',
+        style:'fill:#64748b !important'
+      });
+      tk.textContent = `${k} km`;
+      gBar.appendChild(tk);
+    }
+    // End total distance pill
+    const endTxt = `${lenKm.toFixed(1)} km`;
+    const endPW = Math.max(52, endTxt.length * 6.8 + 14);
+    gBar.appendChild(createEl('rect', { x:(xEnd - endPW / 2).toFixed(1), y:(yBarBot + 6).toFixed(1), width:endPW.toFixed(1), height:'20', rx:'6', fill:'#0f172a' }));
+    const tEndKm = createEl('text', {
+      x:xEnd.toFixed(1), y:(yBarBot + 19.5).toFixed(1), 'text-anchor':'middle',
+      'font-family':'Inter, sans-serif', 'font-weight':'700', 'font-size':'11',
+      class:'sculpt-modern-white', style:'fill:#ffffff !important'
+    });
+    tEndKm.textContent = endTxt;
+    gBar.appendChild(tEndKm);
+    sSvg.appendChild(gBar);
+
+    // 5. Custom Split Vertical Guides & Summary Section Pills (below km scale!)
+    const gSplits = createEl('g');
+    sortedSplits.forEach(sd=>{
+      const sx = xOf(sd);
+      const sy = yOf(model.visualEleAt(sd));
+      gSplits.appendChild(createEl('line', {
+        x1:sx.toFixed(2), y1:sy.toFixed(2), x2:sx.toFixed(2), y2:yBarBot.toFixed(1),
+        stroke:'#0f172a', 'stroke-width':'1.5', 'stroke-dasharray':'3 3', 'pointer-events':'none'
+      }));
+      const hit = createEl('line', {
+        x1:sx.toFixed(2), y1:marginT, x2:sx.toFixed(2), y2:yBarBot,
+        stroke:'transparent', 'stroke-width':'12', 'data-sculpt-split':String(sd)
+      });
+      const ttl = createEl('title', {});
+      ttl.textContent = `Taglio a ${(sd/1000).toFixed(2)} km — clicca o clic destro per rimuovere`;
+      hit.appendChild(ttl);
+      gSplits.appendChild(hit);
+    });
+    if(sortedSplits.length){
+      const yBr = yBarBot + 36;
+      customSections.forEach(sec=>{
+        const xA = xOf(sec.dA), xB = xOf(sec.dB), sw = xB - xA;
+        if(sw < 34) return;
+        const cx = (xA + xB) / 2;
+        gSplits.appendChild(createEl('line', { x1:(xA + 3).toFixed(1), y1:yBr, x2:(xB - 3).toFixed(1), y2:yBr, stroke:'#cbd5e1', 'stroke-width':'1.6' }));
+        const txt = sw >= 92 ? `${(sec.len/1000).toFixed(1)} km · ${sec.pct.toFixed(1)}%` : `${sec.pct.toFixed(1)}%`;
+        const pw = Math.min(sw - 4, txt.length * 6.4 + 14);
+        gSplits.appendChild(createEl('rect', { x:(cx - pw/2).toFixed(1), y:(yBr - 9).toFixed(1), width:pw.toFixed(1), height:'18', rx:'9', fill:'#ffffff', stroke:'#cbd5e1', 'stroke-width':'1.1' }));
+        const tS = createEl('text', {
+          x:cx.toFixed(1), y:(yBr + 3.6).toFixed(1), 'text-anchor':'middle',
+          'font-family':'Inter, sans-serif', 'font-weight':'700', 'font-size':'10.5',
+          style:'fill:#0f172a !important'
+        });
+        tS.textContent = txt;
+        gSplits.appendChild(tS);
+      });
+    }
+    sSvg.appendChild(gSplits);
+
+    // 6. Editorial Top Header (Title + Category Pill + Subtitle + Surface Tag)
+    const gHead = createEl('g', { 'pointer-events':'none' });
+    const summitTitle = effectiveSummitName(c, sc);
+    const startTitle = effectiveStartName(c, sc);
+    const cat = effectiveCategory(c, sc);
+    const hdrX = 48, hdrY = 68;
+
+    const tTitle = createEl('text', {
+      x:hdrX, y:hdrY, 'text-anchor':'start',
+      'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'28', 'letter-spacing':'-0.4',
+      style:'fill:#0f172a !important'
+    });
+    tTitle.textContent = summitTitle;
+    gHead.appendChild(tTitle);
+
+    const tSub = createEl('text', {
+      x:hdrX, y:hdrY + 24, 'text-anchor':'start',
+      'font-family':'Inter, sans-serif', 'font-weight':'600', 'font-size':'13',
+      style:'fill:#64748b !important'
+    });
+    tSub.textContent = `${startTitle} (${Math.round(model.startEle)} m) → Vetta ${Math.round(model.endEle)} m`;
+    gHead.appendChild(tSub);
+    sSvg.appendChild(gHead);
+
+    let chipX = hdrX + Math.min(420, summitTitle.length * 16) + 14;
+    try{
+      let tl = tTitle.getComputedTextLength();
+      if(tl > 460 && tl > 0){
+        tTitle.setAttribute('font-size', Math.max(19, 28 * (460 / tl)).toFixed(1));
+        tl = tTitle.getComputedTextLength();
+      }
+      chipX = hdrX + tl + 14;
+    }catch(_){}
+    if(cat){
+      const isHc = (cat === 'HC');
+      const catLbl = isHc ? 'HC' : `CAT ${cat}`;
+      const cw = isHc ? 36 : 48;
+      gHead.appendChild(createEl('rect', { x:chipX.toFixed(1), y:(hdrY - 21).toFixed(1), width:cw, height:'24', rx:'8', fill:isHc ? '#f43f5e' : '#4f46e5' }));
+      const tC = createEl('text', {
+        x:(chipX + cw / 2).toFixed(1), y:(hdrY - 5).toFixed(1), 'text-anchor':'middle',
+        'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'11.5',
+        class:'sculpt-modern-white', style:'fill:#ffffff !important'
+      });
+      tC.textContent = catLbl;
+      gHead.appendChild(tC);
+      chipX += cw + 8;
+    }
+    if(model.isCobbleWall || model.isGravelClimb){
+      const isCobB = model.isCobbleWall;
+      const lbl = (model.isCobbleWall && model.gravelTotalM >= 150) ? 'PAVÉ / GRAVEL' : (isCobB ? 'PAVÉ' : 'GRAVEL');
+      const swB = lbl.length * 6.8 + 16;
+      gHead.appendChild(createEl('rect', { x:chipX.toFixed(1), y:(hdrY - 21).toFixed(1), width:swB.toFixed(1), height:'24', rx:'8', fill:isCobB ? '#475569' : '#d97706' }));
+      const tSurf = createEl('text', {
+        x:(chipX + swB / 2).toFixed(1), y:(hdrY - 5).toFixed(1), 'text-anchor':'middle',
+        'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'10.5',
+        class:'sculpt-modern-white', style:'fill:#ffffff !important'
+      });
+      tSurf.textContent = lbl;
+      gHead.appendChild(tSurf);
+    }
+
+    // 7. Interactive Hitbox
+    const hitRect = createEl('rect', {
+      x:x0, y:marginT - 14, width:plotW, height:(yBarTop - marginT + barH + 14),
+      fill:'transparent', 'pointer-events':'all', id:'sculptHitbox'
+    });
+    sSvg.appendChild(hitRect);
+
+    // 8. Draggable 4-KPI Modern Stat Card Strip (top-right)
+    const cardW = 312, cardH = 56;
+    const defBx = W_SVG - cardW - 44;
+    const defBy = 44;
+    const bx = sc.boxOffset ? Math.max(24, Math.min(W_SVG - cardW - 24, sc.boxOffset.x)) : defBx;
+    const by = sc.boxOffset ? Math.max(24, Math.min(H_SVG - cardH - 24, sc.boxOffset.y)) : defBy;
+    const gBox = createEl('g', { 'data-sculpt-drag':'box' });
+    gBox.appendChild(createEl('rect', { x:bx.toFixed(1), y:by.toFixed(1), width:cardW, height:cardH, rx:12, fill:'#ffffff', stroke:'#e2e8f0', 'stroke-width':'1.2' }));
+    const kpis = [
+      { lbl:'DISTANZA', val:`${lenKm.toFixed(1)} km`, col:'#0f172a' },
+      { lbl:'DISLIVELLO', val:`+${Math.round(model.gain)} m`, col:'#0f172a' },
+      { lbl:'MEDIA', val:`${model.avgGrade.toFixed(1)}%`, col:'#4f46e5' },
+      { lbl:'MAX', val:`${Math.round(model.maxGrade)}%`, col:'#f43f5e' }
+    ];
+    const cellW = cardW / 4;
+    kpis.forEach((kp, ki)=>{
+      const cx = bx + cellW * (ki + 0.5);
+      if(ki > 0){
+        gBox.appendChild(createEl('line', { x1:(bx + cellW * ki).toFixed(1), y1:(by + 10).toFixed(1), x2:(bx + cellW * ki).toFixed(1), y2:(by + cardH - 10).toFixed(1), stroke:'#e2e8f0', 'stroke-width':'1' }));
+      }
+      const tL = createEl('text', { x:cx.toFixed(1), y:(by + 19).toFixed(1), 'text-anchor':'middle', 'font-family':'Inter, sans-serif', 'font-weight':'700', 'font-size':'9', 'letter-spacing':'0.5', style:'fill:#94a3b8 !important' });
+      tL.textContent = kp.lbl;
+      const tV = createEl('text', { x:cx.toFixed(1), y:(by + 41).toFixed(1), 'text-anchor':'middle', 'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'15.5', style:`fill:${kp.col} !important` });
+      tV.textContent = kp.val;
+      gBox.append(tL, tV);
+    });
+    sSvg.appendChild(gBox);
+
+    // 9. SCULPT POIs (clean vertical dashed line + white pill tag + ring dot on curve)
+    const gPois = createEl('g');
+    sc.pois.forEach((p, idx)=>{
+      const px = xOf(p.d), py = yOf(model.visualEleAt(p.d));
+      const ele = Math.round(model.eleAt(p.d));
+      const k = poiKind(p.name);
+      const disp = poiDisplayName(p.name);
+      const pillY = Math.max(122, py - 46 - (p.offsetY || 0));
+      const grp = createEl('g', { 'data-sculpt-drag':`poi:${idx}` });
+      grp.appendChild(createEl('line', { x1:px.toFixed(1), y1:(py - 4).toFixed(1), x2:px.toFixed(1), y2:(pillY + 11).toFixed(1), stroke:'#94a3b8', 'stroke-width':'1.2', 'stroke-dasharray':'3 3' }));
+      grp.appendChild(createEl('circle', { cx:px.toFixed(1), cy:py.toFixed(1), r:'4', fill:'#ffffff', stroke:inkCol, 'stroke-width':'2' }));
+      const txt = `${disp} · ${ele} m`;
+      const pw = Math.min(200, txt.length * 6.4 + (k ? 34 : 18));
+      const rxP = Math.max(26, Math.min(W_SVG - 26 - pw, px - pw / 2));
+      grp.appendChild(createEl('rect', { x:rxP.toFixed(1), y:(pillY - 11).toFixed(1), width:pw.toFixed(1), height:'22', rx:'11', fill:'#ffffff', stroke:k ? '#0f172a' : '#cbd5e1', 'stroke-width':'1.2' }));
+      if(k){
+        const bCol = k.type === 'chrono' ? '#7c3aed' : (k.type === 'feed' ? '#0d9488' : '#f59e0b');
+        grp.appendChild(createEl('circle', { cx:(rxP + 11).toFixed(1), cy:pillY.toFixed(1), r:'7.5', fill:bCol }));
+        if(k.type === 'chrono'){
+          appendStopwatchGlyph(grp, rxP + 11, pillY + 0.3, 0.62, '#ffffff');
+        } else {
+          const tb = createEl('text', { x:(rxP + 11).toFixed(1), y:(pillY + 3.5).toFixed(1), 'text-anchor':'middle', 'font-family':'Montserrat, sans-serif', 'font-weight':'800', 'font-size':'9.5', class:'sculpt-modern-white', style:'fill:#ffffff !important' });
+          tb.textContent = k.type === 'feed' ? 'F' : 'S';
+          grp.appendChild(tb);
+        }
+      }
+      const tP = createEl('text', {
+        x:(rxP + (k ? 23 : pw / 2)).toFixed(1), y:(pillY + 4).toFixed(1), 'text-anchor':k ? 'start' : 'middle',
+        'font-family':'Inter, sans-serif', 'font-weight':'600', 'font-size':'11',
+        style:'fill:#0f172a !important'
+      });
+      tP.textContent = txt;
+      grp.appendChild(tP);
+      gPois.appendChild(grp);
+    });
+    sSvg.appendChild(gPois);
+
+    // 10. Max Gradient Pill (coral high-contrast badge) & S-Slope Pills
+    if(sc.showMax !== false){
+      const mx = xOf(model.maxD), my = yOf(model.visualEleAt(model.maxD));
+      const pillY = Math.max(120, my - 56 - (sc.maxOffsetY || 0));
+      const gMax = createEl('g', { 'data-sculpt-drag':'max' });
+      gMax.appendChild(createEl('line', { x1:mx.toFixed(1), y1:(my - 4.5).toFixed(1), x2:mx.toFixed(1), y2:(pillY + 12).toFixed(1), stroke:'#f43f5e', 'stroke-width':'1.5' }));
+      gMax.appendChild(createEl('circle', { cx:mx.toFixed(1), cy:my.toFixed(1), r:'4.6', fill:'#ffffff', stroke:'#f43f5e', 'stroke-width':'2.4' }));
+      const pw = 74, ph = 24;
+      gMax.appendChild(createEl('rect', { x:(mx - pw/2).toFixed(1), y:(pillY - ph/2).toFixed(1), width:pw, height:ph, rx:12, fill:'#f43f5e' }));
+      const tMax = createEl('text', {
+        x:mx.toFixed(1), y:(pillY + 4.2).toFixed(1), 'text-anchor':'middle',
+        'font-family':'Montserrat, Inter, sans-serif', 'font-weight':'800', 'font-size':'11.5',
+        class:'sculpt-modern-white', style:'fill:#ffffff !important'
+      });
+      tMax.textContent = `MAX ${Math.round(model.maxGrade)}%`;
+      gMax.appendChild(tMax);
+      sSvg.appendChild(gMax);
+    }
+
+    const gSlopes = createEl('g');
+    sc.slopes.forEach((sp, idx)=>{
+      const sx = xOf(sp.d), sy = yOf(model.visualEleAt(sp.d));
+      const g200 = model.grade200At(sp.d);
+      const pillY = Math.max(118, sy - 42 - (sp.offsetY || 0));
+      const gSp = createEl('g', { 'data-sculpt-drag':`slope:${idx}`, 'data-sculpt-slope-idx':String(idx) });
+      gSp.appendChild(createEl('line', { x1:sx.toFixed(1), y1:(sy - 3.8).toFixed(1), x2:sx.toFixed(1), y2:(pillY + 10).toFixed(1), stroke:'#4f46e5', 'stroke-width':'1.3' }));
+      gSp.appendChild(createEl('circle', { cx:sx.toFixed(1), cy:sy.toFixed(1), r:'3.8', fill:'#ffffff', stroke:'#4f46e5', 'stroke-width':'2' }));
+      const pw = 50, ph = 21;
+      gSp.appendChild(createEl('rect', { x:(sx - pw/2).toFixed(1), y:(pillY - ph/2).toFixed(1), width:pw, height:ph, rx:10, fill:'#ffffff', stroke:'#4f46e5', 'stroke-width':'1.5' }));
+      const tSp = createEl('text', {
+        x:sx.toFixed(1), y:(pillY + 4).toFixed(1), 'text-anchor':'middle',
+        'font-family':'Inter, sans-serif', 'font-weight':'700', 'font-size':'11',
+        style:'fill:#0f172a !important'
+      });
+      tSp.textContent = `${g200.toFixed(1)}%`;
+      gSp.appendChild(tSp);
+      gSlopes.appendChild(gSp);
+    });
+    sSvg.appendChild(gSlopes);
+
+    guideG = createEl('g', { id:'sculpt-hover-guide', 'pointer-events':'none' });
+    sSvg.appendChild(guideG);
+
+    lastRenderCtx = {
+      c, sc, model, x0, xEnd, plotW, marginT, yBarTop, yBarBot, xOf, yOf,
+      yOfCurve: (d)=> yOf(model.visualEleAt(d)),
+      hoverTopAt: ()=> marginT - 8,
+      hoverBotAt: ()=> yBarTop,
+      bx, by
+    };
+    if(!dragCtx && hoverRelD !== null) drawHoverGuide(hoverRelD);
+    else if(!dragCtx) sReadout.textContent = `${summitTitle} · ${lenKm.toFixed(1)} km · ${model.avgGrade.toFixed(1)}% · max ${Math.round(model.maxGrade)}%`;
+  }
+
   function drawHoverGuide(relD){
     if(!guideG || !lastRenderCtx) return;
     guideG.innerHTML = '';
@@ -23126,7 +25252,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     clone.setAttribute('xmlns', NS); clone.setAttribute('xmlns:xlink', XLINK);
     clone.setAttribute('width', '980'); clone.setAttribute('height', '740');
     const styleEl = document.createElementNS(NS, 'style');
-    styleEl.textContent = extraStyle + "\n" + `text{fill:#0f172a} g.badge text{fill:#fff !important} g.giro-kom text{fill:#1d4ed8 !important} g.sculpt-cima-coppi text{fill:#111827 !important}`;
+    styleEl.textContent = extraStyle + "\n" + `text{fill:#0f172a} g.badge text{fill:#fff !important} text.sculpt-modern-white{fill:#ffffff !important} g.giro-kom text{fill:#1d4ed8 !important} g.sculpt-cima-coppi text{fill:#111827 !important}`;
     clone.insertBefore(styleEl, clone.firstChild);
     return clone;
   }
@@ -23471,6 +25597,7 @@ if(location.protocol==='file:'){const note=document.getElementById('tileHint');i
     redo
   };
 })();
+
 </script>
 </body>
 </html>
